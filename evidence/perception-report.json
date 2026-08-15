@@ -1,7 +1,7 @@
 [
   {
     "goal": "get_customer_summary",
-    "url": "http://localhost:8080/index.php?mainmenu=home",
+    "url": "http://localhost:8080/index.php?mainmenu=[redacted-record-id]",
     "addressableBeforeFiltering": 374,
     "excludedAsChrome": 120,
     "keptAfterFiltering": 254,
@@ -22,9 +22,9 @@
   {
     "goal": "get_customer_summary",
     "url": "http://localhost:8080/societe/list.php",
-    "addressableBeforeFiltering": 501,
+    "addressableBeforeFiltering": 516,
     "excludedAsChrome": 120,
-    "keptAfterFiltering": 381,
+    "keptAfterFiltering": 396,
     "plannerCap": 120,
     "stillExceedsCap": true,
     "byTier": {
@@ -34,16 +34,16 @@
       "row_link": 49,
       "selection_control": 57,
       "cell": 149,
-      "link": 6,
+      "link": 21,
       "other": 94
     }
   },
   {
     "goal": "get_customer_summary",
-    "url": "http://localhost:8080/societe/card.php?socid=32&save_lastsearch_values=1",
-    "addressableBeforeFiltering": 445,
+    "url": "http://localhost:8080/societe/card.php?socid=[redacted-record-id]&save_lastsearch_values=[redacted-record-id]",
+    "addressableBeforeFiltering": 460,
     "excludedAsChrome": 120,
-    "keptAfterFiltering": 325,
+    "keptAfterFiltering": 340,
     "plannerCap": 120,
     "stillExceedsCap": true,
     "byTier": {
@@ -53,16 +53,16 @@
       "row_link": 38,
       "labelled_cell": 80,
       "cell": 86,
-      "link": 25,
+      "link": 40,
       "other": 83
     }
   },
   {
     "goal": "create_draft_invoice",
     "url": "http://localhost:8080/compta/facture/card.php?action=[redacted-record-id]",
-    "addressableBeforeFiltering": 288,
+    "addressableBeforeFiltering": 303,
     "excludedAsChrome": 120,
-    "keptAfterFiltering": 168,
+    "keptAfterFiltering": 183,
     "plannerCap": 120,
     "stillExceedsCap": true,
     "byTier": {
@@ -73,16 +73,16 @@
       "selection_control": 6,
       "labelled_cell": 15,
       "cell": 33,
-      "link": 4,
+      "link": 19,
       "other": 86
     }
   },
   {
     "goal": "create_draft_invoice",
     "url": "http://localhost:8080/compta/facture/card.php",
-    "addressableBeforeFiltering": 304,
+    "addressableBeforeFiltering": 319,
     "excludedAsChrome": 120,
-    "keptAfterFiltering": 184,
+    "keptAfterFiltering": 199,
     "plannerCap": 120,
     "stillExceedsCap": true,
     "byTier": {
@@ -93,16 +93,16 @@
       "selection_control": 8,
       "labelled_cell": 16,
       "cell": 35,
-      "link": 4,
+      "link": 19,
       "other": 94
     }
   },
   {
     "goal": "create_draft_invoice",
     "url": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
-    "addressableBeforeFiltering": 684,
+    "addressableBeforeFiltering": 699,
     "excludedAsChrome": 196,
-    "keptAfterFiltering": 488,
+    "keptAfterFiltering": 503,
     "plannerCap": 120,
     "stillExceedsCap": true,
     "byTier": {
@@ -113,28 +113,39 @@
       "selection_control": 5,
       "labelled_cell": 82,
       "cell": 144,
-      "link": 19,
+      "link": 34,
       "other": 148
     }
   },
   {
     "goal": "create_draft_invoice",
-    "url": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
-    "addressableBeforeFiltering": 579,
-    "excludedAsChrome": 120,
-    "keptAfterFiltering": 459,
+    "url": "http://localhost:8080/compta/facture/info.php?facid=[redacted-record-id]",
+    "addressableBeforeFiltering": 1,
+    "excludedAsChrome": 0,
+    "keptAfterFiltering": 1,
     "plannerCap": 120,
-    "stillExceedsCap": true,
+    "stillExceedsCap": false,
+    "byTier": {
+      "document": 1
+    }
+  },
+  {
+    "goal": "create_draft_invoice",
+    "url": "http://localhost:8080/compta/facture/note.php?facid=[redacted-record-id]",
+    "addressableBeforeFiltering": 184,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 64,
+    "plannerCap": 120,
+    "stillExceedsCap": false,
     "byTier": {
       "document": 1,
-      "input_control": 24,
-      "commit_control": 5,
-      "row_link": 47,
-      "selection_control": 61,
-      "labelled_cell": 13,
-      "cell": 193,
-      "link": 5,
-      "other": 110
+      "input_control": 1,
+      "commit_control": 1,
+      "row_link": 2,
+      "labelled_cell": 2,
+      "cell": 4,
+      "link": 29,
+      "other": 24
     }
   }
 ]

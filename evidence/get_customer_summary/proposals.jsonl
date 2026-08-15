@@ -1,7 +1,8 @@
-{"iteration":0,"accepted":true,"action":{"kind":"navigate","path":"/societe/list.php"}}
-{"iteration":1,"accepted":true,"action":{"kind":"fill","value":{"from":"input","name":"customerRef"}},"handle":"g3-68"}
-{"iteration":2,"accepted":true,"action":{"kind":"click"},"handle":"g5-65"}
-{"iteration":3,"accepted":true,"action":{"kind":"click"},"handle":"g7-160"}
-{"iteration":4,"accepted":true,"action":{"kind":"extract","into":"customerCode","coerce":"string"},"handle":"g9-42"}
-{"iteration":5,"accepted":true,"action":{"kind":"extract","into":"vatId","coerce":"string"},"handle":"g11-63"}
-{"iteration":6,"accepted":true,"action":{"kind":"extract","into":"profId1Siren","coerce":"string"},"handle":"g13-45"}
+{"iteration":0,"accepted":true,"action":{"kind":"navigate","path":"/index.php?mainmenu=companies"}}
+{"iteration":1,"accepted":true,"action":{"kind":"navigate","path":"/societe/list.php"}}
+{"iteration":2,"accepted":true,"action":{"kind":"fill","value":{"from":"input","name":"customerRef"}},"handle":"g5-83"}
+{"iteration":3,"accepted":true,"action":{"kind":"click"},"handle":"g7-80"}
+{"iteration":4,"accepted":true,"action":{"kind":"click"},"handle":"g9-175"}
+{"iteration":5,"accepted":true,"action":{"kind":"extract","into":"customerCode","coerce":"string"},"handle":"g11-57"}
+{"iteration":6,"accepted":true,"action":{"kind":"extract","into":"vatId","coerce":"string"},"handle":"g13-78"}
+{"iteration":7,"accepted":true,"action":{"kind":"extract","into":"thirdPartyType","coerce":"string"},"handle":"g15-90"}

@@ -5,6 +5,10 @@
   },
   {
     "step": 1,
+    "signals": []
+  },
+  {
+    "step": 2,
     "signals": [
       {
         "id": "dom_name_1",
@@ -30,7 +34,7 @@
     ]
   },
   {
-    "step": 2,
+    "step": 3,
     "signals": [
       {
         "id": "dom_name_1",
@@ -49,27 +53,8 @@
     ]
   },
   {
-    "step": 3,
-    "signals": [
-      {
-        "id": "structural_path_1",
-        "family": "structural_path",
-        "confidence": 0.55,
-        "stability": "positional",
-        "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
-      }
-    ]
-  },
-  {
     "step": 4,
     "signals": [
-      {
-        "id": "label_proximity_1",
-        "family": "label_proximity",
-        "confidence": 0.65,
-        "stability": "stable",
-        "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
-      },
       {
         "id": "structural_path_1",
         "family": "structural_path",
@@ -81,25 +66,6 @@
   },
   {
     "step": 5,
-    "signals": [
-      {
-        "id": "label_proximity_1",
-        "family": "label_proximity",
-        "confidence": 0.65,
-        "stability": "stable",
-        "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
-      },
-      {
-        "id": "structural_path_1",
-        "family": "structural_path",
-        "confidence": 0.55,
-        "stability": "positional",
-        "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
-      }
-    ]
-  },
-  {
-    "step": 6,
     "signals": [
       {
         "id": "label_proximity_1",

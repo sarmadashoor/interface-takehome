@@ -1,0 +1,13 @@
+{"at":"2026-08-15T20:54:35.849Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":-1},"step":-1}
+{"at":"2026-08-15T20:54:35.938Z","kind":"step_started","fields":{"stepIndex":0,"actionKind":"navigate"},"step":0}
+{"at":"2026-08-15T20:54:36.021Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":0},"step":0}
+{"at":"2026-08-15T20:54:36.148Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":0},"step":0}
+{"at":"2026-08-15T20:54:36.148Z","kind":"step_started","fields":{"stepIndex":1,"actionKind":"navigate"},"step":1}
+{"at":"2026-08-15T20:54:36.192Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":1},"step":1}
+{"at":"2026-08-15T20:54:36.320Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":1},"step":1}
+{"at":"2026-08-15T20:54:36.320Z","kind":"step_started","fields":{"stepIndex":2,"actionKind":"fill"},"step":2}
+{"at":"2026-08-15T20:54:36.373Z","kind":"action_dispatched","fields":{"actionKind":"fill","stepIndex":2},"step":2}
+{"at":"2026-08-15T20:54:36.436Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":2},"step":2}
+{"at":"2026-08-15T20:54:36.436Z","kind":"step_started","fields":{"stepIndex":3,"actionKind":"click"},"step":3}
+{"at":"2026-08-15T20:54:36.486Z","kind":"action_dispatched","fields":{"actionKind":"click","stepIndex":3},"step":3}
+{"at":"2026-08-15T20:54:36.586Z","kind":"watcher_fired","fields":{"watcherName":"no_matching_record","stepIndex":3,"outcomeCode":"NOT_FOUND"},"step":3}

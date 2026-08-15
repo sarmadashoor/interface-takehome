@@ -93,9 +93,39 @@ export interface Step {
    *  is Watcher.recovery, which is CONDITION-driven: a named condition was
    *  detected and has a specific remedy. Nothing else in the schema retries. */
   retry?: { attempts: number; backoffMs: number };
+  /**
+   * v1.2, ADDITIVE. Values this step PRODUCES, captured after it acts.
+   *
+   * Exists because a discovered flow can create a record and then need to come
+   * back to it. A live run compiled `navigate /compta/facture/card.php?facid=471`
+   * — the literal id of the invoice that run happened to create. Replayed, that
+   * creates a new invoice and then navigates to someone else's. The id is not a
+   * constant; it is a RESULT, and the artifact had no way to say so.
+   *
+   * Keyed by capture name. `Action.navigate.path` may then reference it as
+   * `{name}` (see Action).
+   */
+  capture?: Record<string, Capture>;
 }
 
+/**
+ * How a produced value is read back out of the surface after a step acts.
+ *
+ * Only `url_param` today, deliberately: it is the case that actually occurred,
+ * it is unambiguous, and every alternative (read it from an element, parse it
+ * out of rendered text) reintroduces the targeting problem this schema exists
+ * to solve. A URL parameter after a commit is the application telling you the
+ * identity of what it just made.
+ */
+export type Capture = { from: "url_param"; param: string };
+
 export type Action =
+  /**
+   * `path` may contain `{name}` placeholders, resolved at replay time against
+   * the run's captured values (Step.capture) and then the declared inputs, in
+   * that order. An unresolved placeholder is a FAILURE, never a literal — a
+   * navigate to a URL containing a stray brace is a silently wrong page.
+   */
   | { kind: "navigate"; path: string }
   | { kind: "click" }
   | { kind: "fill"; value: ValueRef }

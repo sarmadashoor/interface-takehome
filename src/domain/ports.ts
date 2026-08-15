@@ -98,6 +98,13 @@ export type FamilyWeights = Record<SignalFamily, number>;
 export interface SurfaceProfile {
   /** Identifies the adapter in evidence. */
   adapter: string;
+  /**
+   * Where a relative path resolves to on this surface, e.g.
+   * `http://localhost:8080`. The domain does not treat this as configuration it
+   * may use — it is passed to the allowlist check so that "which host would
+   * this navigate reach" is answerable without the domain learning a base URL.
+   */
+  origin: string;
   familyWeights: FamilyWeights;
   /** Families this adapter cannot obtain at all, for honest reporting. */
   unobtainable: SignalFamily[];
@@ -174,6 +181,9 @@ export type EvidenceEvent = {
     | "resolver_refused"
     | "ownership_refused"
     | "policy_refused"
+    | "allowlist_refused"
+    | "diagnostics_captured"
+    | "capture_recorded"
     | "intervention_raised"
     | "run_finished";
   step?: number;
@@ -191,4 +201,22 @@ export interface EvidenceBlob {
 export interface Evidence {
   record(runId: string, event: EvidenceEvent): Promise<void>;
   capture(runId: string, blob: EvidenceBlob): Promise<EvidenceRef>;
+  /**
+   * Capture whatever richer diagnostic signal this surface can produce —
+   * screenshot, DOM snapshot, trace.
+   *
+   * Separate from `capture()` because of a layering problem that only became
+   * obvious once something had to call it: `capture()` takes BYTES, and the
+   * domain cannot produce bytes. It has no browser and no screen. So the domain
+   * could never invoke the one method that existed for exactly this purpose,
+   * and in practice never did — `Evidence.capture` had zero callers.
+   *
+   * The split puts the decision where the knowledge is. **The domain decides
+   * WHEN** (on failure and on escalation, where a human will need to see the
+   * page); **the adapter decides WHAT** it is able to capture.
+   *
+   * Returning an empty array is legitimate: an adapter with no richer signal to
+   * offer says so, rather than the domain having to know which adapters can.
+   */
+  captureDiagnostics(runId: string, reason: string): Promise<EvidenceRef[]>;
 }

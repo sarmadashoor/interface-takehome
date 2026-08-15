@@ -85,6 +85,9 @@ export const DOLIBARR_FAMILY_WEIGHTS: FamilyWeights = {
 
 export const DOLIBARR_PROFILE: SurfaceProfile = {
   adapter: "playwright/dolibarr",
+  // Overridden per run by PlaywrightSurface from its configured baseUrl; this
+  // is the default the profile ships with.
+  origin: "http://localhost:8080",
   familyWeights: DOLIBARR_FAMILY_WEIGHTS,
   /**
    * Populated after the live run — see NOTES.md. Everything here is obtainable

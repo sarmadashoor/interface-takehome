@@ -1,0 +1,10 @@
+{
+  "_comment": [
+    "A deliberately narrow allowlist used to demonstrate a refusal on a LIVE run.",
+    "It permits the invoice routes only, so replaying get_customer_summary — whose",
+    "first action navigates to /societe/list.php — is refused at the chokepoint."
+  ],
+  "hosts": ["localhost:8080"],
+  "routePrefixes": ["/compta/"],
+  "actionKinds": ["navigate", "click", "fill", "select", "read", "waitFor"]
+}

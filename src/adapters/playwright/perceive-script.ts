@@ -32,6 +32,24 @@ export interface DomFacts {
   text: string | null;
 }
 
+/**
+ * TEXT SERVES TWO DIFFERENT JOBS, and they want different budgets.
+ *
+ *  - Identifying an element: 200 characters is plenty, and keeping it short
+ *    keeps the observation small.
+ *  - SCANNING A REGION for a condition: a watcher's text_matches assertion runs
+ *    against this string, and the page-level watchers in the app profile target
+ *    the document body.
+ *
+ * At 200 characters for everything, a body-wide scan could only ever see the
+ * first 200 characters of the page. Dolibarr renders "No record found" at
+ * roughly offset 4200, behind the navigation text — so the NOT_FOUND watcher
+ * could never fire, and an empty search result came back as a resolver failure
+ * (drift, which fails) instead of the business outcome it actually is.
+ */
+const ELEMENT_TEXT_BUDGET = 200;
+const BODY_TEXT_BUDGET = 20_000;
+
 /** What the page-side pass returns: the surviving facts plus the count it
  *  started from, so the chrome cut can be reported rather than inferred. */
 export interface PerceiveResult {
@@ -54,6 +72,8 @@ export function perceiveScript(
   const CHROME = ${JSON.stringify(chromeRegions)};
   const HANDLE = ${JSON.stringify(handleAttr)};
   const GEN = ${JSON.stringify(generation)};
+  const TEXT_BUDGET = ${JSON.stringify(ELEMENT_TEXT_BUDGET)};
+  const BODY_TEXT_BUDGET = ${JSON.stringify(BODY_TEXT_BUDGET)};
 
   const short = (s, n) => (s == null ? "" : String(s)).replace(/\\s+/g, " ").trim().slice(0, n);
 
@@ -125,7 +145,8 @@ export function perceiveScript(
       inRow: el.closest("td,tr") !== null,
       x: visible ? Math.round(r.x + r.width / 2) : null,
       y: visible ? Math.round(r.y + r.height / 2) : null,
-      text: short(el.innerText != null ? el.innerText : el.textContent, 200) || null
+      // Budget differs by role — see BODY_TEXT_BUDGET above.
+      text: short(el.innerText != null ? el.innerText : el.textContent, el.tagName === "BODY" ? BODY_TEXT_BUDGET : TEXT_BUDGET) || null
     });
   }
   return { addressable: addressable, facts: out };

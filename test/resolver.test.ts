@@ -8,6 +8,7 @@ import {
   resolveTarget,
 } from "../src/domain/resolver";
 import { el, obs, sig, sv } from "./fakes/FakeSurface";
+import { DOLIBARR_FAMILY_WEIGHTS } from "../src/adapters/playwright/weights";
 
 const target = (over: Partial<Target> & Pick<Target, "candidates">): Target => ({
   description: "t",
@@ -132,5 +133,58 @@ describe("countAtOrAbove", () => {
     ]);
     expect(countAtOrAbove(t, observation)).toBe(2);
     expect(countAtOrAbove({ ...t, minConfidence: 0.9 }, observation)).toBe(0);
+  });
+});
+
+describe("REGRESSION: corroboration breaks a tie that max-scoring cannot", () => {
+  it("prefers the element matched by TWO families over one matched by one", () => {
+    // The live case: the label heuristic reads the enclosing row's first cell,
+    // so the value <td> AND its parent <tr> both carry the same
+    // label_proximity. Only the td also matches the stored structural_path.
+    // Under max-only scoring they tied and the resolver refused.
+    const target: Target = {
+      description: "the Customer Code value cell",
+      candidates: [
+        { family: "label_proximity", labelText: "Customer Code", id: "l1", confidence: 0.65, stability: "stable", note: "n" },
+        { family: "structural_path", path: "table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)", id: "p1", confidence: 0.55, stability: "positional", note: "n" },
+      ],
+      resolution: "require_consensus",
+      minConfidence: 0.2,
+    };
+    const observation = obs("/card", [
+      // the row: label only
+      el("tr", [sv({ family: "label_proximity", labelText: "Customer Code" })]),
+      // the cell: label AND path
+      el("td", [
+        sv({ family: "label_proximity", labelText: "Customer Code" }),
+        sv({ family: "structural_path", path: "table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)" }),
+      ]),
+    ]);
+
+    const r = resolveTarget(target, observation, DOLIBARR_FAMILY_WEIGHTS);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.element.handle).toBe("td");
+      expect(r.matchedFamilies).toHaveLength(2);
+    }
+  });
+
+  it("still refuses when two elements are EQUALLY corroborated", () => {
+    // Corroboration breaks a tie; it does not abolish ambiguity.
+    const target: Target = {
+      description: "d",
+      candidates: [
+        { family: "label_proximity", labelText: "Ref", id: "l1", confidence: 0.65, stability: "stable", note: "n" },
+      ],
+      resolution: "highest_score",
+      minConfidence: 0.2,
+    };
+    const observation = obs("/card", [
+      el("a", [sv({ family: "label_proximity", labelText: "Ref" })]),
+      el("b", [sv({ family: "label_proximity", labelText: "Ref" })]),
+    ]);
+    const r = resolveTarget(target, observation, DOLIBARR_FAMILY_WEIGHTS);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toBe("ambiguous_tie");
   });
 });

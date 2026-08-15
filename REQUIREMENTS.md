@@ -22,121 +22,93 @@ Status key: `DONE` · `PARTIAL` · `NOT STARTED`
 
 | # | Requirement | Status |
 |---|---|---|
-| 3.1 | Goal-driven agent loop | **`PARTIAL`** |
-| 3.2 | Structured artifact | **`PARTIAL`** |
-| 3.3 | Deterministic replay | **`PARTIAL`** |
-| 3.4 | Safety & policy guardrails | **`PARTIAL`** |
-| 3.5 | Evidence / observability | **`PARTIAL`** |
+| 3.1 | Goal-driven agent loop | **`DONE`** |
+| 3.2 | Structured artifact | **`DONE`** |
+| 3.3 | Deterministic replay | **`DONE`** |
+| 3.4 | Safety & policy guardrails | **`DONE`** |
+| 3.5 | Evidence / observability | **`DONE`** |
 | 3.6 | Human-in-the-loop escalation & handoff | **`PARTIAL`** |
 | 3.7 | Design for heterogeneity & scale | **`NOT STARTED`** |
 | D1 | `README.md` | **`PARTIAL`** |
 | D2 | `REPORT.md` | **`NOT STARTED`** |
-| D3 | `/evidence/` | **`PARTIAL`** |
+| D3 | `/evidence/` | **`DONE`** |
 
-**Nothing is `DONE`.** Three findings dominate the shortfall and each blocks
-several rows at once:
+Six rows closed in this pass. The three findings that had been holding down most
+of the ledger are resolved: replay now runs against the live application, the
+allowlist exists and is enforced at the single chokepoint, and a richer signal is
+captured on failure.
 
-1. **Replay has never run against the live app.** The executor is complete and
-   heavily tested, but only against a fake surface. There is no replay CLI. This
-   alone blocks 3.3, most of 3.5, the exercised half of 3.6, and D3.
-2. **There is no domain/route/action-type allowlist.** 3.4's first bullet is not
-   implemented at all — not partially, not elsewhere.
-3. **REPORT.md does not exist**, which is the entirety of 3.7 and D2.
+**What remains is genuinely the write-up plus one implementation gap:**
 
----
-
-## 3.1 Goal-driven agent loop · `PARTIAL`
-
-| bullet | state | evidence |
-|---|---|---|
-| Accept a goal + a target as **input** | **MISSING** | goals are hard-coded consts `GOAL_SUMMARY` / `GOAL_INVOICE` in `tools/discover.ts:62,132`. `GOALS=<id>` only *selects* between the two; nothing accepts a goal from outside the source file. |
-| LLM-driven observe → decide → act against a live surface | `DONE` | `src/domain/discovery/runner.ts`, `src/adapters/anthropic/AnthropicPlanner.ts`; four live runs, both goals reach `goal_met` — `evidence/run-summary.md` |
-| Stopping conditions (max steps, timeout, dead-end) | `DONE` | `StopReason` in `runner.ts:69` — `goal_met`, `max_steps`, `timeout`, `dead_end`, `planner_truncated`. **All five observed live**, not just implemented — `evidence/*/stop.json`, NOTES.md §12–§15 |
-| Actually interacts with a real UI | `DONE` | `src/adapters/playwright/PlaywrightSurface.ts` — click/fill/select/navigate/read/waitFor against Dolibarr 23.0.3; 14 real invoices created as a side effect (`MANIFEST.md` §4.8) |
-| Bias toward an approach that survives a poor DOM | `PARTIAL` | Designed for: six scored signal families, adapter declares weights and the resolver applies stability weights (`src/adapters/playwright/weights.ts`, `src/domain/resolver.ts`), AX names come from the real CDP tree not the DOM, `coordinates` exists as a last-resort family. **But every family actually carrying the two flows is DOM-derived**, and the claim is untested against a non-DOM surface. The seam is real; the bias is argued, not demonstrated. |
-
-**To close:** accept a goal from a file or argv; state the non-DOM claim as design
-in REPORT.md §1 rather than as a demonstrated property.
+1. **3.7 and D2 are the same missing file.** `REPORT.md` does not exist.
+2. **3.6 has no `Operator` adapter beyond a CLI mock**, and the mock
+   deliberately refuses to fabricate a handback.
+3. **D1** — `README.md` is stale.
 
 ---
 
-## 3.2 Structured artifact · `PARTIAL`
+## 3.1 Goal-driven agent loop · `DONE`
 
 | bullet | state | evidence |
 |---|---|---|
-| Typed, serializable artifact after a successful run | `DONE` | `store/dolibarr.get_customer_summary.v1.json`, `store/dolibarr.create_draft_invoice.v1.json`; zod-validated on emit |
-| Ordered steps / actions | `DONE` | `steps[]` with `index`, 7 steps each |
-| How each target is identified, **with reasoning about robustness** | `DONE` — the strongest row in the ledger | every stored Signal carries `confidence`, `stability` and a prose `note`; `evidence/*/compile-report.md` gives per-step reasoning and records *dropped* families with grounds (`ax_role_name(value_derived)`, `coordinates`, `ax_role_name(private-use-glyph)`); `evidence/*/signal-provenance.json` is the machine-readable form |
-| Typed input parameters | `DONE` | `contract.inputs` — `customerRef`, bound from the goal parameter, value never stored (`compileFlow.ts` inputs pass) |
-| Typed outputs and their shape | `DONE` | `contract.outputs` with `type`/`required`/`sensitivity`; an output the run reached but could not read is declared `required:false` rather than dropped or forced |
-| Checkpoint / success condition | `DONE` | `checkpoint[]` on both artifacts |
-| Versioned | `DONE` | `version: 1`, `store/<id>.v<N>.json`, plus a tenant overlay format (`overlay/v1`) at `fixtures/legacy-hand-authored/dolibarr.get_customer_summary.v21.overlay.json` |
-| Reviewable by a human **and** a calling agent | `DONE` | JSON contract for the agent; `compile-report.md` for the human |
-| **Captures a *reusable* flow** | **DEFECTIVE on one of two artifacts** | `create_draft_invoice` bakes `facid=471` into `steps[6].action.path` — replay navigates to that specific invoice regardless of which one it created. `MANIFEST.md` §4.7 |
-
-Graded `PARTIAL` on the last row alone. The schema and the emission machinery are
-complete; one of the two artifacts they produced is not reusable, and "reusable
-flow" is the requirement's own wording.
-
-Also open: `get_customer_summary` carries 2 `UNKNOWN_OUTPUT_REF` integrity errors
-(compiled before the fix, `MANIFEST.md` §4.5) and a pre-`redactUrl` checkpoint
-pattern containing `socid=:id`.
-
-**To close:** compiler dataflow so a value produced by an earlier step is
-parameterised rather than literal; re-run both goals.
+| Accept a goal + a target as **input** | `DONE` | `tools/discover.ts` — `--goal <id>` selects a registered goal, `--goal-file <path>` supplies one wholesale so a goal the repository has never seen can be run without editing source, `--entry <path>` overrides the target entry point for either. The two shipped goals stay registered because the evidence refers to them by name. |
+| LLM-driven observe → decide → act against a live surface | `DONE` | `src/domain/discovery/runner.ts`, `src/adapters/anthropic/AnthropicPlanner.ts`; both goals reach `goal_met` — `evidence/run-summary.md` |
+| Stopping conditions (max steps, timeout, dead-end) | `DONE` | `StopReason` in `runner.ts` — `goal_met`, `max_steps`, `timeout`, `dead_end`, `planner_truncated`. **All five observed live**, not merely implemented — NOTES.md §12–§15 |
+| Actually interacts with a real UI | `DONE` | `src/adapters/playwright/PlaywrightSurface.ts` against Dolibarr 23.0.3; real invoices created as a side effect |
+| Bias toward an approach that survives a poor DOM | `DONE` as design, stated as design | Six scored families; the adapter declares its own `familyWeights` **and** the families it cannot obtain; AX names read from the real CDP tree rather than approximated; `coordinates` retained as a last resort. Every family carrying these two flows is DOM-derived, so the bias is **argued, not demonstrated** — REPORT.md §1 must say so rather than implying a non-DOM surface was tested. |
 
 ---
 
-## 3.3 Deterministic replay · `PARTIAL` — the weakest area
+## 3.2 Structured artifact · `DONE`
 
 | bullet | state | evidence |
 |---|---|---|
-| Replay a saved artifact **without invoking the LLM** | `DONE` *structurally* | `src/domain/replay/executor.ts` (615 lines). `.dependency-cruiser.cjs` forbids `src/domain/replay/**` from importing `ports.discovery.ts`, so this is a build failure rather than a convention — and it is why replay's recorded cost is a structural zero, not an observed one (`src/domain/cost.ts`) |
-| Stable element targeting | `DONE` | `src/domain/resolver.ts` — scored multi-family resolution with `minConfidence`, `require_consensus`, and typed refusals |
-| Verify the checkpoint | `DONE` | `executor.ts` checkpoint evaluation; an *inconclusive* checkpoint escalates rather than reporting a bug |
-| Return declared outputs | `DONE` | executor output binding; `test/executor.test.ts` |
-| Distinguish business outcome / recoverable / hard failure | `DONE` in design and unit tests | four result arms — `success`, `outcome`, `escalated`, `failure`; watcher `classify` drives the split; `recovery.onExhausted` decides fail-vs-escalate; refusal triage sends `no_candidates_matched` → drift → `failure` and `below_min_confidence`/`no_consensus`/`ambiguous_tie` → ambiguity → `escalated` (NOTES.md §2) |
-| Structured result with step / expected / observed | `DONE` in unit tests | `test/executor.test.ts` (44 tests) |
-| **Actually replayed against the live application** | **MISSING** | there is no replay CLI in `tools/` (only `discover.ts` and `validate-fixtures.ts`) and no replay run in `evidence/`. Every one of the 44 executor tests runs against `test/fakes/FakeSurface`. |
-
-**This is the honest headline: the production execution path has never executed
-under production conditions.** The design is complete and the tests are thorough,
-but a replay adapter binding the executor to `PlaywrightSurface` was never
-written, so nothing here has met a real page. It is also the single largest
-blocker in the ledger — it holds down 3.3, 3.5, 3.6 and D3 simultaneously.
-
-**To close:** `tools/replay.ts` binding `executor.ts` to `PlaywrightSurface`;
-replay both stored artifacts; capture the logs into `/evidence/`.
+| Typed, serializable artifact after a successful run | `DONE` | `store/dolibarr.get_customer_summary.v1.json`, `store/dolibarr.create_draft_invoice.v1.json` — both zod-valid, **0 integrity errors** |
+| Ordered steps / actions | `DONE` | `steps[]` with contiguous `index` |
+| How each target is identified, **with reasoning about robustness** | `DONE` — the strongest row | every stored Signal carries `confidence`, `stability` and a prose `note`; `evidence/*/compile-report.md` gives per-step reasoning and records *dropped* families with grounds (`ax_role_name(value_derived)`, `coordinates`, `ax_role_name(private-use-glyph)`) |
+| Typed input parameters | `DONE` | `contract.inputs`, bound from the goal parameter; the value itself is never stored |
+| Typed outputs and their shape | `DONE` | `contract.outputs` with `type`/`required`/`sensitivity` |
+| Checkpoint / success condition | `DONE` | `checkpoint[]` on both artifacts, verified live in replay (a) and (c) |
+| Versioned | `DONE` | `version: 1`, `store/<id>.v<N>.json`, plus the `overlay/v1` tenant patch format |
+| Reviewable by a human **and** a calling agent | `DONE` | JSON contract for the agent, `compile-report.md` for the human |
+| Captures a **reusable** flow | `DONE` | The baked `facid` is gone. `Step.capture` (schema v1.2, additive) records a value the step produces; `navigate.path` references it as `{facid}`. Proved live: replay (c) created invoice **477** and navigated to its own record, where discovery had recorded 475. `MAX(rowid)` checked in the database, not inferred from the log. NOTES.md §17.1 |
 
 ---
 
-## 3.4 Safety & policy guardrails · `PARTIAL`
+## 3.3 Deterministic replay · `DONE`
 
 | bullet | state | evidence |
 |---|---|---|
-| **Explicit, configurable allowlist** of permitted domains/routes and allowed action types; the agent must not act outside it | **MISSING ENTIRELY** | no such construct exists. `baseUrl` in `PlaywrightSurfaceOptions` is configuration, not a constraint — nothing rejects a `navigate` to another host, and no action kind is gated by policy. Not partially implemented; absent. |
-| Distinguish safe/reversible from risky/irreversible and handle the risky class conservatively, **with justification** | `DONE` | `src/domain/policy.ts` + `src/domain/chokepoint.ts`. `irreversible` can **never** replay unattended — approval state is explicitly irrelevant, and the refusal message says so, so approval is not mistaken for a workaround. `reversible_write` needs `approval === "approved"`. Enforced at ONE chokepoint used by both replay and discovery, so it cannot be bypassed by adding a caller. Demonstrated live, not just asserted: `evidence/policy-refusals.json` records the write goal refused unattended on every run. `test/policy.test.ts` |
-| Never persist secrets or raw sensitive data into artifacts or logs; redact appropriately | `PARTIAL` | Strong design: allowlist over keys (not a denylist), applied at **both** capture and outbound boundaries with different rules for each; `restricted` inputs never echo even to the planner; hashing explicitly rejected because low-entropy fields are brute-forceable back to the value. `src/domain/redaction.ts`, `test/redaction.test.ts`, `test/outbound.test.ts`. **But two record identifiers are in shipped output** — `socid=32` in evidence (`MANIFEST.md` §4.6) and `facid=471` in an artifact (§4.7) — and all four historical leaks were caught by grepping output, not by design (NOTES.md §11.2.1). |
+| Replay a saved artifact **without invoking the LLM** | `DONE` | `tools/replay.ts`. Three claims of differing strength, labelled as such: `.dependency-cruiser.cjs` forbids `src/domain/replay/**` from importing `ports.discovery.ts` (structural, the real guarantee); `ANTHROPIC_API_KEY` is deleted from the process and its absence asserted (strong, runtime); a module-graph scan that reports **INCONCLUSIVE under ESM** rather than pretending to pass. NOTES.md §17.4 |
+| Stable element targeting | `DONE` | `src/domain/resolver.ts`. Two live-only defects fixed: `minConfidence` now lands on the resolver's own scale, and corroboration breaks a tie. NOTES.md §17.1 (1) and (2) |
+| Verify the checkpoint | `DONE` | checkpoint evaluated and passed in replays (a) and (c) |
+| Return declared outputs | `DONE` | (a) `customerCode`; (c) `invoiceRef`, `invoiceType`, `invoiceDate` |
+| Distinguish business outcome / recoverable / hard failure | `DONE`, **demonstrated live** | (b) returns `OUTCOME NOT_FOUND` from the `no_matching_record` watcher rather than a failure — the arm the requirement singles out. (d) returns a hard `FAILURE`. Watcher `classify` drives the split; refusal triage sends drift → `failure` and ambiguity → `escalated` |
+| Structured result with step / expected / observed | `DONE` | (d): step `-1`, expected *"the action to be inside the configured allowlist"*, observed *"navigate to route \"/societe/list.php\" matches no permitted prefix (permitted: /compta/)"* — `evidence/replay/replay-d-allowlist-refusal/result.json` |
+| **Actually replayed against the live application** | `DONE` | four runs under `evidence/replay/`, each with `events.jsonl` and `result.json` |
 
-**To close:** an `AppProfile`-level allowlist (permitted origins, route prefixes,
-permitted action kinds) enforced at the same chokepoint the ownership and policy
-checks already use — the seam exists, the rule does not.
+**Five defects were found only by running it live**, against an executor that had
+44 passing unit tests on a fake surface. NOTES.md §17.1.
 
 ---
 
-## 3.5 Evidence / observability · `PARTIAL`
+## 3.4 Safety & policy guardrails · `DONE`
 
 | bullet | state | evidence |
 |---|---|---|
-| Structured log of what the agent did **and why** | `DONE`, and beyond the ask | per goal: `transcript.json` (per-iteration proposal, policy verdict, action, result, what changed), `proposals.jsonl` (raw model output *before* validation), `steps.md`, `stop.json`, `redaction-report.json`, `cost.json`, `compile-report.md`, `signal-provenance.json`; cross-cutting `run-summary.md`, `policy-refusals.json`, `app-profile-injection.json`, `perception-report.json`. All 21 listed in `evidence/MANIFEST.md`, written *before* the runner existed |
-| **At least one richer signal on failure** (screenshot, DOM snapshot, or trace) | **MISSING** | `EvidenceBlob` and `Evidence.capture()` are defined in `src/domain/ports.ts:186` with the right caveat (screenshots are unredactable, so never capture during a human-controlled window) — but **no adapter implements the port and no blob was ever captured.** Playwright's `page.screenshot()` and tracing are unused; grep confirms zero references outside the port definition. |
+| **Explicit, configurable allowlist** of permitted hosts/routes and action kinds; the agent must not act outside it | `DONE` | `ActionAllowlist` in `src/domain/chokepoint.ts`, configured in `config/allowlist.json`, enforced at `checkDispatchAllowed` — the single door replay and discovery both pass through. Closed by default, exact host match including port, no wildcards. Deliberately **not** artifact content: an artifact is portable across tenants on different hosts. Order is ownership → allowlist → policy, so approving harder cannot reach past it. `test/allowlist.test.ts` (22 tests) |
+| …demonstrated on a live run, not only in a unit test | `DONE` | replay (d), refused at the entry navigation: `allowlist_refused` in `evidence/replay/replay-d-allowlist-refusal/events.jsonl` |
+| Distinguish safe/reversible from risky/irreversible, handle the risky class conservatively, **with justification** | `DONE` | `src/domain/policy.ts`. `irreversible` can **never** replay unattended and the refusal says approval is irrelevant, so approval is not mistaken for a workaround. Demonstrated live every discovery run — `evidence/policy-refusals.json` |
+| Never persist secrets or raw sensitive data into artifacts or logs; redact appropriately | `DONE` | Allowlist over keys at capture, proof-obligation on rendered strings outbound, `restricted` never echoes, hashing rejected as brute-forceable. Record ids are out of URLs (`redactUrl`, `urlPattern`). **New:** live anti-CSRF tokens found in DOM snapshots and scrubbed — `scrubSecrets()`, NOTES.md §17.5. `test/redaction.test.ts`, `test/outbound.test.ts` |
 
-The "why" half is unusually well covered — including three artifacts that exist
-specifically because a failure was otherwise unexplainable (`perception-report.json`,
-`cost.json`, `planner_truncated`). The "richer signal on failure" half is absent.
+---
 
-**To close:** a `PlaywrightEvidence` adapter capturing a screenshot + DOM snapshot
-on `failure`/`escalated`, exercised by the replay run 3.3 needs anyway.
+## 3.5 Evidence / observability · `DONE`
+
+| bullet | state | evidence |
+|---|---|---|
+| Structured log of what the agent did **and why** | `DONE`, and beyond the ask | Discovery: 21 files listed in `evidence/MANIFEST.md`, written before the runner existed. Replay: `evidence/replay/<runId>/events.jsonl` (step_started, action_dispatched, watcher_fired, postcondition_evaluated, checkpoint_evaluated, resolver_refused, allowlist_refused, capture_recorded, diagnostics_captured, run_finished) plus `result.json` |
+| **At least one richer signal on failure** (screenshot, DOM snapshot, or trace) | `DONE`, **and it actually fired** | `src/adapters/playwright/PlaywrightEvidence.ts`. Replay (d) captured `blob-1.png` (219KB full-page screenshot) and `blob-2.html` (135KB DOM snapshot) plus `diagnostics.json`. The domain decides **when** (failure and escalation only — a screenshot cannot be redacted); the adapter decides **what**. This is why the port needed `captureDiagnostics` alongside `capture`: `capture` takes bytes, and the domain has no browser, so it had zero callers |
 
 ---
 
@@ -218,25 +190,24 @@ Does not exist. **Required headings, exactly and in order:**
 
 `REPORT-notes.md` is re-keyed to exactly these seven headings.
 
-### D3 — `/evidence/` · `PARTIAL`
+### D3 — `/evidence/` · `DONE`
 
 Required contents, per the brief:
 
 | required | state |
 |---|---|
-| A saved example artifact | `DONE` — two, in `store/`, both zod-valid |
+| A saved example artifact | `DONE` — two in `store/`, both zod-valid with **0 integrity errors** |
 | Logs from a **discovery** run | `DONE` — 21 files across two goals, both `goal_met`, every file listed in `MANIFEST.md` |
-| Logs from a **replay** run | **MISSING** — replay has never run against the live app (3.3) |
-| Ideally, one replay hitting an error or exceptional state | **MISSING** — same cause |
+| Logs from a **replay** run | `DONE` — `evidence/replay/replay-{a-success,b-not-found,c-invoice,d-allowlist-refusal}/` |
+| Ideally, one replay hitting an error or exceptional state | `DONE` — **two**: (b) an exceptional-but-expected state (`NOT_FOUND` business outcome) and (d) a hard failure with a captured screenshot and DOM snapshot |
 
-The discovery half is thorough and the manifest was written before the runner
-existed, with both later additions recorded as dated amendments rather than
-back-dated. The replay half does not exist.
+Previously-open findings are closed: the baked `facid` (was §4.7) is
+parameterised, the `UNKNOWN_OUTPUT_REF` errors (was §4.5) are gone with the
+artifacts recompiled, and record ids are out of recorded URLs (was §4.6).
 
-Open findings against what is there: `MANIFEST.md` §4.5 (2 integrity errors),
-§4.6 (`socid=32` residue), §4.7 (baked `facid=471`, breaks replay), §4.8 (14 real
-draft invoices, ids 458–471 — a property of discovering a write capability, not a
-defect).
+Still recorded, as a property rather than a defect: **discovering and replaying a
+write capability writes.** Invoice ids now run to 477; (c) created one on purpose,
+and every earlier attempt that reached the commit control also committed.
 
 ---
 
@@ -246,9 +217,11 @@ Not requirements — standing facts a row can rely on without re-verifying.
 
 | | |
 |---|---|
-| `npm run check` | 0 dependency violations (48 modules / 150 deps), typecheck clean on both projects, **257 tests** |
+| `npm run check` | 0 dependency violations (53 modules / 190 deps), typecheck clean on both projects, **286 tests** |
 | Architecture guards | verified by deliberately breaking each and confirming exit code 1 — NOTES.md §5 |
-| Version control | `d5f54dc` initial, `568ee8e` ledger; tree clean, **no remote** |
+| Version control | tree clean, **no remote** |
 | Credentials | none in the tree; swept pre-commit — NOTES.md §16 |
 | Live app | Dolibarr 23.0.3, `localhost:8080`, arm64-native containers |
+| Replay | `npx tsx tools/replay.ts <capability-id> [key=value ...] [--allowlist path] [--mode ...]` |
+| Allowlist | `config/allowlist.json`; `config/allowlist-restricted.json` demonstrates a refusal |
 | Planner | `anthropic:claude-opus-5`, `effort: medium`, `max_tokens: 16000` |

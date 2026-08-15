@@ -1,0 +1,1152 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Dolibarr Development Team">
+<meta name="anti-csrf-newtoken" content="7f45b1c7211beb52ebc23884321de782">
+<meta name="anti-csrf-currenttoken" content="7f45b1c7211beb52ebc23884321de782">
+<meta name="MAIN_FEATURES_LEVEL" content="1">
+<link rel="shortcut icon" type="image/x-icon" href="/theme/dolibarr_256x256_color.png">
+<link rel="apple-touch-icon" href="/theme/apple-touch-icon.png">
+<link rel="manifest" href="/theme/eldy/manifest.json.php">
+<meta name="theme-color" content="rgb(0,0,0)">
+<title>Home - Dolibarr 23.0.3</title>
+<!-- Includes CSS for JQuery (Ajax library) -->
+<link rel="stylesheet" type="text/css" href="/includes/jquery/css/base/jquery-ui.css?layout=classic&amp;version=23.0.3">
+<link rel="stylesheet" type="text/css" href="/includes/jquery/plugins/jnotify/jquery.jnotify-alt.min.css?layout=classic&amp;version=23.0.3">
+<link rel="stylesheet" type="text/css" href="/includes/jquery/plugins/select2/dist/css/select2.css?layout=classic&amp;version=23.0.3">
+<!-- Includes CSS for font awesome -->
+<link rel="stylesheet" type="text/css" href="/theme/common/fontawesome-5/css/all.min.css?layout=classic&amp;version=23.0.3">
+<!-- Includes CSS for Dolibarr theme -->
+<link rel="stylesheet" type="text/css" href="/theme/eldy/style.css.php?lang=en_US&amp;theme=eldy&amp;userid=12&amp;entity=1&amp;layout=classic&amp;version=23.0.3&amp;revision=698&amp;dol_hide_topmenu=0&amp;dol_hide_leftmenu=0&amp;dol_optimize_smallscreen=0&amp;dol_no_mouse_hover=0&amp;dol_use_jmobile=0">
+<!-- Includes CSS added by module helloasso -->
+<link rel="stylesheet" type="text/css" href="/helloasso/css/helloasso.css.php?lang=en_US&amp;theme=eldy&amp;userid=12&amp;entity=1&amp;layout=classic&amp;version=23.0.3&amp;revision=698&amp;dol_hide_topmenu=0&amp;dol_hide_leftmenu=0&amp;dol_optimize_smallscreen=0&amp;dol_no_mouse_hover=0&amp;dol_use_jmobile=0">
+<!-- Includes JS for JQuery -->
+<script nonce="" src="/includes/jquery/js/jquery.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/js/jquery-ui.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/jnotify/jquery.jnotify.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/tablednd/jquery.tablednd.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/nnnick/chartjs/dist/chart.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/select2/dist/js/select2.full.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/multiselect/jquery.multi-select.js?layout=classic&amp;version=23.0.3"></script>
+<!-- Includes JS for CKEditor -->
+<script nonce="">/* enable ckeditor by main.inc.php */var CKEDITOR_BASEPATH = '/includes/ckeditor/ckeditor/';
+var ckeditorConfig = '/theme/eldy/ckeditor/config.js?layout=classic&version=23.0.3';
+var ckeditorFilebrowserBrowseUrl = '/core/filemanagerdol/browser/default/browser.php?Connector=/core/filemanagerdol/connectors/php/connector.php';
+var ckeditorFilebrowserImageBrowseUrl = '/core/filemanagerdol/browser/default/browser.php?Type=Image&Connector=/core/filemanagerdol/connectors/php/connector.php';
+</script>
+<script src="/includes/ckeditor/ckeditor/ckeditor.js?layout=classic&amp;version=23.0.3"></script><style>.cke{visibility:hidden;}</style>
+<script>CKEDITOR.disableAutoInline = true;
+</script>
+<!-- Includes JS of Dolibarr -->
+<script nonce="" src="/core/js/lib_head.js.php?lang=en_US&amp;layout=classic&amp;version=23.0.3"></script>
+</head>
+
+<body id="mainbody" class="sidebar-collapse">
+
+<!-- Start top horizontal -->
+<header id="id-top" class="side-nav-vert"><div id="tmenu_tooltip" class="tmenu">
+<div class="tmenudiv"><ul role="navigation" class="tmenu"><li class="tmenu menuhider nohover" id="mainmenutd_menu"><div class="tmenucenter"><a class="tmenuimage tmenu menuhider nohover" tabindex="-1" href="#" title=""><div class="mainmenu menu topmenuimage"><span class="fas fa-bars size12x"></span></div></a><a class="tmenulabel tmenu menuhider nohover" id="mainmenua_menu" href="#" title=""><span class="mainmenuaspan"></span></a></div></li>
+<li class="tmenusel" id="mainmenutd_home"><div class="tmenucenter"><a class="tmenuimage tmenusel" tabindex="-1" href="/index.php?mainmenu=home&amp;leftmenu=home" title="Home"><div class="mainmenu home topmenuimage"><span class="fas fa-home fa-fw"></span></div></a><a class="tmenulabel tmenusel" id="mainmenua_home" href="/index.php?mainmenu=home&amp;leftmenu=home" title="Home"><span class="mainmenuaspan">Home</span></a></div></li>
+<li class="tmenu" id="mainmenutd_members"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/adherents/index.php?mainmenu=members&amp;leftmenu=" title="Members"><div class="mainmenu members topmenuimage"><span class="fas fa-user-alt  em092 infobox-adherent fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_members" href="/adherents/index.php?mainmenu=members&amp;leftmenu=" title="Members"><span class="mainmenuaspan">Members</span></a></div></li>
+<li class="tmenu" id="mainmenutd_companies"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/societe/index.php?mainmenu=companies&amp;leftmenu=" title="Third parties"><div class="mainmenu companies topmenuimage"><span class="fas fa-building fa-fw pictofixedwidth" style=" color: #6c6aa8;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_companies" href="/societe/index.php?mainmenu=companies&amp;leftmenu=" title="Third parties"><span class="mainmenuaspan">Third parties</span></a></div></li>
+<li class="tmenu" id="mainmenutd_products"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/product/index.php?mainmenu=products&amp;leftmenu=" title="Products | Services"><div class="mainmenu products topmenuimage"><span class="fas fa-cube fa-fw pictofixedwidth" style=" color: #a69944;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_products" href="/product/index.php?mainmenu=products&amp;leftmenu=" title="Products | Services"><span class="mainmenuaspan">Products | Services</span></a></div></li>
+<li class="tmenu" id="mainmenutd_mrp"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/mrp/index.php?mainmenu=mrp&amp;leftmenu=" title="MRP"><div class="mainmenu mrp topmenuimage"><span class="fas fa-cubes fa-fw pictofixedwidth" style=" color: #a69944;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_mrp" href="/mrp/index.php?mainmenu=mrp&amp;leftmenu=" title="MRP"><span class="mainmenuaspan">MRP</span></a></div></li>
+<li class="tmenu" id="mainmenutd_project"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/projet/index.php?mainmenu=project&amp;leftmenu=" title="Projects"><div class="mainmenu project topmenuimage"><span class="fas fa-project-diagram  em088 infobox-project fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_project" href="/projet/index.php?mainmenu=project&amp;leftmenu=" title="Projects"><span class="mainmenuaspan">Projects</span></a></div></li>
+<li class="tmenu" id="mainmenutd_commercial"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/comm/index.php?mainmenu=commercial&amp;leftmenu=" title="Commerce"><div class="mainmenu commercial topmenuimage"><span class="fas fa-suitcase  em092 infobox-contrat fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_commercial" href="/comm/index.php?mainmenu=commercial&amp;leftmenu=" title="Commerce"><span class="mainmenuaspan">Commerce</span></a></div></li>
+<li class="tmenu" id="mainmenutd_billing"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/compta/index.php?mainmenu=billing&amp;leftmenu=" title="Billing | Payment"><div class="mainmenu billing topmenuimage"><span class="fas fa-file-invoice-dollar infobox-commande fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_billing" href="/compta/index.php?mainmenu=billing&amp;leftmenu=" title="Billing | Payment"><span class="mainmenuaspan">Billing | Payment</span></a></div></li>
+<li class="tmenu" id="mainmenutd_bank"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/compta/bank/list.php?mainmenu=bank&amp;leftmenu=&amp;search_status=opened" title="Banks | Cash"><div class="mainmenu bank topmenuimage"><span class="fas fa-university infobox-bank_account fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_bank" href="/compta/bank/list.php?mainmenu=bank&amp;leftmenu=&amp;search_status=opened" title="Banks | Cash"><span class="mainmenuaspan">Banks | Cash</span></a></div></li>
+<li class="tmenu" id="mainmenutd_accountancy"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/accountancy/index.php?mainmenu=accountancy&amp;leftmenu=" title="Accounting"><div class="mainmenu accountancy topmenuimage"><span class="fas fa-search-dollar infobox-bank_account fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_accountancy" href="/accountancy/index.php?mainmenu=accountancy&amp;leftmenu=" title="Accounting"><span class="mainmenuaspan">Accounting</span></a></div></li>
+<li class="tmenu" id="mainmenutd_hrm"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/hrm/index.php?mainmenu=hrm&amp;leftmenu=" title="HRM"><div class="mainmenu hrm topmenuimage"><span class="fas fa-user-tie infobox-adherent fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_hrm" href="/hrm/index.php?mainmenu=hrm&amp;leftmenu=" title="HRM"><span class="mainmenuaspan">HRM</span></a></div></li>
+<li class="tmenu" id="mainmenutd_ecm"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/ecm/index.php?idmenu=237434&amp;mainmenu=ecm&amp;leftmenu=" title="Documents"><div class="mainmenu ecm topmenuimage"><span class="fas fa-folder-open pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_ecm" href="/ecm/index.php?idmenu=237434&amp;mainmenu=ecm&amp;leftmenu=" title="Documents"><span class="mainmenuaspan">Documents</span></a></div></li>
+<li class="tmenu" id="mainmenutd_agenda"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/comm/action/index.php?idmenu=237415&amp;mainmenu=agenda&amp;leftmenu=" title="Agenda"><div class="mainmenu agenda topmenuimage"><span class="fas fa-calendar-alt infobox-action pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_agenda" href="/comm/action/index.php?idmenu=237415&amp;mainmenu=agenda&amp;leftmenu=" title="Agenda"><span class="mainmenuaspan">Agenda</span></a></div></li>
+<li class="tmenu" id="mainmenutd_ticket"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/ticket/index.php?mainmenu=ticket&amp;leftmenu=" title="Tickets"><div class="mainmenu ticket topmenuimage"><span class="fas fa-ticket-alt infobox-contrat fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_ticket" href="/ticket/index.php?mainmenu=ticket&amp;leftmenu=" title="Tickets"><span class="mainmenuaspan">Tickets</span></a></div></li>
+<li class="tmenu" id="mainmenutd_tools"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/core/tools.php?mainmenu=tools&amp;leftmenu=" title="Tools"><div class="mainmenu tools topmenuimage"><span class="fas fa-tools fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_tools" href="/core/tools.php?mainmenu=tools&amp;leftmenu=" title="Tools"><span class="mainmenuaspan">Tools</span></a></div></li>
+<li class="tmenu" id="mainmenutd_collab"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/collab/index.php?idmenu=206401&amp;mainmenu=collab&amp;leftmenu=" title="Collab"><div class="mainmenu collab topmenuimage"><span class="fas fa-people-arrows  em088 infobox-action paddingright pictofixedwidth em092" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_collab" href="/collab/index.php?idmenu=206401&amp;mainmenu=collab&amp;leftmenu=" title="Collab"><span class="mainmenuaspan">Collab</span></a></div></li>
+<li class="tmenu" id="mainmenutd_externalsite"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/externalsite/frames.php?idmenu=237389&amp;mainmenu=externalsite&amp;leftmenu=" title="Sssss"><div class="mainmenu externalsite topmenuimage"><span class="fas fa-globe-americas pictofixedwidth em092" style=" color: #304;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_externalsite" href="/externalsite/frames.php?idmenu=237389&amp;mainmenu=externalsite&amp;leftmenu=" title="Sssss"><span class="mainmenuaspan">Sssss</span></a></div></li>
+<li class="tmenu" id="mainmenutd_website"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/website/index.php?idmenu=237472&amp;mainmenu=website&amp;leftmenu=" title="Websites"><div class="mainmenu website topmenuimage"><span class="fas fa-globe-americas pictofixedwidth em092" style=" color: #304;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_website" href="/website/index.php?idmenu=237472&amp;mainmenu=website&amp;leftmenu=" title="Websites"><span class="mainmenuaspan">Websites</span></a></div></li>
+<li class="tmenu" id="mainmenutd_sellyoursaas"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/sellyoursaas/backoffice/index.php?idmenu=237330&amp;mainmenu=sellyoursaas&amp;leftmenu=" title="SellYourSaas"><div class="mainmenu sellyoursaas topmenuimage"><span class="mainmenu tmenuimageforpng" id="mainmenuspan_sellyoursaas"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_sellyoursaas" href="/sellyoursaas/backoffice/index.php?idmenu=237330&amp;mainmenu=sellyoursaas&amp;leftmenu=" title="SellYourSaas"><span class="mainmenuaspan">SellYourSaas</span></a></div></li>
+<li class="tmenu" id="mainmenutd_alumni"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/alumni/alumniindex.php?idmenu=168410&amp;mainmenu=alumni&amp;leftmenu=" title="ModuleAlumniName"><div class="mainmenu alumni topmenuimage"><span class="fas fa-graduation-cap pictofixedwidth valignmiddle" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_alumni" href="/alumni/alumniindex.php?idmenu=168410&amp;mainmenu=alumni&amp;leftmenu=" title="ModuleAlumniName"><span class="mainmenuaspan">ModuleAlumniName</span></a></div></li>
+<li class="tmenu" id="mainmenutd_aaa"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/aaa/aaaindex.php?idmenu=237192&amp;mainmenu=aaa&amp;leftmenu=" title="ModuleAaaName"><div class="mainmenu aaa topmenuimage"><span class="fas fa-file pictofixedwidth valignmiddle" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_aaa" href="/aaa/aaaindex.php?idmenu=237192&amp;mainmenu=aaa&amp;leftmenu=" title="ModuleAaaName"><span class="mainmenuaspan">ModuleAaaName</span></a></div></li>
+<li class="tmenu" id="mainmenutd_takepos"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/takepos/index.php?idmenu=237471&amp;mainmenu=takepos&amp;leftmenu=" target="takepos" title="POS"><div class="mainmenu takepos topmenuimage"><span class="fas fa-cash-register infobox-portal pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_takepos" href="/takepos/index.php?idmenu=237471&amp;mainmenu=takepos&amp;leftmenu=" target="takepos" title="POS"><span class="mainmenuaspan">POS</span></a></div></li>
+<li class="tmenu" id="mainmenutd_marketplace"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/marketplace/marketplaceindex.php?idmenu=168659&amp;mainmenu=marketplace&amp;leftmenu=" title="ModuleMarketplaceName"><div class="mainmenu marketplace topmenuimage"><span class="fas fa-store pictofixedwidth valignmiddle" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_marketplace" href="/marketplace/marketplaceindex.php?idmenu=168659&amp;mainmenu=marketplace&amp;leftmenu=" title="ModuleMarketplaceName"><span class="mainmenuaspan">ModuleMarketplaceName</span></a></div></li>
+<li class="tmenuend" id="mainmenutd_"><div class="tmenucenter"></div></li>
+</ul></div>
+</div>
+<div class="login_block usedropdown">
+<div class="login_block_tools valignmiddle"><div class="inline-block nowrap" style="padding: 0px;"><!-- div for quick add link -->
+    <div id="topmenu-quickadd-dropdown" class="atoplogin dropdown inline-block">
+        <a accesskey="a" class="dropdown-toggle login-dropdown-a nofocusvisible" data-toggle="dropdown" href="#" title="Quick add (Keyboard shortcut CTRL + Option + a)"><i class="fa fa-plus-circle"></i></a>
+        <div class="dropdown-menu"><div class="quickadd-body dropdown-body"><div class="dropdown-quickadd-list">
+			<a class="dropdown-item quickadd-item" href="/adherents/card.php?action=create&amp;mainmenu=members" title="MenuNewMember">
+			<span class="fas fa-user-alt  em092 infobox-adherent" style=" width:18px;"></span> Adherent</a>
+		
+			<a class="dropdown-item quickadd-item" href="/societe/card.php?action=create&amp;mainmenu=companies" title="New Third Party">
+			<span class="fas fa-building" style=" color: #6c6aa8; width:18px;"></span> Third party</a>
+		
+			<a class="dropdown-item quickadd-item" href="/contact/card.php?action=create&amp;mainmenu=companies" title="New Contact/Address">
+			<span class="fas fa-address-book" style=" color: #6c6aa8; width:18px;"></span> Contact/Address</a>
+		
+			<a class="dropdown-item quickadd-item" href="/comm/propal/card.php?action=create&amp;mainmenu=commercial" title="New proposal">
+			<span class="fas fa-file-signature infobox-propal" style=" width:18px;"></span> Commercial proposal</a>
+		
+			<a class="dropdown-item quickadd-item" href="/commande/card.php?action=create&amp;mainmenu=commercial" title="New order">
+			<span class="fas fa-file-invoice infobox-commande" style=" width:18px;"></span> Order</a>
+		
+			<a class="dropdown-item quickadd-item" href="/compta/facture/card.php?action=create&amp;mainmenu=billing" title="New invoice">
+			<span class="fas fa-file-invoice-dollar infobox-commande" style=" width:18px;"></span> Invoice</a>
+		
+			<a class="dropdown-item quickadd-item" href="/contrat/card.php?action=create&amp;mainmenu=commercial" title="New contract or subscription">
+			<span class="fas fa-suitcase  em092 infobox-contrat" style=" width:18px;"></span> Contract</a>
+		
+			<a class="dropdown-item quickadd-item" href="/fourn/commande/card.php?action=create&amp;mainmenu=commercial" title="New order">
+			<span class="fas fa-dol-order_supplier infobox-order_supplier" style=" width:18px;"></span> Purchase order</a>
+		
+			<a class="dropdown-item quickadd-item" href="/fourn/facture/card.php?action=create&amp;mainmenu=billing" title="New invoice">
+			<span class="fas fa-file-invoice-dollar infobox-order_supplier" style=" width:18px;"></span> Vendor invoice</a>
+		
+			<a class="dropdown-item quickadd-item" href="/ticket/card.php?action=create&amp;mainmenu=ticket" title="New Ticket">
+			<span class="fas fa-ticket-alt infobox-contrat" style=" width:18px;"></span> Ticket</a>
+		
+			<a class="dropdown-item quickadd-item" href="/fichinter/card.php?action=create&amp;mainmenu=commercial" title="New intervention">
+			<span class="fas fa-ambulance  em080 infobox-contrat" style=" width:18px;"></span> Intervention</a>
+		
+			<a class="dropdown-item quickadd-item" href="/product/card.php?action=create&amp;type=0&amp;mainmenu=products" title="New product">
+			<span class="fas fa-cube" style=" color: #a69944; width:18px;"></span> Product</a>
+		
+			<a class="dropdown-item quickadd-item" href="/product/card.php?action=create&amp;type=1&amp;mainmenu=products" title="New service">
+			<span class="fas fa-concierge-bell" style=" color: #a69944; width:18px;"></span> Service</a>
+		
+			<a class="dropdown-item quickadd-item" href="/user/card.php?action=create&amp;type=1&amp;mainmenu=home" title="AddUser">
+			<span class="fas fa-user infobox-adherent" style=" width:18px;"></span> User</a>
+		</div></div></div>
+    </div>
+        <!-- Code to show/hide the user drop-down for the quick add -->
+        <script>
+        jQuery(document).ready(function() {
+            jQuery(document).on("click", function(event) {
+                if (!$(event.target).closest("#topmenu-quickadd-dropdown").length) {
+                    /* console.log("click close quick add - we click outside"); */
+					// Hide the menus.
+                    $("#topmenu-quickadd-dropdown").removeClass("open");
+                }
+            });
+            $("#topmenu-quickadd-dropdown .dropdown-toggle").on("click", function(event) {
+				console.log("Click on #topmenu-quickadd-dropdown .dropdown-toggle");
+                openQuickAddDropDown(event);
+            });
+
+            // Key map shortcut
+            $(document).keydown(function(event){
+				var ostype = 'macintosh';
+				if (ostype === "macintosh") {
+					if ( event.which === 65 && event.ctrlKey ) {
+						console.log('control + a : trigger open quick add dropdown');
+						openQuickAddDropDown(event);
+					}
+				} else {
+					if ( event.which === 65 && event.ctrlKey && event.shiftKey ) {
+						console.log('control + shift + a : trigger open quick add dropdown');
+						openQuickAddDropDown(event);
+					}
+				}
+            });
+
+            var openQuickAddDropDown = function(event) {
+                event.preventDefault();
+                $("#topmenu-quickadd-dropdown").toggleClass("open");
+            }
+        });
+        </script>
+        <!-- div for bookmark link -->
+	        <div id="topmenu-bookmark-dropdown" class="dropdown inline-block">
+	            <a accesskey="b" class="dropdown-toggle login-dropdown-a nofocusvisible" data-toggle="dropdown" href="#" title="Bookmarks (Keyboard shortcut CTRL + Option + b)"><i class="fa fa-star"></i></a>
+	            <div class="dropdown-menu">
+	                
+			<!-- search input -->
+			<div class="dropdown-header bookmark-header">
+				<!-- form with POST method by default, will be replaced with GET for external link by js -->
+<form id="top-menu-action-bookmark" name="actionbookmark" method="POST" action="" onsubmit="return false"><input type="hidden" name="token" value="[redacted-token]" style=""><input name="bookmark" id="top-bookmark-search-input" class="dropdown-search-input" placeholder="Bookmarks" data-search-tool-target="#dropdown-bookmarks-list .bookmark-item" data-counter-target="#top-bookmark-search-filter-count" data-no-item-target="#top-bookmark-search-nothing-found" autocomplete="off" style=""></form>
+			</div>
+			
+			<!-- Menu bookmark tools-->
+			<div class="bookmark-footer">
+					<a class="top-menu-dropdown-link" title="Add current page to bookmarks" href="/bookmarks/card.php?action=create&amp;url=%2Findex.php%3Fmainmenu%3Dhome"><span class="fas fa-plus-circle pictofixedwidth paddingright" style=""></span>Add current page to bookmarks</a><a class="top-menu-dropdown-link" title="Bookmarks" href="/bookmarks/list.php"><span class="fas fa-pencil-alt pictofixedwidth paddingright opacitymedium" style=" color: #444;"></span>List/edit bookmarks</a>
+				<div class="clearboth"></div>
+			</div>
+		
+				<!-- Menu Body bookmarks -->
+				<div class="bookmark-body dropdown-body"><div id="dropdown-bookmarks-list"><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-4" data-id="4" target="_blank" rel="noopener noreferrer" href="https://asso.dolibarr.org/index.php/Main_Page">The foundation</a><a class="dropdown-item bookmark-item" id="bookmark-item-9" data-id="9" href="/dolibarr_17.0/htdocs/index.php?mainmenu=home&amp;leftmenu=home">bbb</a><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-3" data-id="3" target="_blank" rel="noopener noreferrer" href="https://www.dolistore.com">DoliStore</a><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-5" data-id="5" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/dolibarr">Facebook page</a><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-6" data-id="6" target="_blank" rel="noopener noreferrer" href="https://www.twitter.com/dolibarr">Twitter channel</a></div>
+				<span id="top-bookmark-search-nothing-found" class="hidden-search-result opacitymedium">No bookmark found</span>
+				</div>
+				
+	            </div>
+	        </div>
+	        <!-- Code to show/hide the bookmark drop-down -->
+	        <script>
+	        jQuery(document).ready(function() {
+	            jQuery(document).on("click", function(event) {
+	                if (!$(event.target).closest("#topmenu-bookmark-dropdown").length) {
+						/* console.log("close bookmark dropdown - we click outside"); */
+	                    // Hide the menus.
+	                    $("#topmenu-bookmark-dropdown").removeClass("open");
+	                }
+	            });
+
+	            jQuery("#topmenu-bookmark-dropdown .dropdown-toggle").on("click", function(event) {
+					console.log("Click on #topmenu-bookmark-dropdown .dropdown-toggle");
+					openBookMarkDropDown(event);
+	            });
+
+	            // Key map shortcut
+	            jQuery(document).keydown(function(event) {
+					var ostype = 'macintosh';
+					if (ostype === "macintosh") {
+						if ( event.which === 66 && event.ctrlKey ) {
+							console.log("Click on control + b : trigger open bookmark dropdown");
+							openBookMarkDropDown(event);
+						}
+					} else {
+						if ( event.which === 66 && event.ctrlKey && event.shiftKey ) {
+							console.log("Click on control + shift + b : trigger open bookmark dropdown");
+							openBookMarkDropDown(event);
+						}
+					}
+	            });
+
+	            var openBookMarkDropDown = function(event) {
+					console.log("toggle #topmenu-bookmark-dropdown and force focus");
+	                event.preventDefault();
+	                jQuery("#topmenu-bookmark-dropdown").toggleClass("open");
+	                jQuery("#top-bookmark-search-input").focus();
+	            }
+
+	        });
+	        </script>
+	        </div></div>
+<div class="login_block_other valignmiddle"><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Module and Application Builder"><a href="/modulebuilder/index.php?mainmenu=home&amp;leftmenu=admintools" target="modulebuilder"><span class="fa fa-bug atoplogin valignmiddle"></span></a></div></div><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Show page to print main content area"><a href="/index.php?mainmenu=home&amp;token=7f45b1c7211beb52ebc23884321de782&amp;actionlogin=login&amp;loginfunction=loginfunction&amp;tz=-8&amp;tz_string=America%2FLos_Angeles&amp;dst_observed=1&amp;dst_first=2026-03-8T01%3A59%3A00Z&amp;dst_second=2026-11-1T01%3A59%3A00Z&amp;screenwidth=1600&amp;screenheight=1200&amp;dol_hide_topmenu=0&amp;dol_hide_leftmenu=0&amp;dol_optimize_smallscreen=0&amp;dol_no_mouse_hover=0&amp;dol_use_jmobile=0&amp;username=admin&amp;optioncss=print" target="_blank" rel="noopener noreferrer"><span class="fa fa-print atoplogin valignmiddle"></span></a></div></div><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Read online help (Internet access needed), &lt;br&gt;&lt;span class=&quot;fas fa-external-link-alt pictofixedwidth&quot; style=&quot;&quot;&gt;&lt;/span&gt;Wiki page &quot;User documentation&quot; &lt;span class=&quot;opacitymedium&quot;&gt;(Home Page)&lt;/span&gt;"><a class="help" target="_blank" rel="noopener noreferrer" href="http://wiki.dolibarr.org/index.php/User_documentation"><span class="fa fa-question-circle atoplogin valignmiddle"></span><span class="fa fa-long-arrow-alt-up helppresentcircle unvisible"></span></a></div></div><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Dolibarr 23.0.3&lt;br&gt;Level of features: 1"><span class="aversion"><span class="hideonsmartphone small">23.0.3</span></span></div></div></div><div class="login_block_user"><div class="inline-block login_block_elem login_block_elem_name nowrap centpercent" style="padding: 0px;"><!-- div for user link -->
+	    <div id="topmenu-login-dropdown" class="userimg atoplogin dropdown user user-menu inline-block">
+	        <a href="/user/card.php?id=12" class="dropdown-toggle login-dropdown-a valignmiddle" data-toggle="dropdown">
+	            <!-- Put link to gravatar --><img class="gravatar photouserphoto photouserphoto userphoto" alt="" title="Gravatar avatar - laurent@destailleur.fr" src="https://www.gravatar.com/avatar/48dd26da484f27f62cd06e13ea360f848647eebe605ccaa704989966cd5b7d0a?s=0&amp;d=identicon"><!-- no photo so show also the login --><span class="hidden-xs maxwidth200 atoploginusername hideonsmartphone paddingleft valignmiddle small">Alice</span>
+	        </a>
+	        <div class="dropdown-menu">
+	            <!-- User image -->
+	            <div class="user-header">
+	                <!-- Put link to gravatar --><img class="gravatar photouserphoto dropdown-user-image" alt="" title="Gravatar avatar - laurent@destailleur.fr" src="https://www.gravatar.com/avatar/48dd26da484f27f62cd06e13ea360f848647eebe605ccaa704989966cd5b7d0a?s=0&amp;d=identicon">
+	                <p>
+	                    <span class="fas fa-star opacitymedium" style="" title="System administrator"></span> Alice Adminson (admin)<br><small class="classfortooltip" title="Connected since : 08/15/2026 01:54 PM&lt;br&gt;Previous login : 08/15/2026 01:54 PM"><i class="fa fa-user-clock"></i> 08/15/2026 01:54 PM</small><br><small class="classfortooltip" title="Connected since : 08/15/2026 01:54 PM&lt;br&gt;Previous login : 08/15/2026 01:54 PM"><i class="fa fa-user-clock opacitymedium"></i> 08/15/2026 01:54 PM</small><br>
+	                </p>
+	            </div>
+
+	            <!-- Menu Body user-->
+	            <div class="user-body"><span id="topmenulogincompanyinfo-btn"><i class="fa fa-caret-right"></i> Show company infos</span><div id="topmenulogincompanyinfo"><br><b>Company</b>: <span>MyBigCompany</span><br><b>Prof Id 1 (SIREN)</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">123456</span><span class="clipboardCPValueToPrint">123456</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Prof Id 2 (SIRET)</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">ABC-DEF</span><span class="clipboardCPValueToPrint">ABC-DEF</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Prof Id 3 (NAF, old APE)</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">15E-45-8D</span><span class="clipboardCPValueToPrint">15E -45 -8D</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Prof Id 4 (RCS/RM)</b>: <span></span><br><b>Prof Id 5 (EORI number)</b>: <span></span><br><b>Prof Id 6 (RNA number)</b>: <span></span><br><b>VAT ID</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">FR12345678</span><span class="clipboardCPValueToPrint">FR12345678</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Country</b>: <span>France <span class="flag-sprite us none" title="en_US"></span></span><br><b>Currency</b>: <span>EUR</span></div><br><span id="topmenuloginmoreinfo-btn"><i class="fa fa-caret-right"></i> Show More Infos</span><div id="topmenuloginmoreinfo"><br><b>System administrator</b>: Yes <span class="fas fa-star opacitymedium" style=""></span><br><b>Type:</b> Internal<br><b>Status</b>: Enabled<br><br><u>Session</u><br><b>IP address</b>: 172.18.0.1<br><b>Authentication mode:</b> dolibarr<br><b>Connected since:</b> 08/15/2026 01:54 PM<br><b>Previous login:</b> 08/15/2026 01:54 PM<br><b>Current theme:</b> eldy<br><b>Current menu manager:</b> eldy<br><b>Current language:</b> en_US <span class="flag-sprite us none" title="en_US"></span><br><b>Client Time Zone (user):</b> -8 <span class="opacitymedium">(America/Los_Angeles)</span><br><b>Browser:</b> Chrome 151.0.7922.34<span class="classfortooltiponclick valignmiddle" style="padding: 0px; padding: 0px; padding-right: 2px;" dolid="useragent"><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: pointer" title="Click to show tooltip help"></span></span><br><b>Layout:</b> classic<br><b>Screen:</b> 1600 x 1200</div></div>
+
+	            <!-- Menu Footer-->
+	            <div class="user-footer">
+	                <div class="pull-left">
+	                    <a accesskey="u" href="/user/card.php?id=12" class="button-top-menu-dropdown" title="Your user file (Keyboard shortcut CTRL + Option + u)"><i class="fa fa-user"></i>  Card</a>
+	                </div>
+	                <div class="pull-left">
+	                    <!-- a link for button to open url into a dialog popup --><a accesskey="v" class="cursorpointer reposition button_publicvirtualcardmenu button-top-menu-dropdown marginleftonly nohover" title="Virtual business card page URL - Alice Adminson (Keyboard shortcut CTRL + Option + v)" href="#" onclick="closeTopMenuLoginDropdown()"><span class="far fa-address-card" style="" title="Virtual business card page URL (Keyboard shortcut CTRL + Option + v)"></span></a><!-- code to open popup and variables to retrieve returned variables --><div id="idfordialogpublicvirtualcardmenu" class="hidden">div for dialog</div><!-- Add js code to open dialog popup on dialog --><script nonce="" type="text/javascript">
+					jQuery(document).ready(function () {
+						jQuery(".button_publicvirtualcardmenu").click(function () {
+							console.log('Open popup with jQuery(...).dialog() on URL /user/virtualcard.php?id=12&dol_hide_topmenu=1&dol_hide_leftmenu=1&dol_openinpopup=publicvirtualcardmenu');
+							var $tmpdialog = $('#idfordialogpublicvirtualcardmenu');
+							$tmpdialog.html('<iframe class="iframedialog" id="iframedialogpublicvirtualcardmenu" style="border: 0px;" src="/user/virtualcard.php?id=12&dol_hide_topmenu=1&dol_hide_leftmenu=1&dol_openinpopup=publicvirtualcardmenu" width="100%" height="98%"></iframe>');
+							$tmpdialog.dialog({
+								autoOpen: false,
+							 	modal: true,
+							 	height: (window.innerHeight - 150),
+							 	width: '80%',
+							 	title: 'Virtual business card page URL - Alice Adminson (Keyboard shortcut CTRL + Option + v)',
+								open: function (event, ui) {
+									console.log("open popup name=publicvirtualcardmenu");
+		   						},
+								close: function (event, ui) {
+									console.log("Popup is closed, run jsonclose = ");
+									
+								}
+							});
+
+							$tmpdialog.dialog('open');
+							return false;
+						});
+					});
+				</script>
+	                </div>
+	                <div class="pull-right">
+	                    <a accesskey="l" href="/user/logout.php?mainmenu=home&amp;token=7f45b1c7211beb52ebc23884321de782" class="button-top-menu-dropdown" title="Logout (Keyboard shortcut CTRL + Option + l)"><i class="fa fa-sign-out-alt pictofixedwidth"></i><span class="hideonsmartphone">Logout</span></a>
+	                </div>
+	                <div class="clearboth"></div>
+	            </div>
+
+	        </div>
+	    </div>
+        <!-- Code to show/hide the user drop-down -->
+        <script>
+		function closeTopMenuLoginDropdown() {
+			console.log("close login dropdown");	// This is called at each click on page, so we disable the log
+			// Hide the menus.
+            jQuery("#topmenu-login-dropdown").removeClass("open");
+		}
+        jQuery(document).ready(function() {
+            jQuery(document).on("click", function(event) {
+				if (jQuery("#topmenu-login-dropdown").hasClass("open")) {
+	                if (!$(event.target).closest("#topmenu-login-dropdown").length) {
+						/* console.log("click close login - we click outside"); */
+						closeTopMenuLoginDropdown();
+	                }
+				}
+            });
+		
+	            jQuery("#topmenu-login-dropdown .dropdown-toggle").on("click", function(event) {
+					console.log("Click on #topmenu-login-dropdown .dropdown-toggle");
+					event.preventDefault();
+	                jQuery("#topmenu-login-dropdown").toggleClass("open");
+	            });
+
+	            jQuery("#topmenulogincompanyinfo-btn").on("click", function() {
+					console.log("Click on #topmenulogincompanyinfo-btn");
+					if (!jQuery("#topmenuloginmoreinfo").is(':hidden')) {
+	                	jQuery("#topmenuloginmoreinfo").slideToggle();
+					}
+	                jQuery("#topmenulogincompanyinfo").slideToggle();
+	            });
+
+	            jQuery("#topmenuloginmoreinfo-btn").on("click", function() {
+					console.log("Click on #topmenuloginmoreinfo-btn");
+					if (!jQuery("#topmenulogincompanyinfo").is(':hidden')) {
+		                jQuery("#topmenulogincompanyinfo").slideToggle();
+					}
+	                jQuery("#topmenuloginmoreinfo").slideToggle();
+	            });
+        });
+        </script>
+        </div></div>
+</div>
+</header><div style="clear: both;"></div><!-- End top horizontal menu -->
+
+<!-- Begin div id-container --><div id="id-container" class="id-container">
+<!-- Begin side-nav id-left -->
+<div class="side-nav"><div id="id-left">
+
+<!-- Begin left menu -->
+<div class="vmenu">
+
+
+<!-- Begin SearchForm -->
+<div id="blockvmenusearch" class="blockvmenusearch">
+<select type="text" title="Keyboard shortcut CTRL + Option + s" id="searchselectcombo" class="searchselectcombo vmenusearchselectcombo select2-hidden-accessible" accesskey="s" name="searchselectcombo" data-select2-id="searchselectcombo" tabindex="-1" aria-hidden="true"><option data-select2-id="4"></option><option value="searchintomember" data-select2-id="5">&lt;span class="fas fa-user-alt  em092 infobox-adherent pictofixedwidth" style=""&gt;&lt;/span&gt; Members</option><option value="searchintothirdparty" data-select2-id="6">&lt;span class="fas fa-building pictofixedwidth" style=" color: #6c6aa8;"&gt;&lt;/span&gt; Third parties</option><option value="searchintocontact" data-select2-id="7">&lt;span class="fas fa-address-book pictofixedwidth" style=" color: #6c6aa8;"&gt;&lt;/span&gt; Contacts</option><option value="searchintoproduct" data-select2-id="8">&lt;span class="fas fa-cube pictofixedwidth" style=" color: #a69944;"&gt;&lt;/span&gt; Products or services</option><option value="searchintobatch" data-select2-id="9">&lt;span class="fas fa-barcode pictofixedwidth" style=" color: #a69944;"&gt;&lt;/span&gt; Lots / Serials</option><option value="searchintomo" data-select2-id="10">&lt;span class="fas fa-cubes pictofixedwidth" style=" color: #a69944;"&gt;&lt;/span&gt; Manufacturing Orders</option><option value="searchintoprojects" data-select2-id="11">&lt;span class="fas fa-project-diagram  em088 infobox-project pictofixedwidth" style=""&gt;&lt;/span&gt; Projects</option><option value="searchintotasks" data-select2-id="12">&lt;span class="fas fa-tasks infobox-project pictofixedwidth" style=""&gt;&lt;/span&gt; Tasks</option><option value="searchintopropal" data-select2-id="13">&lt;span class="fas fa-file-signature infobox-propal pictofixedwidth" style=""&gt;&lt;/span&gt; Commercial proposals</option><option value="searchintoorder" data-select2-id="14">&lt;span class="fas fa-file-invoice infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Sales orders</option><option value="searchintoshipment" data-select2-id="15">&lt;span class="fas fa-dolly  em092 infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Customer shipments</option><option value="searchintoinvoice" data-select2-id="16">&lt;span class="fas fa-file-invoice-dollar infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Customer invoices</option><option value="searchintoinvoicerec" data-select2-id="17">&lt;span class="fas fa-file-invoice-dollar infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Template invoices</option><option value="searchintosupplierpropal" data-select2-id="18">&lt;span class="fas fa-file-signature infobox-supplier_proposal pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor proposals</option><option value="searchintosupplierorder" data-select2-id="19">&lt;span class="fas fa-dol-order_supplier infobox-order_supplier pictofixedwidth" style=""&gt;&lt;/span&gt; Purchase orders</option><option value="searchintoreception" data-select2-id="20">&lt;span class="fas fa-dolly  em092 flip infobox-order_supplier pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor receptions</option><option value="searchintosupplierinvoice" data-select2-id="21">&lt;span class="fas fa-file-invoice-dollar infobox-order_supplier pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor invoices</option><option value="searchintocontract" data-select2-id="22">&lt;span class="fas fa-suitcase  em092 infobox-contrat pictofixedwidth" style=""&gt;&lt;/span&gt; Contracts</option><option value="searchintointervention" data-select2-id="23">&lt;span class="fas fa-ambulance  em080 infobox-contrat pictofixedwidth" style=""&gt;&lt;/span&gt; Interventions</option><option value="searchintoknowledgemanagement" data-select2-id="24">&lt;span class="fas fa-ticket-alt infobox-contrat rotate90 pictofixedwidth" style=""&gt;&lt;/span&gt; Knowledge base</option><option value="searchintotickets" data-select2-id="25">&lt;span class="fas fa-ticket-alt infobox-contrat pictofixedwidth" style=""&gt;&lt;/span&gt; Tickets</option><option value="searchintocustomerpayments" data-select2-id="26">&lt;span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""&gt;&lt;/span&gt; Customer payments</option><option value="searchintovendorpayments" data-select2-id="27">&lt;span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor payments</option><option value="searchintomiscpayments" data-select2-id="28">&lt;span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""&gt;&lt;/span&gt; Miscellaneous payments</option><option value="searchintouser" data-select2-id="29">&lt;span class="fas fa-user infobox-adherent pictofixedwidth" style=""&gt;&lt;/span&gt; Users</option><option value="searchintoexpensereport" data-select2-id="30">&lt;span class="fas fa-wallet infobox-expensereport pictofixedwidth" style=""&gt;&lt;/span&gt; Expense reports</option><option value="searchintoleaves" data-select2-id="31">&lt;span class="fas fa-umbrella-beach  em088 infobox-holiday pictofixedwidth" style=""&gt;&lt;/span&gt; Leave</option><option value="searchintoresourcess" data-select2-id="32">&lt;span class="fas fa-laptop-house  em092 infobox-action pictofixedwidth" style=""&gt;&lt;/span&gt; Resources</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="3" style="width: 238px;"><span class="selection"><span class="select2-selection select2-selection--single searchselectcombo vmenusearchselectcombo" role="combobox" aria-haspopup="true" aria-expanded="false" title="Keyboard shortcut CTRL + Option + s" tabindex="0" aria-disabled="false" aria-labelledby="select2-searchselectcombo-container"><span class="select2-selection__rendered" id="select2-searchselectcombo-container" role="textbox" aria-readonly="true"><span class="select2-selection__placeholder"><span class="fa fa-search paddingright pictofixedwidth"></span>Search</span></span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span><script>
+				jQuery(document).keydown(function(e){
+					if( e.which === 70 && e.ctrlKey && e.shiftKey ){
+						console.log('control + shift + f : trigger open global-search dropdown');
+		                openGlobalSearchDropDown();
+		            }
+		            if( (e.which === 83 || e.which === 115) && e.altKey ){
+		                console.log('alt + s : trigger open global-search dropdown');
+		                openGlobalSearchDropDown();
+		            }
+		        });
+
+		        var openGlobalSearchDropDown = function() {
+		            jQuery("#searchselectcombo").select2('open');
+		        }
+			</script></div>
+<!-- End SearchForm -->
+<div class="blockvmenu blockvmenupair blockvmenufirst">
+<!-- Process menu entry with mainmenu=home, leftmenu=home, level=0 enabled=1, position=0 positionfull=0.1 -->
+<div class="menu_titre"><a class="vmenu" title="My Dashboard" href="/index.php?mainmenu=home&amp;leftmenu=home"><i class="fas fa-chart-bar fa-fw paddingright pictofixedwidth"></i>My Dashboard</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenu blockvmenuimpair">
+<!-- Process menu entry with mainmenu=home, leftmenu=setup, level=0 enabled=1, position=0 positionfull=0.2 -->
+<div class="menu_titre"><a class="vmenu" title="Setup" href="/admin/index.php?mainmenu=home&amp;leftmenu=setup"><i class="fa fa-tools fa-fw paddingright pictofixedwidth"></i>Setup</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenu blockvmenupair">
+<!-- Process menu entry with mainmenu=home, leftmenu=admintools, level=0 enabled=1, position=0 positionfull=0.3 -->
+<div class="menu_titre"><a class="vmenu" title="Admin Tools" href="/admin/tools/index.php?mainmenu=home&amp;leftmenu=admintools"><i class="fa fa-server fa-fw paddingright pictofixedwidth"></i>Admin Tools</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenu blockvmenuimpair blockvmenulast">
+<!-- Process menu entry with mainmenu=home, leftmenu=users, level=0 enabled=1, position=0 positionfull=0.4 -->
+<div class="menu_titre"><a class="vmenu" title="Users &amp; Groups" href="/user/home.php?leftmenu=users&amp;mainmenu=home"><span class="fas fa-user infobox-adherent paddingright pictofixedwidth" style=""></span>Users &amp; Groups</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenuend"></div></div>
+<!-- End left menu -->
+
+</div></div> <!-- End side-nav id-left -->
+<!-- Begin right area -->
+<div id="id-right">
+<!-- Begin div class="fiche" -->
+<div class="fiche">
+
+<table class="centpercent notopnoleftnoright table-fiche-title titleforhome"><tbody><tr class="toptitle"><td class="nobordernopadding valignmiddle col-title"><div class="titre inline-block"><span class="inline-block valignmiddle">&nbsp;</span></div></td><td class="nobordernopadding titre_right wordbreakimp right valignmiddle col-right"><!-- Form with select box list -->
+<form id="addbox" name="addbox" method="POST" action="/index.php?mainmenu=home"><input type="hidden" name="token" value="[redacted-token]" style=""><input type="hidden" name="addbox" value="addbox" style=""><input type="hidden" name="userid" value="12" style=""><input type="hidden" name="areacode" value="0" style=""><input type="hidden" name="boxorder" value="A:1261,1217,1239,1252,1231," style=""><select id="boxcombo" class="flat boxcombo noborderfocus selectwidget maxwidth300 hideonprint selectformat select2-hidden-accessible" name="boxcombo" data-select2-id="boxcombo" tabindex="-1" aria-hidden="true">
+<option class="optiongrey" hidden="" selected="" value="-1" data-select2-id="2">Add widget to your dashboard...</option>
+<option value="1262" data-html="&lt;span class=&quot;fas fa-user infobox-adherent pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Birthdays of this month (users)&lt;/span&gt;">Birthdays of this month (users)</option>
+<option value="1210" data-html="&lt;span class=&quot;far fa-star pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Bookmarks: latest &lt;/span&gt;">Bookmarks: latest </option>
+<option value="1226" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Customer Invoices per month &lt;span class=&quot;fas fa-chart-bar&quot;&gt;&lt;/span&gt;&lt;/span&gt;">Customer Invoices per month &lt;span class="fas fa-chart-bar"&gt;&lt;/span&gt;</option>
+<option value="1227" data-html="&lt;span class=&quot;fas fa-building pictofixedwidth valignmiddle&quot; style=&quot; color: #6c6aa8;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Customers with outstanding limit reached&lt;/span&gt;">Customers with outstanding limit reached</option>
+<option value="1253" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Global activity (invoices, proposals, orders)&lt;/span&gt;">Global activity (invoices, proposals, orders)</option>
+<option value="1214" data-html="&lt;span class=&quot;fas fa-dolly infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Last customer shipments&lt;/span&gt;">Last customer shipments</option>
+<option value="1306" data-html="&lt;span class=&quot;fas fa-shapes pictofixedwidth valignmiddle&quot; style=&quot; color: #a69944;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest  BOMs which were modified&lt;/span&gt;">Latest  BOMs which were modified</option>
+<option value="1308" data-html="&lt;span class=&quot;fas fa-cubes pictofixedwidth valignmiddle&quot; style=&quot; color: #a69944;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest  Manufacturing Orders which were modified&lt;/span&gt;">Latest  Manufacturing Orders which were modified</option>
+<option value="1240" data-html="&lt;span class=&quot;fas fa-cube pictofixedwidth valignmiddle&quot; style=&quot; color: #a69944;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest  Products/Services&lt;/span&gt;">Latest  Products/Services</option>
+<option value="1249" data-html="&lt;span class=&quot;fas fa-cube pictofixedwidth valignmiddle&quot; style=&quot; color: #a69944;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest  contracted products/services&lt;/span&gt;">Latest  contracted products/services</option>
+<option value="1225" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest Customer invoices&lt;/span&gt;">Latest Customer invoices</option>
+<option value="1222" data-html="&lt;span class=&quot;fas fa-file-invoice infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest Purchase Orders (with a pending reception)&lt;/span&gt;">Latest Purchase Orders (with a pending reception)</option>
+<option value="1220" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest Vendor invoices&lt;/span&gt;">Latest Vendor invoices</option>
+<option value="1248" data-html="&lt;span class=&quot;fas fa-file-signature infobox-propal pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest commercial proposals&lt;/span&gt;">Latest commercial proposals</option>
+<option value="1211" data-html="&lt;span class=&quot;fas fa-suitcase  em092 infobox-contrat pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest contracts&lt;/span&gt;">Latest contracts</option>
+<option value="1297" data-html="&lt;span class=&quot;fas fa-ticket-alt infobox-contrat pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest created tickets&lt;/span&gt;">Latest created tickets</option>
+<option value="433" data-html="&lt;span class=&quot;fas fa-ticket-alt infobox-contrat pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest created tickets&lt;/span&gt;">Latest created tickets</option>
+<option value="1223" data-html="&lt;span class=&quot;fas fa-ambulance  em080 infobox-contrat pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest interventions&lt;/span&gt;">Latest interventions</option>
+<option value="1250" data-html="&lt;span class=&quot;fas fa-building pictofixedwidth valignmiddle&quot; style=&quot; color: #6c6aa8;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest modified customers&lt;/span&gt;">Latest modified customers</option>
+<option value="1251" data-html="&lt;span class=&quot;fas fa-building pictofixedwidth valignmiddle&quot; style=&quot; color: #6c6aa8;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest modified prospects&lt;/span&gt;">Latest modified prospects</option>
+<option value="1218" data-html="&lt;span class=&quot;fas fa-building pictofixedwidth valignmiddle&quot; style=&quot; color: #6c6aa8;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest modified suppliers&lt;/span&gt;">Latest modified suppliers</option>
+<option value="1298" data-html="&lt;span class=&quot;fas fa-ticket-alt infobox-contrat pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest modified tickets&lt;/span&gt;">Latest modified tickets</option>
+<option value="1221" data-html="&lt;span class=&quot;fas fa-file-invoice infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest purchase orders&lt;/span&gt;">Latest purchase orders</option>
+<option value="1238" data-html="&lt;span class=&quot;fas fa-file-invoice infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Latest sales orders&lt;/span&gt;">Latest sales orders</option>
+<option value="1246" data-html="&lt;span class=&quot;fas fa-project-diagram pictofixedwidth valignmiddle&quot; style=&quot; color: #986c6a;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Lead funnel&lt;/span&gt;">Lead funnel</option>
+<option value="1212" data-html="&lt;span class=&quot;fas fa-suitcase  em092 infobox-contrat pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Oldest active expired services&lt;/span&gt;">Oldest active expired services</option>
+<option value="1279" data-html="&lt;span class=&quot;fas fa-calendar-alt infobox-action pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Oldest events to do&lt;/span&gt;">Oldest events to do</option>
+<option value="1224" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Oldest unpaid customer invoices&lt;/span&gt;">Oldest unpaid customer invoices</option>
+<option value="1219" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Oldest unpaid vendor invoices&lt;/span&gt;">Oldest unpaid vendor invoices</option>
+<option value="1307" data-html="&lt;span class=&quot;fas fa-university infobox-bank_account pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Open accounts balance&lt;/span&gt;">Open accounts balance</option>
+<option value="1243" data-html="&lt;span class=&quot;fas fa-project-diagram pictofixedwidth valignmiddle&quot; style=&quot; color: #986c6a;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Open opportunities&lt;/span&gt;">Open opportunities</option>
+<option value="1242" data-html="&lt;span class=&quot;fas fa-project-diagram pictofixedwidth valignmiddle&quot; style=&quot; color: #986c6a;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Open projects&lt;/span&gt;">Open projects</option>
+<option value="396" data-html="&lt;span class=&quot;fas fa-cube pictofixedwidth valignmiddle&quot; style=&quot; color: #a69944;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Products/Services Distribution &lt;span class=&quot;fas fa-chart-bar&quot;&gt;&lt;/span&gt;&lt;/span&gt;">Products/Services Distribution &lt;span class="fas fa-chart-bar"&gt;&lt;/span&gt;</option>
+<option value="1247" data-html="&lt;span class=&quot;fas fa-file-signature infobox-propal pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Proposals per month &lt;span class=&quot;fas fa-chart-bar&quot;&gt;&lt;/span&gt;&lt;/span&gt;">Proposals per month &lt;span class="fas fa-chart-bar"&gt;&lt;/span&gt;</option>
+<option value="1215" data-html="&lt;span class=&quot;fas fa-rss pictofixedwidth valignmiddle&quot; style=&quot; color: #cba;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;RSS Information&lt;/span&gt;">RSS Information</option>
+<option value="1213" data-html="&lt;span class=&quot;fas fa-business-time pictofixedwidth valignmiddle&quot; style=&quot; color: #555;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Scheduled jobs&lt;/span&gt;">Scheduled jobs</option>
+<option value="1263" data-html="&lt;span class=&quot;far fa-file pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Statistics on main business objects in database&lt;/span&gt;">Statistics on main business objects in database</option>
+<option value="1241" data-html="&lt;span class=&quot;fas fa-cube pictofixedwidth valignmiddle&quot; style=&quot; color: #a69944;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Stock alerts for products&lt;/span&gt;">Stock alerts for products</option>
+<option value="1244" data-html="&lt;span class=&quot;fas fa-tasks infobox-project pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Tasks&lt;/span&gt;">Tasks</option>
+<option value="1280" data-html="&lt;span class=&quot;fas fa-calendar-alt infobox-action pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;The next  upcoming events&lt;/span&gt;">The next  upcoming events</option>
+<option value="1216" data-html="&lt;span class=&quot;fas fa-file-invoice-dollar infobox-commande pictofixedwidth valignmiddle&quot; style=&quot;&quot;&gt;&lt;/span&gt;&lt;span class=&quot;valignmiddle&quot;&gt;Vendor Invoices per month &lt;span class=&quot;fas fa-chart-bar&quot;&gt;&lt;/span&gt;&lt;/span&gt;">Vendor Invoices per month &lt;span class="fas fa-chart-bar"&gt;&lt;/span&gt;</option>
+</select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="1" style="width: 300px;"><span class="selection"><span class="select2-selection select2-selection--single flat boxcombo noborderfocus selectwidget maxwidth300 hideonprint selectformat" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-boxcombo-container"><span class="select2-selection__rendered" id="select2-boxcombo-container" role="textbox" aria-readonly="true" title="Add widget to your dashboard..."><span class="placeholder">Add widget to your dashboard...</span></span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span></form>
+<!-- JS CODE TO ENABLE select2 for id = boxcombo -->
+<script>
+$(document).ready(function () {
+		$('#boxcombo').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+<script nonce="" type="text/javascript">
+
+	        // To update list of activated boxes
+	        function updateBoxOrder(closing) {
+	        	var left_list = cleanSerialize(jQuery("#boxhalfleft").sortable("serialize"));
+	        	var right_list = cleanSerialize(jQuery("#boxhalfright").sortable("serialize"));
+	        	var boxorder = 'A:' + left_list + '-B:' + right_list;
+	        	if (boxorder=='A:A-B:B' && closing == 1)	// There is no more boxes on screen, and we are after a delete of a box so we must hide title
+	        	{
+	        		jQuery.ajax({
+	        			url: '/core/ajax/box.php?closing=1&boxorder='+boxorder+'&zone=0&userid='+12,
+	        			async: false
+	        		});
+	        		// We force reload to be sure to get all boxes into list
+	        		window.location.search='mainmenu=home&leftmenu=&action=delbox&token=[redacted-token]';
+	        	}
+	        	else
+	        	{
+	        		jQuery.ajax({
+	        			url: '/core/ajax/box.php?closing='+closing+'&boxorder='+boxorder+'&zone=0&userid='+12,
+	        			async: true
+	        		});
+	        	}
+	        }
+
+	        jQuery(document).ready(function() {
+	        	jQuery("#boxcombo").change(function() {
+	        	var boxid=jQuery("#boxcombo").val();
+	        		if (boxid > 0) {
+						console.log("A box widget has been selected for addition, we call ajax page to add it.")
+	            		var left_list = cleanSerialize(jQuery("#boxhalfleft").sortable("serialize"));
+	            		var right_list = cleanSerialize(jQuery("#boxhalfright").sortable("serialize"));
+	            		var boxorder = 'A:' + left_list + '-B:' + right_list;
+	    				jQuery.ajax({
+	    					url: '/core/ajax/box.php?boxorder='+boxorder+'&boxid='+boxid+'&zone=0&userid=12'
+	    		        }).done(function() {
+	        				window.location.search='mainmenu=home&leftmenu=';
+						});
+	                }
+	        	});
+
+	        	jQuery("#boxhalfleft, #boxhalfright").sortable({
+	    	    	handle: '.boxhandle',
+	    	    	revert: 'invalid',
+	       			items: '.boxdraggable',
+					containment: 'document',
+	        		connectWith: '#boxhalfleft, #boxhalfright',
+	        		stop: function(event, ui) {
+		        		console.log("We moved box so we call updateBoxOrder with ajax actions");
+	        			updateBoxOrder(1);  /* 1 to avoid message after a move */
+	        		}
+	    		});
+
+	        	jQuery(".boxclose").click(function() {
+	        		var self = this;	// because JQuery can modify this
+	        		var boxid = self.id.substring(8);
+					if (boxid > 0) {
+		        		var label = jQuery('#boxlabelentry'+boxid).val();
+		        		console.log("We close box "+boxid);
+	    	    		jQuery('#boxto_'+boxid).remove();
+	        			jQuery('#boxcombo').append(new Option(label, boxid));
+	        			updateBoxOrder(1);  /* 1 to avoid message after a remove */
+					}
+	        	});
+
+        	});
+</script>
+</td></tr></tbody></table>
+<div class="fichecenter"><div class="opened-dash-board-wrap"><div class="box-flex-container"><div class="box-flex-item "><div class="box-flex-item-with-margin">
+	<div class="info-box  info-box-weather info-box-weather-level4">
+		<span class="info-box-icon"><i class="fa fa-weather-level4"></i>       </span>
+		<div class="info-box-content">
+			<div class="info-box-title">Global view</div>
+			<span class="info-box-number">122 late</span>
+			<span class="progress-description">75.78% late</span>
+		</div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-action">
+		<i class="fa fa-dol-action"></i>
+		<a href="/comm/action/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Agenda">Agenda</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/comm/action/list.php?mode=show_list&amp;actioncode=0&amp;status=todo&amp;mainmenu=agenda&amp;filtert=-1" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Events to do">To do</div></a><div class="inline-block nowraponall"><a href="/comm/action/list.php?mode=show_list&amp;actioncode=0&amp;status=todo&amp;mainmenu=agenda&amp;filtert=-1" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Events to do (9)">9</span></a> <span class="info-box-text info-box-text-a displaycontents"><span title="8 late (Late = Reference date &gt; Today's date +7 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 8</span></span></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-project">
+		<i class="fa fa-dol-project"></i>
+		<a href="/projet/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Projects">Projects</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/projet/list.php?search_project_user=-1&amp;search_status=1&amp;mainmenu=project" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Open projects">Open</div></a><div class="inline-block nowraponall"><a href="/projet/list.php?search_project_user=-1&amp;search_status=1&amp;mainmenu=project" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Open projects (13)">13</span></a></div> <div class="inline-block"><a href="/projet/list.php?search_option=late&amp;mainmenu=project" class="info-box-text info-box-text-a paddingleft"><span title="2 late (Late = Reference date &gt; Today's date +7 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 2</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/projet/tasks/list.php?mainmenu=project" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text">Open tasks</div></a><div class="inline-block nowraponall"><a href="/projet/tasks/list.php?mainmenu=project" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Open tasks (9)">9</span></a> <span class="info-box-text info-box-text-a displaycontents"><span title="1 late (Late = Reference date &gt; Today's date +7 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 1</span></span></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-propal">
+		<i class="fa fa-dol-propal"></i>
+		<a href="/comm/propal/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Commercial proposals">Commercial proposals</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/comm/propal/list.php?search_status=1&amp;mainmenu=commercial&amp;leftmenu=propals" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Commercial proposals to close">To accept | refuse</div></a><div class="inline-block nowraponall"><a href="/comm/propal/list.php?search_status=1&amp;mainmenu=commercial&amp;leftmenu=propals" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Commercial proposals to close (22) - 8,379.00 €">22</span></a></div> <div class="inline-block"><a href="/comm/propal/list.php?search_option=late&amp;mainmenu=commercial&amp;leftmenu=propals&amp;sortfield=p.datep&amp;sortorder=asc" class="info-box-text info-box-text-a paddingleft"><span title="22 late (Late = Reference date &gt; Today's date +31 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 22</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/comm/propal/list.php?search_status=2&amp;mainmenu=commercial&amp;leftmenu=propals" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Signed commercial proposals to bill">To bill</div></a><div class="inline-block nowraponall"><a href="/comm/propal/list.php?search_status=2&amp;mainmenu=commercial&amp;leftmenu=propals" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Signed commercial proposals to bill (5) - 1,498.00 €">5</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-commande">
+		<i class="fa fa-dol-commande"></i>
+		<a href="/commande/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Orders">Orders</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/commande/list.php?search_status=-2&amp;mainmenu=commercial&amp;leftmenu=orders" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Sales orders to process">Open</div></a><div class="inline-block nowraponall"><a href="/commande/list.php?search_status=-2&amp;mainmenu=commercial&amp;leftmenu=orders" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Sales orders to process (22) - 8,828.00 €">22</span></a></div> <div class="inline-block"><a href="/commande/list.php?search_option=late&amp;mainmenu=commercial&amp;leftmenu=orders" class="info-box-text info-box-text-a paddingleft"><span title="22 late (Late = Reference date &gt; Today's date +2 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 22</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/commande/list.php?search_status=3&amp;search_billed=0&amp;mainmenu=commercial&amp;leftmenu=orders" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Sales orders delivered">Delivered and To bill</div></a><div class="inline-block nowraponall"><a href="/commande/list.php?search_status=3&amp;search_billed=0&amp;mainmenu=commercial&amp;leftmenu=orders" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Sales orders delivered (1) - 410.00 €">1</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-facture">
+		<i class="fa fa-dol-facture"></i>
+		<a href="/compta/facture/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Invoices">Invoices</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/compta/facture/list.php?search_status=1&amp;mainmenu=billing&amp;leftmenu=customers_bills" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Unpaid customer invoices">Unpaid</div></a><div class="inline-block nowraponall"><a href="/compta/facture/list.php?search_status=1&amp;mainmenu=billing&amp;leftmenu=customers_bills" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Unpaid customer invoices (26) - 345.80 €">26</span></a></div> <div class="inline-block"><a href="/compta/facture/list.php?search_option=late&amp;mainmenu=billing&amp;leftmenu=customers_bills" class="info-box-text info-box-text-a paddingleft"><span title="11 late (Late = Reference date &gt; Today's date +31 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 11</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-supplier_proposal">
+		<i class="fa fa-dol-supplier_proposal"></i>
+		<a href="/supplier_proposal/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Vendor proposals">Vendor proposals</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/supplier_proposal/list.php?search_status=1" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Vendor proposals to close">To accept | refuse</div></a><div class="inline-block nowraponall"><a href="/supplier_proposal/list.php?search_status=1" class="info-box-text info-box-text-a"><span class="classfortooltip opacitymedium" title="Vendor proposals to close (0)">0</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/supplier_proposal/list.php?search_status=2" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Vendor proposals to process">To close</div></a><div class="inline-block nowraponall"><a href="/supplier_proposal/list.php?search_status=2" class="info-box-text info-box-text-a"><span class="classfortooltip opacitymedium" title="Vendor proposals to process (0)">0</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-order_supplier">
+		<i class="fa fa-dol-order_supplier"></i>
+		<a href="/fourn/commande/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Purchase orders">Purchase orders</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/fourn/commande/list.php?search_status=1,2&amp;mainmenu=commercial&amp;leftmenu=orders_suppliers" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Purchase orders to process">Open</div></a><div class="inline-block nowraponall"><a href="/fourn/commande/list.php?search_status=1,2&amp;mainmenu=commercial&amp;leftmenu=orders_suppliers" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Purchase orders to process (1) - 10.00 €">1</span></a></div> <div class="inline-block"><a href="/fourn/commande/list.php?mainmenu=commercial&amp;leftmenu=orders_suppliers&amp;search_option=late" class="info-box-text info-box-text-a paddingleft"><span title="1 late (Late = Reference date &gt; Today's date +7 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 1</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/fourn/commande/list.php?search_status=3,4&amp;mainmenu=commercial&amp;leftmenu=orders_suppliers" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Purchase orders awaiting reception">Awaiting reception</div></a><div class="inline-block nowraponall"><a href="/fourn/commande/list.php?search_status=3,4&amp;mainmenu=commercial&amp;leftmenu=orders_suppliers" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Purchase orders awaiting reception (1) - 200.00 €">1</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-invoice_supplier">
+		<i class="fa fa-dol-invoice_supplier"></i>
+		<a href="/fourn/facture/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Vendor invoices">Vendor invoices</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/fourn/facture/list.php?search_status=1&amp;mainmenu=billing&amp;leftmenu=suppliers_bills" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Unpaid vendor invoices">To pay</div></a><div class="inline-block nowraponall"><a href="/fourn/facture/list.php?search_status=1&amp;mainmenu=billing&amp;leftmenu=suppliers_bills" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Unpaid vendor invoices (8) - 1,634.17 €">8</span></a></div> <div class="inline-block"><a href="/fourn/facture/list.php?search_option=late&amp;mainmenu=billing&amp;leftmenu=suppliers_bills" class="info-box-text info-box-text-a paddingleft"><span title="7 late (Late = Reference date &gt; Today's date +2 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 7</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-contrat">
+		<i class="fa fa-dol-contrat"></i>
+		<a href="/contrat/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Contracts">Contracts</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/contrat/services_list.php?mainmenu=commercial&amp;leftmenu=contracts&amp;search_status=0&amp;sortfield=cd.date_fin_validite&amp;sortorder=asc" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Services to activate among validated contracts">Services to activate</div></a><div class="inline-block nowraponall"><a href="/contrat/services_list.php?mainmenu=commercial&amp;leftmenu=contracts&amp;search_status=0&amp;sortfield=cd.date_fin_validite&amp;sortorder=asc" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Services to activate among validated contracts (2)">2</span></a></div> <div class="inline-block"><a href="/contrat/services_list.php?mainmenu=commercial&amp;leftmenu=contracts&amp;search_status=0&amp;search_option=late" class="info-box-text info-box-text-a paddingleft"><span title="2 late (Late = Reference date &gt; Today's date +0 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 2</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/contrat/services_list.php?mainmenu=commercial&amp;leftmenu=contracts&amp;search_status=4&amp;sortfield=cd.date_fin_validite&amp;sortorder=asc" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Services running">Services running</div></a><div class="inline-block nowraponall"><a href="/contrat/services_list.php?mainmenu=commercial&amp;leftmenu=contracts&amp;search_status=4&amp;sortfield=cd.date_fin_validite&amp;sortorder=asc" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Services running (4)">4</span></a></div> <div class="inline-block"><a href="/contrat/services_list.php?mainmenu=commercial&amp;leftmenu=contracts&amp;search_option=late" class="info-box-text info-box-text-a paddingleft"><span title="4 late (Late = Reference date &gt; Today's date -15 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 4</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-ticket">
+		<i class="fa fa-dol-ticket"></i>
+		<a href="/ticket/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Tickets">Tickets</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/ticket/list.php?search_fk_statut[]=openall" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Open tickets">Open tickets</div></a><div class="inline-block nowraponall"><a href="/ticket/list.php?search_fk_statut[]=openall" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Open tickets (5)">5</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-bank_account">
+		<i class="fa fa-dol-bank_account"></i>
+		<a href="/compta/bank/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Bank account">Bank account</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/compta/bank/list.php?leftmenu=bank&amp;mainmenu=bank" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Entries to reconcile">To reconcile</div></a><div class="inline-block nowraponall"><a href="/compta/bank/list.php?leftmenu=bank&amp;mainmenu=bank" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Entries to reconcile (37)">37</span></a> <span class="info-box-text info-box-text-a displaycontents"><span title="34 late (Late = Reference date &gt; Today's date +62 days)&lt;br&gt;&lt;span class=&quot;opacitymedium&quot;&gt;If you don't make the bank reconciliations on some bank accounts, disable the property &quot;Can be reconciled&quot; on them to remove this warning.&lt;/span&gt;" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 34</span></span></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/compta/paiement/cheque/index.php?leftmenu=checks&amp;mainmenu=bank" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Checks awaiting deposit">Checks awaiting deposit</div></a><div class="inline-block nowraponall"><a href="/compta/paiement/cheque/index.php?leftmenu=checks&amp;mainmenu=bank" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Checks awaiting deposit (4)">4</span></a> <span class="info-box-text info-box-text-a displaycontents"><span title="4 late (Late = Reference date &gt; Today's date +0 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 4</span></span></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-member">
+		<i class="fa fa-dol-member"></i>
+		<a href="/adherents/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Members">Members</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/adherents/list.php?mainmenu=members&amp;statut=-1" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="List of draft members (to be validated)">To validate</div></a><div class="inline-block nowraponall"><a href="/adherents/list.php?mainmenu=members&amp;statut=-1" class="info-box-text info-box-text-a"><span class="classfortooltip opacitymedium" title="List of draft members (to be validated) (0)">0</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/adherents/list.php?mainmenu=members&amp;statut=1&amp;filter=outofdate" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Members with contribution to receive">Contributions to receive</div></a><div class="inline-block nowraponall"><a href="/adherents/list.php?mainmenu=members&amp;statut=1&amp;filter=outofdate" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Members with contribution to receive (3)">3</span></a> <span class="info-box-text info-box-text-a displaycontents"><span title="3 late (Late = Reference date &gt; Today's date +31 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 3</span></span></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-expensereport">
+		<i class="fa fa-dol-expensereport"></i>
+		<a href="/expensereport/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Expense report">Expense report</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/expensereport/list.php?mainmenu=hrm&amp;statut=2" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Expense reports to approve">To approve</div></a><div class="inline-block nowraponall"><a href="/expensereport/list.php?mainmenu=hrm&amp;statut=2" class="info-box-text info-box-text-a"><span class="classfortooltip opacitymedium" title="Expense reports to approve (0)">0</span></a></div>
+</div>
+<div class="info-box-line spanoverflow nowrap"><a href="/expensereport/list.php?mainmenu=hrm&amp;statut=5" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Expense reports to pay">To pay</div></a><div class="inline-block nowraponall"><a href="/expensereport/list.php?mainmenu=hrm&amp;statut=5" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="Expense reports to pay (1)">1</span></a> <span class="info-box-text info-box-text-a displaycontents"><span title="1 late (Late = Reference date &gt; Today's date +0 days)" class="classfortooltip badge badge-warning"><i class="fa fa-exclamation-triangle hideonsmartphone"></i> 1</span></span></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-holiday">
+		<i class="fa fa-dol-holiday"></i>
+		<a href="/holiday/card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Leaves">Leaves</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/holiday/list.php?search_status=2&amp;mainmenu=hrm&amp;leftmenu=holiday" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="Holidays to approve">To approve</div></a><div class="inline-block nowraponall"><a href="/holiday/list.php?search_status=2&amp;mainmenu=hrm&amp;leftmenu=holiday" class="info-box-text info-box-text-a"><span class="classfortooltip opacitymedium" title="Holidays to approve (0)">0</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item"><div class="box-flex-item-with-margin">
+	<div class="info-box  infobox-haslink">
+		<span class="info-box-icon bg-infobox-cubes">
+		<i class="fa fa-dol-cubes"></i>
+		<a href="/mrp/mo_card.php?action=create" class="info-box-createlink"><span class="fas fa-plus-circle"></span></a>
+</span>
+<div class="info-box-content">
+<div class="info-box-title" title="Manufacturing">Manufacturing</div>
+<div class="info-box-lines">
+<div class="info-box-line spanoverflow nowrap"><a href="/mrp/mo_list.php?search_status=-2" class="info-box-text info-box-text-a"><div class="marginrightonly inline-block valignmiddle info-box-line-text" title="In progress">In progress</div></a><div class="inline-block nowraponall"><a href="/mrp/mo_list.php?search_status=-2" class="info-box-text info-box-text-a"><span class="classfortooltip badge badge-info" title="In progress (7)">7</span></a></div>
+</div>
+		</div><!-- /.info-box-lines --></div><!-- /.info-box-content -->
+	</div><!-- /.info-box -->
+</div><!-- /.box-flex-item-with-margin -->
+</div><!-- /.box-flex-item -->
+
+<div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div><div class="box-flex-item filler"></div></div></div></div><div class="clearboth"></div><div class="fichecenter fichecenterbis"><div class="twocolumns"><div class="firstcolumn fichehalfleft boxhalfleft ui-sortable" id="boxhalfleft">
+<!-- Box left container -->
+
+<!-- Box box_lastlogin start -->
+<div class="box divboxtable boxdraggable" id="boxto_1261">
+<table summary="boxtable1261" class="noborder boxtable centpercent">
+<tbody><tr class="liste_titre box_titre"><th colspan="2" title="Login Information"><div class="tdoverflowmax400 maxwidth250onsmartphone float">Login Information</div><div class="nocellnopadd boxclose floatright nowraponall"><span class="fas fa-arrows-alt opacitymedium boxhandle hideonsmartphone cursormove marginleftonly ui-sortable-handle" style="" title="Move widget"></span><span class="fas fa-times opacitymedium boxclose cursorpointer marginleftonly" style="" title="Remove widget from your dashboard" rel="x:y" id="imgclose1261"></span><input type="hidden" id="boxlabelentry1261" value="Login Information" style=""></div></th></tr>
+<tr class="oddeven"><td class="tdoverflowmax150 maxwidth150onsmartphone">
+User</td>
+<td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/user/card.php?id=12&amp;mainmenu=home" title="tocomplete" data-params="{&quot;id&quot;:&quot;12&quot;,&quot;objecttype&quot;:&quot;user&quot;,&quot;infologin&quot;:0,&quot;option&quot;:&quot;&quot;,&quot;hidethirdpartylogo&quot;:0}" class="classforajaxtooltip"><!-- picto photo user --><span class="nopadding userimg" style="margin-right: 3px;"><!-- Put link to gravatar --><img class="gravatar photouserphoto userphoto" alt="" title="Gravatar avatar - laurent@destailleur.fr" src="https://www.gravatar.com/avatar/48dd26da484f27f62cd06e13ea360f848647eebe605ccaa704989966cd5b7d0a?s=0&amp;d=identicon"></span><span class="nopadding usertext">Alice Adminson</span></a></td>
+</tr>
+<tr class="oddeven"><td>
+Previous login</td>
+<td>
+08/15/2026 01:54 PM - <span class="opacitymedium">From IP 172.18.0.1</span></td>
+</tr>
+<tr class="oddeven"><td>
+Last password change</td>
+<td>
+12/31/1969 04:33 PM</td>
+</tr>
+</tbody></table>
+</div>
+<!-- Box box_lastlogin end -->
+
+
+<!-- Box box_graph_orders_supplier_permonth start -->
+<div class="box divboxtable boxdraggable" id="boxto_1217">
+<table summary="boxtable1217" class="noborder boxtable centpercent">
+<tbody><tr class="liste_titre box_titre"><th title="Vendor Orders per month"><div class="tdoverflowmax400 maxwidth250onsmartphone float">Vendor Orders per month</div><div class="nocellnopadd boxclose floatright nowraponall"><img src="/theme/eldy/img/filter.png" alt="" title="Filter" class="opacitymedium marginleftonly linkobject boxfilter" id="idsubimgorderssupplierpermonth"><span class="fas fa-arrows-alt opacitymedium boxhandle hideonsmartphone cursormove marginleftonly ui-sortable-handle" style="" title="Move widget"></span><span class="fas fa-times opacitymedium boxclose cursorpointer marginleftonly" style="" title="Remove widget from your dashboard" rel="x:y" id="imgclose1217"></span><input type="hidden" id="boxlabelentry1217" value="Vendor Orders per month &lt;span class=&quot;opacitymedium fas fa-chart-bar&quot;&gt;&lt;/span&gt;" style=""></div></th></tr>
+<tr class="oddeven nohover"><td class="nohover center">
+
+<script nonce="" type="text/javascript">
+					jQuery(document).ready(function() {
+						jQuery("#idsubimgorderssupplierpermonth").click(function() {
+							jQuery("#idfilterorderssupplierpermonth").toggle();
+						});
+					});
+					</script><div class="center hideobject" id="idfilterorderssupplierpermonth"><form class="flat formboxfilter" method="POST" action="/index.php?mainmenu=home"><input type="hidden" name="token" value="[redacted-token]" style=""><input type="hidden" name="action" value="refresh_orderssupplierpermonth" style=""><input type="hidden" name="page_y" value="" style=""><input type="hidden" name="DOL_AUTOSET_COOKIE" value="DOLUSER_box_orderssupplierpermonth:year,shownb,showtot" style=""><input type="checkbox" id="DOLUSER_box_orderssupplierpermonth_shownb" name="DOLUSER_box_orderssupplierpermonth_shownb" checked="" style=""><label for="DOLUSER_box_orderssupplierpermonth_shownb"> Number of orders by month</label> &nbsp; <input type="checkbox" id="DOLUSER_box_orderssupplierpermonth_showtot" name="DOLUSER_box_orderssupplierpermonth_showtot" checked="" style=""><label for="DOLUSER_box_orderssupplierpermonth_showtot"> Amount of orders by month (excl. tax)</label><br>Year <input class="flat" size="4" type="text" name="DOLUSER_box_orderssupplierpermonth_year" value="2026" style=""><input type="image" class="reposition inline-block valigntextbottom" alt="Refresh" src="/theme/eldy/img/refresh.png" style=""></form></div><div class="fichecenter"><div class="fichehalfleft"><!-- Build using chart -->
+<div class="center dolgraphtitle dolgraphtitlecssboxes">Number of orders by month</div><div id="placeholder_orderssuppliernbinyear_2026_png" style="min-height: 192px; max-height: 292px; width:256px;" class="dolgraphchart dolgraph dolgraphcssboxes center">
+<canvas id="canvas_orderssuppliernbinyear_2026_png" width="256" height="192" style="display: block; box-sizing: border-box; height: 192px; width: 256px;"></canvas></div>
+<script nonce="" id="orderssuppliernbinyear_2026_png">
+
+var options = { maintainAspectRatio: false, aspectRatio: 2.5, plugins: { 
+legend: { maxWidth: 128, labels: { boxWidth: 15 }, position: 'top' },
+}, 
+};
+				var ctx = document.getElementById("canvas_orderssuppliernbinyear_2026_png").getContext("2d");
+				var chart = new Chart(ctx, {
+			    // The type of chart we want to create
+    			type: 'bar',
+				// Configuration options go here
+    			options: options,
+				data: {
+					labels: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+					datasets: [
+{dolibarrinfo: 'y_0', label: '2024', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(137, 86, 161, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(137, 86, 161, 0.9)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+, 
+{dolibarrinfo: 'y_1', label: '2025', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(60, 147, 183, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(60, 147, 183, 0.9)', data: [0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0]}
+, 
+{dolibarrinfo: 'y_2', label: '2026', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(250, 190, 80, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(250, 190, 80, 0.9)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+]
+}
+});
+</script>
+</div><div class="fichehalfright"><!-- Build using chart -->
+<div class="center dolgraphtitle dolgraphtitlecssboxes">Amount of orders by month (excl. tax)</div><div id="placeholder_orderssupplieramountinyear_2026_png" style="min-height: 192px; max-height: 292px; width:256px;" class="dolgraphchart dolgraph dolgraphcssboxes center">
+<canvas id="canvas_orderssupplieramountinyear_2026_png" width="256" height="192" style="display: block; box-sizing: border-box; height: 192px; width: 256px;"></canvas></div>
+<script nonce="" id="orderssupplieramountinyear_2026_png">
+
+var options = { maintainAspectRatio: false, aspectRatio: 2.5, plugins: { 
+legend: { maxWidth: 128, labels: { boxWidth: 15 }, position: 'top' },
+}, 
+};
+				var ctx = document.getElementById("canvas_orderssupplieramountinyear_2026_png").getContext("2d");
+				var chart = new Chart(ctx, {
+			    // The type of chart we want to create
+    			type: 'bar',
+				// Configuration options go here
+    			options: options,
+				data: {
+					labels: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+					datasets: [
+{dolibarrinfo: 'y_0', label: '2024', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(137, 86, 161, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(137, 86, 161, 0.9)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+, 
+{dolibarrinfo: 'y_1', label: '2025', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(60, 147, 183, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(60, 147, 183, 0.9)', data: [0, 200, 10, 0, 0, 0, 200, 0, 0, 0, 0, 0]}
+, 
+{dolibarrinfo: 'y_2', label: '2026', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(250, 190, 80, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(250, 190, 80, 0.9)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+]
+}
+});
+</script>
+</div></div>
+</td>
+</tr>
+</tbody></table>
+</div>
+<!-- Box box_graph_orders_supplier_permonth end -->
+
+
+<!-- Box ModeleBoxes start -->
+<div class="box divboxtable boxdraggable" id="boxto_A">
+<br>
+</div>
+<!-- Box ModeleBoxes end -->
+
+<!-- End box left container -->
+</div><div class="secondcolumn fichehalfright boxhalfright ui-sortable" id="boxhalfright">
+<!-- Box right container -->
+
+<!-- Box box_graph_orders_permonth start -->
+<div class="box divboxtable boxdraggable" id="boxto_1239">
+<table summary="boxtable1239" class="noborder boxtable centpercent">
+<tbody><tr class="liste_titre box_titre"><th title="Sales Orders per month"><div class="tdoverflowmax400 maxwidth250onsmartphone float">Sales Orders per month</div><div class="nocellnopadd boxclose floatright nowraponall"><img src="/theme/eldy/img/filter.png" alt="" title="Filter" class="opacitymedium marginleftonly linkobject boxfilter" id="idsubimgorderspermonth"><span class="fas fa-arrows-alt opacitymedium boxhandle hideonsmartphone cursormove marginleftonly ui-sortable-handle" style="" title="Move widget"></span><span class="fas fa-times opacitymedium boxclose cursorpointer marginleftonly" style="" title="Remove widget from your dashboard" rel="x:y" id="imgclose1239"></span><input type="hidden" id="boxlabelentry1239" value="Sales Orders per month &lt;span class=&quot;opacitymedium fas fa-chart-bar&quot;&gt;&lt;/span&gt;" style=""></div></th></tr>
+<tr class="oddeven nohover"><td class="nohover center">
+
+<script nonce="" type="text/javascript">
+					jQuery(document).ready(function() {
+						jQuery("#idsubimgorderspermonth").click(function() {
+							jQuery("#idfilterorderspermonth").toggle();
+						});
+					});
+					</script><div class="center hideobject" id="idfilterorderspermonth"><form class="flat formboxfilter" method="POST" action="/index.php?mainmenu=home"><input type="hidden" name="token" value="[redacted-token]" style=""><input type="hidden" name="action" value="refresh_orderspermonth" style=""><input type="hidden" name="page_y" value="" style=""><input type="hidden" name="DOL_AUTOSET_COOKIE" value="DOLUSER_box_orderspermonth:year,shownb,showtot" style=""><input type="checkbox" id="DOLUSER_box_orderspermonth_shownb" name="DOLUSER_box_orderspermonth_shownb" checked="" style=""><label for="DOLUSER_box_orderspermonth_shownb"> Number of orders by month</label> &nbsp; <input type="checkbox" id="DOLUSER_box_orderspermonth_showtot" name="DOLUSER_box_orderspermonth_showtot" checked="" style=""><label for="DOLUSER_box_orderspermonth_showtot"> Amount of orders by month (excl. tax)</label><br>Year <input class="flat" size="4" type="text" name="DOLUSER_box_orderspermonth_year" value="2026" style=""><input type="image" class="reposition inline-block valigntextbottom" alt="Refresh" src="/theme/eldy/img/refresh.png" style=""></form></div><div class="fichecenter"><div class="fichehalfleft"><!-- Build using chart -->
+<div class="center dolgraphtitle dolgraphtitlecssboxes">Number of orders by month</div><div id="placeholder_ordersnbinyear_2026_png" style="min-height: 192px; max-height: 292px; width:256px;" class="dolgraphchart dolgraph dolgraphcssboxes center">
+<canvas id="canvas_ordersnbinyear_2026_png" width="256" height="192" style="display: block; box-sizing: border-box; height: 192px; width: 256px;"></canvas></div>
+<script nonce="" id="ordersnbinyear_2026_png">
+
+var options = { maintainAspectRatio: false, aspectRatio: 2.5, plugins: { 
+legend: { maxWidth: 128, labels: { boxWidth: 15 }, position: 'top' },
+}, 
+};
+				var ctx = document.getElementById("canvas_ordersnbinyear_2026_png").getContext("2d");
+				var chart = new Chart(ctx, {
+			    // The type of chart we want to create
+    			type: 'bar',
+				// Configuration options go here
+    			options: options,
+				data: {
+					labels: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+					datasets: [
+{dolibarrinfo: 'y_0', label: '2024', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(137, 86, 161, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(137, 86, 161, 0.9)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+, 
+{dolibarrinfo: 'y_1', label: '2025', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(60, 147, 183, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(60, 147, 183, 0.9)', data: [3, 10, 1, 2, 2, 2, 6, 1, 1, 1, 2, 4]}
+, 
+{dolibarrinfo: 'y_2', label: '2026', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(250, 190, 80, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(250, 190, 80, 0.9)', data: [4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+]
+}
+});
+</script>
+</div><div class="fichehalfright"><!-- Build using chart -->
+<div class="center dolgraphtitle dolgraphtitlecssboxes">Amount of orders by month (excl. tax)</div><div id="placeholder_ordersamountinyear_2026_png" style="min-height: 192px; max-height: 292px; width:256px;" class="dolgraphchart dolgraph dolgraphcssboxes center">
+<canvas id="canvas_ordersamountinyear_2026_png" width="256" height="192" style="display: block; box-sizing: border-box; height: 192px; width: 256px;"></canvas></div>
+<script nonce="" id="ordersamountinyear_2026_png">
+
+var options = { maintainAspectRatio: false, aspectRatio: 2.5, plugins: { 
+legend: { maxWidth: 128, labels: { boxWidth: 15 }, position: 'top' },
+}, 
+};
+				var ctx = document.getElementById("canvas_ordersamountinyear_2026_png").getContext("2d");
+				var chart = new Chart(ctx, {
+			    // The type of chart we want to create
+    			type: 'bar',
+				// Configuration options go here
+    			options: options,
+				data: {
+					labels: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+					datasets: [
+{dolibarrinfo: 'y_0', label: '2024', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(137, 86, 161, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(137, 86, 161, 0.9)', data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+, 
+{dolibarrinfo: 'y_1', label: '2025', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(60, 147, 183, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(60, 147, 183, 0.9)', data: [1217, 6103, 20, 435, 554, 730, 1751, 10, 0, 928, 665, 2219]}
+, 
+{dolibarrinfo: 'y_2', label: '2026', pointStyle: 'circle', fill: true, borderWidth: '1', borderColor: 'rgb(250, 190, 80, 0.9)', borderSkipped: 'start', backgroundColor: 'rgb(250, 190, 80, 0.9)', data: [200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+]
+}
+});
+</script>
+</div></div>
+</td>
+</tr>
+</tbody></table>
+</div>
+<!-- Box box_graph_orders_permonth end -->
+
+
+<!-- Box box_contacts start -->
+<div class="box divboxtable boxdraggable" id="boxto_1252">
+<table summary="boxtable1252" class="noborder boxtable centpercent">
+<tbody><tr class="liste_titre box_titre"><th colspan="4" title="Contacts/Addresses: last 3 modified&lt;span class=&quot;badge&quot;&gt;...&lt;/span&gt;"><div class="tdoverflowmax400 maxwidth250onsmartphone float">Contacts/Addresses: last 3 modified<a class="paddingleft" href="/contact/list.php?sortfield=p.tms&amp;sortorder=DESC"><span class="badge">...</span></a></div><div class="nocellnopadd boxclose floatright nowraponall"><span class="fas fa-arrows-alt opacitymedium boxhandle hideonsmartphone cursormove marginleftonly ui-sortable-handle" style="" title="Move widget"></span><span class="fas fa-times opacitymedium boxclose cursorpointer marginleftonly" style="" title="Remove widget from your dashboard" rel="x:y" id="imgclose1252"></span><input type="hidden" id="boxlabelentry1252" value="Contacts/Addresses: last 3 modified&lt;span class=&quot;badge&quot;&gt;...&lt;/span&gt;" style=""></div></th></tr>
+<tr class="oddeven"><td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/contact/card.php?id=6&amp;mainmenu=home" title="tocomplete" data-params="{&quot;id&quot;:&quot;6&quot;,&quot;objecttype&quot;:&quot;contact&quot;,&quot;option&quot;:&quot;&quot;}" class="classforajaxtooltip valignmiddle"><span class="fas fa-address-book pictofixedwidth valignmiddle" style=" color: #6c6aa8;"></span><span class="valignmiddle">Bob Bookkeeper</span></a></td>
+<td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/societe/card.php?socid=17" title="tocomplete" data-params="{&quot;id&quot;:&quot;17&quot;,&quot;objecttype&quot;:&quot;societe&quot;,&quot;option&quot;:&quot;&quot;,&quot;nofetch&quot;:1}" class="classforajaxtooltip refurl valignmiddle"><span class="fas fa-building paddingright" style=" color: #6c6aa8;"></span>Book Keeping Company</a></td>
+<td class="center nowraponall" title="Modification date: 05/05/2025 07:48 AM">
+05/05/2025</td>
+<td class="nowrap right" width="18">
+<span class="badge badge-dot badge-status4 classfortooltip badge-status" title="Open" aria-label="Open"></span></td>
+</tr>
+<tr class="oddeven"><td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/contact/card.php?id=17&amp;mainmenu=home" title="tocomplete" data-params="{&quot;id&quot;:&quot;17&quot;,&quot;objecttype&quot;:&quot;contact&quot;,&quot;option&quot;:&quot;&quot;}" class="classforajaxtooltip valignmiddle"><span class="fas fa-address-book pictofixedwidth valignmiddle" style=" color: #6c6aa8;"></span><span class="valignmiddle">Contact span2</span></a></td>
+<td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/societe/card.php?socid=3" title="tocomplete" data-params="{&quot;id&quot;:&quot;3&quot;,&quot;objecttype&quot;:&quot;societe&quot;,&quot;option&quot;:&quot;&quot;,&quot;nofetch&quot;:1}" class="classforajaxtooltip refurl valignmiddle"><span class="fas fa-building paddingright" style=" color: #6c6aa8;"></span>Spanish Comp</a></td>
+<td class="center nowraponall" title="Modification date: 03/25/2025 12:02 PM">
+03/25/2025</td>
+<td class="nowrap right" width="18">
+<span class="badge badge-dot badge-status4 classfortooltip badge-status" title="Open" aria-label="Open"></span></td>
+</tr>
+<tr class="oddeven"><td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/contact/card.php?id=16&amp;mainmenu=home" title="tocomplete" data-params="{&quot;id&quot;:&quot;16&quot;,&quot;objecttype&quot;:&quot;contact&quot;,&quot;option&quot;:&quot;&quot;}" class="classforajaxtooltip valignmiddle"><span class="fas fa-address-book pictofixedwidth valignmiddle" style=" color: #6c6aa8;"></span><span class="valignmiddle">Contact span1</span></a></td>
+<td class="tdoverflowmax150 maxwidth150onsmartphone">
+<a href="/societe/card.php?socid=3" title="tocomplete" data-params="{&quot;id&quot;:&quot;3&quot;,&quot;objecttype&quot;:&quot;societe&quot;,&quot;option&quot;:&quot;&quot;,&quot;nofetch&quot;:1}" class="classforajaxtooltip refurl valignmiddle"><span class="fas fa-building paddingright" style=" color: #6c6aa8;"></span>Spanish Comp</a></td>
+<td class="center nowraponall" title="Modification date: 03/25/2025 12:02 PM">
+03/25/2025</td>
+<td class="nowrap right" width="18">
+<span class="badge badge-dot badge-status4 classfortooltip badge-status" title="Open" aria-label="Open"></span></td>
+</tr>
+</tbody></table>
+</div>
+<!-- Box box_contacts end -->
+
+
+<!-- Box box_birthdays_members start -->
+<div class="box divboxtable boxdraggable" id="boxto_1231">
+<table summary="boxtable1231" class="noborder boxtable centpercent">
+<tbody><tr class="liste_titre box_titre"><th title="Birthdays of this month (members)"><div class="tdoverflowmax400 maxwidth250onsmartphone float">Birthdays of this month (members)</div><div class="nocellnopadd boxclose floatright nowraponall"><span class="fas fa-arrows-alt opacitymedium boxhandle hideonsmartphone cursormove marginleftonly ui-sortable-handle" style="" title="Move widget"></span><span class="fas fa-times opacitymedium boxclose cursorpointer marginleftonly" style="" title="Remove widget from your dashboard" rel="x:y" id="imgclose1231"></span><input type="hidden" id="boxlabelentry1231" value="Birthdays of this month (members)" style=""></div></th></tr>
+<tr class="oddeven"><td class="center">
+<span class="opacitymedium">None</span></td>
+</tr>
+</tbody></table>
+</div>
+<!-- Box box_birthdays_members end -->
+
+
+<!-- Box ModeleBoxes start -->
+<div class="box divboxtable boxdraggable" id="boxto_B">
+<br>
+</div>
+<!-- Box ModeleBoxes end -->
+
+<!-- End box right container -->
+</div>
+</div></div>
+
+</div> <!-- End div class="fiche" -->
+</div> <!-- End div id-right -->
+</div> <!-- End div id-container -->
+
+
+<!-- Common footer for private page -->
+
+<!-- A div to store page_y POST parameter -->
+<div id="page_y" style="display: none;"></div>
+
+
+<!-- A script section to add menuhider handler on backoffice, manage focus and mandatory fields, tuning info, ... -->
+<script>
+jQuery(document).ready(function() {
+
+/* JS CODE TO ENABLE to manage handler to switch left menu page (menuhider) */
+jQuery("li.menuhider").click(function(event) {  if (!$( "body" ).hasClass( "sidebar-collapse" )){ event.preventDefault(); }
+  console.log("We click on .menuhider");
+  $("body").toggleClass("sidebar-collapse")
+});
+});
+
+</script>
+
+<!-- JS CODE TO ENABLE select2 for id searchselectcombo -->
+				<script nonce="">
+				$(document).ready(function () {
+					var data = [{"id":"searchintomember","text":"<span class=\"fas fa-user-alt  em092 infobox-adherent pictofixedwidth\" style=\"\"><\/span> Members","url":"\/adherents\/list.php"},{"id":"searchintothirdparty","text":"<span class=\"fas fa-building pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Third parties","url":"\/societe\/list.php"},{"id":"searchintocontact","text":"<span class=\"fas fa-address-book pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Contacts","url":"\/contact\/list.php"},{"id":"searchintoproduct","text":"<span class=\"fas fa-cube pictofixedwidth\" style=\" color: #a69944;\"><\/span> Products or services","url":"\/product\/list.php"},{"id":"searchintobatch","text":"<span class=\"fas fa-barcode pictofixedwidth\" style=\" color: #a69944;\"><\/span> Lots \/ Serials","url":"\/product\/stock\/productlot_list.php"},{"id":"searchintomo","text":"<span class=\"fas fa-cubes pictofixedwidth\" style=\" color: #a69944;\"><\/span> Manufacturing Orders","url":"\/mrp\/mo_list.php"},{"id":"searchintoprojects","text":"<span class=\"fas fa-project-diagram  em088 infobox-project pictofixedwidth\" style=\"\"><\/span> Projects","url":"\/projet\/list.php"},{"id":"searchintotasks","text":"<span class=\"fas fa-tasks infobox-project pictofixedwidth\" style=\"\"><\/span> Tasks","url":"\/projet\/tasks\/list.php"},{"id":"searchintopropal","text":"<span class=\"fas fa-file-signature infobox-propal pictofixedwidth\" style=\"\"><\/span> Commercial proposals","url":"\/comm\/propal\/list.php"},{"id":"searchintoorder","text":"<span class=\"fas fa-file-invoice infobox-commande pictofixedwidth\" style=\"\"><\/span> Sales orders","url":"\/commande\/list.php"},{"id":"searchintoshipment","text":"<span class=\"fas fa-dolly  em092 infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer shipments","url":"\/expedition\/list.php"},{"id":"searchintoinvoice","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer invoices","url":"\/compta\/facture\/list.php"},{"id":"searchintoinvoicerec","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Template invoices","url":"\/compta\/facture\/invoicetemplate_list.php"},{"id":"searchintosupplierpropal","text":"<span class=\"fas fa-file-signature infobox-supplier_proposal pictofixedwidth\" style=\"\"><\/span> Vendor proposals","url":"\/supplier_proposal\/list.php"},{"id":"searchintosupplierorder","text":"<span class=\"fas fa-dol-order_supplier infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Purchase orders","url":"\/fourn\/commande\/list.php"},{"id":"searchintoreception","text":"<span class=\"fas fa-dolly  em092 flip infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor receptions","url":"\/reception\/list.php"},{"id":"searchintosupplierinvoice","text":"<span class=\"fas fa-file-invoice-dollar infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor invoices","url":"\/fourn\/facture\/list.php"},{"id":"searchintocontract","text":"<span class=\"fas fa-suitcase  em092 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Contracts","url":"\/contrat\/list.php"},{"id":"searchintointervention","text":"<span class=\"fas fa-ambulance  em080 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Interventions","url":"\/fichinter\/list.php"},{"id":"searchintoknowledgemanagement","text":"<span class=\"fas fa-ticket-alt infobox-contrat rotate90 pictofixedwidth\" style=\"\"><\/span> Knowledge base","url":"\/knowledgemanagement\/knowledgerecord_list.php?mainmenu=ticket"},{"id":"searchintotickets","text":"<span class=\"fas fa-ticket-alt infobox-contrat pictofixedwidth\" style=\"\"><\/span> Tickets","url":"\/ticket\/list.php?mainmenu=ticket"},{"id":"searchintocustomerpayments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Customer payments","url":"\/compta\/paiement\/list.php?leftmenu=customers_bills_payment"},{"id":"searchintovendorpayments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Vendor payments","url":"\/fourn\/paiement\/list.php?leftmenu=suppliers_bills_payment"},{"id":"searchintomiscpayments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Miscellaneous payments","url":"\/compta\/bank\/various_payment\/list.php?leftmenu=tax_various"},{"id":"searchintouser","text":"<span class=\"fas fa-user infobox-adherent pictofixedwidth\" style=\"\"><\/span> Users","url":"\/user\/list.php"},{"id":"searchintoexpensereport","text":"<span class=\"fas fa-wallet infobox-expensereport pictofixedwidth\" style=\"\"><\/span> Expense reports","url":"\/expensereport\/list.php?mainmenu=hrm"},{"id":"searchintoleaves","text":"<span class=\"fas fa-umbrella-beach  em088 infobox-holiday pictofixedwidth\" style=\"\"><\/span> Leave","url":"\/holiday\/list.php?mainmenu=hrm"},{"id":"searchintoresourcess","text":"<span class=\"fas fa-laptop-house  em092 infobox-action pictofixedwidth\" style=\"\"><\/span> Resources","url":"\/resource\/list.php?mainmenu=hrm"}];
+
+					var saveRemoteData = {"searchintomember":{"position":8,"shortcut":"M","img":"object_member","label":"Members","text":"<span class=\"fas fa-user-alt  em092 infobox-adherent pictofixedwidth\" style=\"\"><\/span> Members","url":"\/adherents\/list.php"},"searchintothirdparty":{"position":10,"shortcut":"T","img":"object_company","label":"Third parties","text":"<span class=\"fas fa-building pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Third parties","url":"\/societe\/list.php"},"searchintocontact":{"position":15,"shortcut":"A","img":"object_contact","label":"Contacts","text":"<span class=\"fas fa-address-book pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Contacts","url":"\/contact\/list.php"},"searchintoproduct":{"position":30,"shortcut":"P","img":"object_product","label":"Products or services","text":"<span class=\"fas fa-cube pictofixedwidth\" style=\" color: #a69944;\"><\/span> Products or services","url":"\/product\/list.php"},"searchintobatch":{"position":32,"shortcut":"B","img":"object_lot","label":"Lots \/ Serials","text":"<span class=\"fas fa-barcode pictofixedwidth\" style=\" color: #a69944;\"><\/span> Lots \/ Serials","url":"\/product\/stock\/productlot_list.php"},"searchintomo":{"position":35,"shortcut":"","img":"object_mrp","label":"Manufacturing Orders","text":"<span class=\"fas fa-cubes pictofixedwidth\" style=\" color: #a69944;\"><\/span> Manufacturing Orders","url":"\/mrp\/mo_list.php"},"searchintoprojects":{"position":40,"shortcut":"Q","img":"object_project","label":"Projects","text":"<span class=\"fas fa-project-diagram  em088 infobox-project pictofixedwidth\" style=\"\"><\/span> Projects","url":"\/projet\/list.php"},"searchintotasks":{"position":45,"img":"object_projecttask","label":"Tasks","text":"<span class=\"fas fa-tasks infobox-project pictofixedwidth\" style=\"\"><\/span> Tasks","url":"\/projet\/tasks\/list.php"},"searchintopropal":{"position":60,"img":"object_propal","label":"Commercial proposals","text":"<span class=\"fas fa-file-signature infobox-propal pictofixedwidth\" style=\"\"><\/span> Commercial proposals","url":"\/comm\/propal\/list.php"},"searchintoorder":{"position":70,"img":"object_order","label":"Sales orders","text":"<span class=\"fas fa-file-invoice infobox-commande pictofixedwidth\" style=\"\"><\/span> Sales orders","url":"\/commande\/list.php"},"searchintoshipment":{"position":80,"img":"object_shipment","label":"Customer shipments","text":"<span class=\"fas fa-dolly  em092 infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer shipments","url":"\/expedition\/list.php"},"searchintoinvoice":{"position":90,"img":"object_bill","label":"Customer invoices","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer invoices","url":"\/compta\/facture\/list.php"},"searchintoinvoicerec":{"position":90,"img":"object_bill","label":"Template invoices","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Template invoices","url":"\/compta\/facture\/invoicetemplate_list.php"},"searchintosupplierpropal":{"position":100,"img":"object_supplier_proposal","label":"Vendor proposals","text":"<span class=\"fas fa-file-signature infobox-supplier_proposal pictofixedwidth\" style=\"\"><\/span> Vendor proposals","url":"\/supplier_proposal\/list.php"},"searchintosupplierorder":{"position":110,"img":"object_supplier_order","label":"Purchase orders","text":"<span class=\"fas fa-dol-order_supplier infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Purchase orders","url":"\/fourn\/commande\/list.php"},"searchintoreception":{"position":115,"img":"object_reception","label":"Vendor receptions","text":"<span class=\"fas fa-dolly  em092 flip infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor receptions","url":"\/reception\/list.php"},"searchintosupplierinvoice":{"position":120,"img":"object_supplier_invoice","label":"Vendor invoices","text":"<span class=\"fas fa-file-invoice-dollar infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor invoices","url":"\/fourn\/facture\/list.php"},"searchintocontract":{"position":130,"img":"object_contract","label":"Contracts","text":"<span class=\"fas fa-suitcase  em092 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Contracts","url":"\/contrat\/list.php"},"searchintointervention":{"position":140,"img":"object_intervention","label":"Interventions","text":"<span class=\"fas fa-ambulance  em080 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Interventions","url":"\/fichinter\/list.php"},"searchintoknowledgemanagement":{"position":145,"img":"object_knowledgemanagement","label":"Knowledge base","text":"<span class=\"fas fa-ticket-alt infobox-contrat rotate90 pictofixedwidth\" style=\"\"><\/span> Knowledge base","url":"\/knowledgemanagement\/knowledgerecord_list.php?mainmenu=ticket"},"searchintotickets":{"position":146,"img":"object_ticket","label":"Tickets","text":"<span class=\"fas fa-ticket-alt infobox-contrat pictofixedwidth\" style=\"\"><\/span> Tickets","url":"\/ticket\/list.php?mainmenu=ticket"},"searchintocustomerpayments":{"position":170,"img":"object_payment","label":"Customer payments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Customer payments","url":"\/compta\/paiement\/list.php?leftmenu=customers_bills_payment"},"searchintovendorpayments":{"position":175,"img":"object_payment","label":"Vendor payments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Vendor payments","url":"\/fourn\/paiement\/list.php?leftmenu=suppliers_bills_payment"},"searchintomiscpayments":{"position":180,"img":"object_payment","label":"Miscellaneous payments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Miscellaneous payments","url":"\/compta\/bank\/various_payment\/list.php?leftmenu=tax_various"},"searchintouser":{"position":200,"shortcut":"U","img":"object_user","label":"Users","text":"<span class=\"fas fa-user infobox-adherent pictofixedwidth\" style=\"\"><\/span> Users","url":"\/user\/list.php"},"searchintoexpensereport":{"position":210,"img":"object_trip","label":"Expense reports","text":"<span class=\"fas fa-wallet infobox-expensereport pictofixedwidth\" style=\"\"><\/span> Expense reports","url":"\/expensereport\/list.php?mainmenu=hrm"},"searchintoleaves":{"position":220,"img":"object_holiday","label":"Leave","text":"<span class=\"fas fa-umbrella-beach  em088 infobox-holiday pictofixedwidth\" style=\"\"><\/span> Leave","url":"\/holiday\/list.php?mainmenu=hrm"},"searchintoresourcess":{"position":250,"img":"object_resource","label":"Resources","text":"<span class=\"fas fa-laptop-house  em092 infobox-action pictofixedwidth\" style=\"\"><\/span> Resources","url":"\/resource\/list.php?mainmenu=hrm"}};
+
+					$('.searchselectcombo').select2({
+						data: data,
+						language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+						containerCssClass: ':all:',					/* Line to add class from the original SELECT propagated to the new <span class="select2-selection...> tag */
+						placeholder: '<span class=\'fa fa-search paddingright pictofixedwidth\'></span>Search',
+						escapeMarkup: function (markup) { return markup; }, 	// let our custom formatter work
+						minimumInputLength: 1,
+						formatResult: function (result, container, query, escapeMarkup) {
+							return escapeMarkup(result.text);
+						},
+						matcher: function (params, data) {
+
+							if(! data.id) return null;
+
+							var urlBase = data.url;
+							var separ = urlBase.indexOf("?") >= 0 ? "&" : "?";
+							/* console.log("params.term="+params.term); */
+							/* console.log("params.term encoded="+encodeURIComponent(params.term)); */
+							saveRemoteData[data.id].url = urlBase + separ + "search_all=" + encodeURIComponent(params.term.replace(/\"/g, ""));
+
+							return data;
+						}
+					});
+
+					
+					/* Code to execute a GET when we select a value */
+					$('.searchselectcombo').change(function() {
+						var selected = $('.searchselectcombo').val();
+						console.log("We select "+selected)
+
+						$('.searchselectcombo').val("");  /* reset visible combo value */
+						$.each( saveRemoteData, function( key, value ) {
+							if (key == selected)
+							{
+								console.log("selectArrayFilter - Do a redirect to "+value.url)
+								location.assign(value.url);
+							}
+						});
+					});
+
+				});
+				</script>
+<!-- Includes JS Footer of Dolibarr -->
+<script src="/core/js/lib_foot.js.php?lang=en_US&amp;layout=classic&amp;version=23.0.3"></script>
+
+<!-- A div to allow dialog popup by jQuery('#dialogforpopup').dialog() -->
+<div id="dialogforpopup" style="display: none;"></div>
+
+<!-- A div to allow uiblock by dolBlockUI(message) -->
+<div id="dol-block-ui" style="display: none;"><div class="message">Loading...</div></div>
+
+<!-- NO JS CODE TO ENABLE the call for MAIN_FIRST_PING_OK_DATE. An error already occurred this month (MAIN_LAST_PING_KO_DATE is set), we will re-try next month. -->
+
+<!-- NO JS CODE TO ENABLE the registration. Not a LNE qualified version -->
+
+
+<div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div tabindex="-1" role="dialog" class="ui-dialog highlight ui-widget ui-widget-content ui-front ui-draggable ui-resizable" aria-describedby="idfortooltiponclick_useragent" aria-labelledby="ui-id-1" style="display: none; position: absolute;"><div class="ui-dialog-titlebar ui-corner-all ui-widget-header ui-helper-clearfix ui-draggable-handle"><span id="ui-id-1" class="ui-dialog-title">Note</span><button type="button" class="ui-button ui-corner-all ui-widget ui-button-icon-only ui-dialog-titlebar-close" title="Close"><span class="ui-button-icon ui-icon ui-icon-closethick"></span><span class="ui-button-icon-space"> </span>Close</button></div><div style="" id="idfortooltiponclick_useragent" class="classfortooltiponclicktext ui-dialog-content ui-widget-content">Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36</div><div class="ui-resizable-handle ui-resizable-n" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-e" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-s" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-w" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-se ui-icon ui-icon-gripsmall-diagonal-se" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-sw" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-ne" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-nw" style="z-index: 90;"></div></div></body></html>

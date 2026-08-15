@@ -41,6 +41,23 @@ One directory per discovery goal, `evidence/<goal-id>/`.
 | `evidence/run-summary.md` | Goals attempted, steps taken per goal, stop reason per goal, artifacts emitted, and the planner used. The one-page read. |
 | `evidence/perception-report.json` | **Second amendment, added after run 2.** Per observed URL: addressable elements before filtering, how many were excluded as chrome, how many were kept, the consumer's cap, and whether the kept set *still* exceeds it. Added because run 2 failed on a perception limit that no artifact recorded — the transcript showed a planner going in circles and nothing showed why. A truncation that is not measured looks like a model that cannot reason. `stillExceedsCap: true` is a legitimate and expected value; the cap is not raised to make it false. |
 
+## 3b. Replay evidence
+
+One directory per replay run, `evidence/replay/<runId>/`. **Third amendment**,
+added when replay first ran against the live application.
+
+| File | What it proves |
+|---|---|
+| `events.jsonl` | The structured log, appended per event so a crashed run still leaves everything up to the crash on disk. Redacted through the same allowlist as discovery evidence. |
+| `result.json` | The structured result: which arm, and for a failure the step / expected / observed. Also records the allowlist in force and the no-model checks, so the run's constraints are legible without re-deriving them. Output VALUES are never written — only their names. |
+| `blob-N.png` / `blob-N.html` | The richer signal on failure: full-page screenshot and DOM snapshot. **SENSITIVE.** Captured only on failure and escalation, because a screenshot cannot be redacted. The DOM keeps page content; known session secrets (anti-CSRF tokens) are scrubbed. |
+| `diagnostics.json` | What was captured, why, and the sensitivity warning, beside every capture. |
+
+The four runs shipped here are: `a-success` (success with outputs),
+`b-not-found` (a `NOT_FOUND` business outcome, deliberately not a failure),
+`c-invoice` (a write that created its own new invoice), and
+`d-allowlist-refusal` (a hard failure with blobs).
+
 ## 4. Known gaps
 
 Recorded here rather than omitted, so the list stays honest.

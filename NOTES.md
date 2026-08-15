@@ -1689,3 +1689,160 @@ sweep come out clean would leave an evidence directory that no longer matches it
 own manifest, which is a worse property than a documented residue — the whole
 point of §4 is that gaps are listed rather than trimmed. Easy to reverse if you
 would rather they were held back.
+
+---
+
+## 17. Closing 3.3 — replay against the live application
+
+Four scenarios, all four producing the arm they were supposed to. Getting there
+surfaced **five defects that only a live replay could have found**, which is the
+finding worth keeping: the executor had 44 passing unit tests against a fake
+surface and every one of these was invisible to them.
+
+### 17.1 The five, in the order they appeared
+
+**(1) A target could refuse itself.** `minConfidence` was computed from raw
+`Signal.confidence` (`max(0.15, best × 0.6)`), but the resolver scores
+`confidence × STABILITY_WEIGHT × familyWeight`. For a positional-only target
+that is 0.55 raw versus **0.055 effective**, against a stored bar of **0.33**.
+The target could not resolve against the exact element it was recorded from.
+
+The compiler now takes the surface's `familyWeights` and computes the bar on the
+resolver's scale. But the reason this one matters is *where it surfaced*:
+`below_min_confidence` routes to **ambiguity**, which **escalates**. So a
+compiler arithmetic error presented as *"the automation was unsure, please take
+over"* — §15.1 again, in a new costume. A human would have taken control, seen a
+perfectly ordinary page, and had no way to know the resolver had been asked to
+clear a bar it could not reach.
+
+**(2) Corroboration counted for nothing.** `scoreElements` takes `Math.max` over
+matched signals — correct, because a strong signal is not strengthened by a weak
+one agreeing, and summing would let two positional paths out-score one
+server-rendered id. But max *alone* means an element matching two families ties
+exactly with one matching a single family.
+
+Live: the label heuristic reads the enclosing row's first cell, so the value
+`<td>` **and its parent `<tr>`** both carry `label_proximity: "Customer Code"`.
+Only the `td` also matches the stored `structural_path`. They scored identically
+and the resolver refused `ambiguous_tie` — on a page where exactly one element
+was corroborated twice. Sorting now falls back to matched-family count, and a tie
+means *equal score AND equally corroborated*.
+
+**(3) Replay never went to the entry point.** Discovery navigates to
+`app.entryPath` before its first proposal, so a compiled step 0 is whatever the
+planner did *once already on that page*. Replay started wherever the browser
+happened to be, so any artifact whose first step is not itself a navigate failed
+at step 0 with `no_candidates_matched` — the right locator, evaluated on the
+wrong page. The entry navigation goes through `dispatch`, so it is subject to the
+allowlist like anything else; that is what scenario (d) refuses.
+
+**(4) A body-wide `text_matches` could only see 200 characters.** Element text
+was truncated to 200 chars for every element. That is right for identifying an
+element and wrong for *scanning a region*, which is what every page-level watcher
+does. Dolibarr renders "No record found" at roughly offset 4200, behind the
+navigation text, so the `NOT_FOUND` watcher could never fire and an empty search
+came back as `no_candidates_matched` → drift → **failure**. The business outcome
+the caller was supposed to receive was being reported as a broken artifact.
+
+**(5) …and widening it exposed a latent false positive.** With the body finally
+visible, `transient_server_error` fired on an ordinary empty search. Its pattern
+was `(50[0-9] |Service Unavailable|…)`, and Dolibarr's rows-per-page selector
+renders `50 100 250 500 1000` — `"500 "` matched. **A page-size dropdown was
+reading as a server error.** The bug had existed since the profile was written
+and was unreachable only because the truncation in (4) hid it.
+
+Two lessons stacked: a loose pattern scanning a whole page will find itself, and
+**one bug can mask another so completely that fixing the first looks like causing
+the second**.
+
+### 17.2 What the scenarios show
+
+| | expected | got |
+|---|---|---|
+| (a) `get_customer_summary`, valid ref | success with outputs | **`SUCCESS`**, `customerCode` |
+| (b) `get_customer_summary`, unknown ref | NOT_FOUND outcome, not failure | **`OUTCOME` NOT_FOUND**, watcher `no_matching_record` at step 3 |
+| (c) `create_draft_invoice` | success, NEW invoice | **`SUCCESS`**, 3 outputs, invoice id 476 → 477 |
+| (d) restricted allowlist | structured failure + blob | **`FAILURE`** step −1, expected/observed populated, PNG + DOM captured |
+
+(c) is the proof the dataflow work landed: discovery recorded invoice 475 and the
+replay created and then navigated to **its own** invoice. Confirmed against the
+database rather than the log — `MAX(rowid)` moved 476 → 477 across the run.
+
+(b) is the one worth reading twice. An empty search result is a **business
+outcome the caller must handle**, not a broken artifact, and getting it into the
+right arm needed (4) and (5) fixed together.
+
+### 17.3 The allowlist
+
+Deployment configuration, not artifact content — `config/allowlist.json`, and
+deliberately not part of any `Capability`. An artifact is meant to be portable
+across tenants of the same vendor product and those tenants are on different
+hosts; baking permitted hosts into the capability would make it tenant-specific
+for a reason unrelated to the flow.
+
+Enforced at `checkDispatchAllowed`, the existing single door, so replay and
+discovery are covered by one rule. Order inside the door is **ownership →
+allowlist → policy**: if a human holds the session nothing else matters, and an
+action outside the allowlist is out of bounds *regardless of how the run was
+approved*, so approving harder must never reach past it.
+
+Closed by default (an empty list permits nothing), exact host matching including
+port, no wildcards — a wildcard host list is how an allowlist becomes a
+formality. `[aria-hidden]`-style temptations were resisted here too: there is no
+"allow everything under this host" escape.
+
+### 17.4 Two things about proving "no LLM in replay"
+
+The CLI originally claimed a runtime check that walked the module graph. It
+printed **"0 modules loaded, 0 forbidden"** — because `require.cache` is empty
+under ESM. It proved nothing and read as a pass, which is worse than no check.
+
+Replaced with two checks that are honest about their strength:
+
+- **Strong:** `ANTHROPIC_API_KEY` is deleted from the process environment before
+  anything else runs, and its absence asserted. Even a reachable planner has
+  nothing to authenticate with. This is a property of the running process.
+- **Best-effort:** the module scan remains, and reports
+  `INCONCLUSIVE (empty require cache — this process is ESM, so the scan proves
+  nothing)` when it learns nothing.
+
+The real guarantee is still `.dependency-cruiser.cjs`: `src/domain/replay/**`
+cannot import `ports.discovery.ts`, so the executor could not reach a Planner
+even by mistake.
+
+### 17.5 A fifth instance of metadata-is-content, in our own evidence
+
+The pre-commit sweep on the new replay evidence found **live anti-CSRF tokens**
+in the DOM snapshots: Dolibarr emits `<input name="token" value="317af13e…">` on
+every form, so `page.content()` wrote a session credential into evidence meant to
+be committed and shared.
+
+`scrubSecrets()` now strips them. It is a **denylist, knowingly** — the first in
+the project, and the exception is worth stating rather than glossing: everywhere
+else redaction is an allowlist because a denylist misses what it has not met, but
+a DOM snapshot cannot be allowlisted. The whole point is to preserve what was on
+the page; an allowlisted DOM answers no question worth asking. So the honest
+position is that the scrub removes the credential classes this application is
+known to emit, and **the snapshot remains sensitive output** — captured only on
+failure or escalation, with `diagnostics.json` saying so beside every capture.
+
+That is now five for five: every leak in this project was found by grepping the
+output, none by design. [[metadata-is-content]]
+
+### 17.6 Scope kept, and what was filed instead
+
+Four things in scope, and the standing rule was applied literally: a defect got
+fixed only when a stated scenario could not be produced at all without it. All
+five in §17.1 were of that kind — each one blocked a named scenario outright.
+
+Filed and NOT fixed:
+
+- `NO_STABLE_SIGNAL` on positional-only targets (out of scope by name).
+- Watchers scan the whole body, so every page-level pattern is one loose
+  alternation away from (5) happening again. Step-scoped watchers (§7.1) would
+  bound it.
+- `awaitHandback` throws in the CLI operator. Deliberate: an operator stub that
+  auto-resolves would turn "a human took over" into a silent no-op and make an
+  escalated run look completed.
+- Diagnostics fire on failure and escalation but never on `outcome`, which is
+  correct today and will be wrong the first time an outcome is disputed.

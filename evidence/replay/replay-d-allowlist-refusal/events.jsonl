@@ -1,0 +1,2 @@
+{"at":"2026-08-15T20:54:59.546Z","kind":"allowlist_refused","fields":{"ownershipState":"AUTOMATION","reason":"navigate to route \"/societe/list.php\" matches no permitted prefix (permitted: /compta/)","actionKind":"navigate"},"step":-1}
+{"at":"2026-08-15T20:54:59.658Z","kind":"diagnostics_captured","fields":{"count":2,"paths":["replay-d-allowlist-refusal/blob-1.png","replay-d-allowlist-refusal/blob-2.html"]}}

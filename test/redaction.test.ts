@@ -9,6 +9,7 @@ import {
   redactUrl,
   REDACTED_PARAM,
 } from "../src/domain/redaction";
+import { scrubSecrets } from "../src/adapters/playwright/PlaywrightEvidence";
 
 const spec = (sensitivity: ParamSpec["sensitivity"]): ParamSpec => ({
   type: "string",
@@ -162,5 +163,33 @@ describe("a URL is mixed: path is schema, query values are content", () => {
   it("redacts conservatively when the string will not parse as a URL", () => {
     // An unparseable string is not a proven-safe one.
     expect(redactUrl("/societe/card.php?socid=32")).toBe(`/societe/card.php?socid=${REDACTED_PARAM}`);
+  });
+});
+
+describe("a DOM snapshot is scrubbed of session secrets before it is written", () => {
+  it("removes the anti-CSRF token Dolibarr embeds in every form", () => {
+    // A raw page.content() wrote a LIVE token into committed evidence. Same
+    // class as the DOLSESSID hash in a test fixture: a secret that did not look
+    // like one because of where it was sitting.
+    const html = '<form><input type="hidden" name="token" value="317af13e719b51d5429605bcb3fb43bf" style=""></form>';
+    const out = scrubSecrets(html);
+    expect(out).not.toContain("317af13e");
+    expect(out).toContain("[redacted-token]");
+    // Structure survives — that is what the snapshot exists to show.
+    expect(out).toContain('name="token"');
+    expect(out).toContain("<form>");
+  });
+
+  it("handles the reverse attribute order, which is equally valid HTML", () => {
+    expect(scrubSecrets('<input value="deadbeefcafe" name="csrf">')).not.toContain("deadbeefcafe");
+  });
+
+  it("removes a token pasted into a URL in the markup", () => {
+    expect(scrubSecrets('<a href="/x.php?id=3&token=abc123def">go</a>')).not.toContain("abc123def");
+  });
+
+  it("leaves ordinary content alone — it is a diagnostic, not a redacted document", () => {
+    const html = '<td>Customer Code</td><td>CU2212-00025</td>';
+    expect(scrubSecrets(html)).toBe(html);
   });
 });

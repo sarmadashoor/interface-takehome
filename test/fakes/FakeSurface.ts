@@ -100,6 +100,7 @@ export class FakeSurface implements Surface {
    *  adapter's weighting. PlaywrightSurface supplies real weights. */
   readonly profile: SurfaceProfile = {
     adapter: "fake",
+    origin: "http://fake.local",
     familyWeights: NEUTRAL_FAMILY_WEIGHTS,
     unobtainable: [],
   };
@@ -162,6 +163,16 @@ export class FakeEvidence implements Evidence {
   async capture(runId: string, blob: EvidenceBlob): Promise<EvidenceRef> {
     this.blobs.push({ runId, blob });
     return { runId, path: `runs/${runId}/blob-${this.blobs.length}` };
+  }
+
+  /** Records the REQUEST rather than fabricating bytes: a fake has no page to
+   *  screenshot, and pretending otherwise would make the test assert nothing.
+   *  What matters here is that the domain asked at the right moment. */
+  readonly diagnostics: { runId: string; reason: string }[] = [];
+
+  async captureDiagnostics(runId: string, reason: string): Promise<EvidenceRef[]> {
+    this.diagnostics.push({ runId, reason });
+    return [{ runId, path: `runs/${runId}/diagnostics-${this.diagnostics.length}` }];
   }
 
   /** Every field key that ever reached evidence, for redaction assertions. */

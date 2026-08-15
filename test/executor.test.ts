@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { Capability, Step, Target, Watcher } from "../src/domain/schema";
 import { coerce, executeReplay, type TracePhase } from "../src/domain/replay/executor";
+import type { ActionAllowlist } from "../src/domain/chokepoint";
 import { safeParseCapability } from "../src/domain/schema.zod";
 import {
   FakeEvidence,
@@ -65,6 +66,16 @@ function capability(over: Partial<Capability> = {}): Capability {
   return parsed.value;
 }
 
+/**
+ * Actions dispatched BY STEPS.
+ *
+ * `stepActions(surface)[0]` is always the executor's navigation to the capability's
+ * declared entry point, which happens before step 0 — see `goToEntryPoint`.
+ * Discovery navigated there before its first proposal, so a compiled step 0 is
+ * whatever the planner did once already on that page; replay has to match.
+ */
+const stepActions = (s: FakeSurface) => s.acted.slice(1);
+
 function harness(
   surface: FakeSurface,
   ownership: () => OwnershipState = () => "AUTOMATION",
@@ -80,6 +91,13 @@ function harness(
       surface,
       evidence,
       operator,
+      // Permissive on purpose: these tests exercise the executor, not the
+      // allowlist. `test/allowlist.test.ts` covers refusals.
+      allowlist: {
+        hosts: ["fake.local"],
+        routePrefixes: ["/"],
+        actionKinds: ["navigate", "click", "fill", "select", "read", "waitFor"],
+      } as ActionAllowlist,
       ownership,
       now: fixedNow,
       newId: seqId(),
@@ -256,7 +274,7 @@ describe("recoverable watcher", () => {
     );
 
     expect(r.status).toBe("success");
-    expect(surface.acted.filter((a) => a.kind === "waitFor").length).toBeGreaterThanOrEqual(1);
+    expect(stepActions(surface).filter((a) => a.kind === "waitFor").length).toBeGreaterThanOrEqual(1);
   });
 
   it("gives up after maxAttempts — the bound is enforced", async () => {
@@ -279,7 +297,7 @@ describe("recoverable watcher", () => {
 
     expect(r.status).toBe("failure");
     if (r.status === "failure") expect(r.observed).toMatch(/still firing after 2 attempts/);
-    expect(surface.acted.filter((a) => a.kind === "waitFor")).toHaveLength(2);
+    expect(stepActions(surface).filter((a) => a.kind === "waitFor")).toHaveLength(2);
   });
 });
 
@@ -310,7 +328,7 @@ describe("step-level onFail: retry", () => {
     );
 
     expect(r.status).toBe("success");
-    expect(surface.acted.length).toBeGreaterThan(1); // it genuinely retried
+    expect(stepActions(surface).length).toBeGreaterThan(1); // it genuinely retried
     expect(delays).toEqual([250, 250].slice(0, delays.length));
     expect(delays.every((d) => d === 250)).toBe(true);
   });
@@ -332,7 +350,7 @@ describe("step-level onFail: retry", () => {
 
     const r = await executeReplay(cap, { who: "x" }, h.deps, { runId: "run21", mode: "unattended" });
     expect(r.status).toBe("failure");
-    expect(surface.acted).toHaveLength(2);
+    expect(stepActions(surface)).toHaveLength(2);
   });
 
   it("onFail: escalate raises an intervention instead of failing", async () => {
@@ -409,7 +427,7 @@ describe("CHOKEPOINT: ownership guard", () => {
       expect(r.status).toBe("failure");
       if (r.status === "failure") expect(r.expected).toMatch(/automation to hold the session/);
       // The decisive assertion: nothing was dispatched to the surface.
-      expect(surface.acted).toHaveLength(0);
+      expect(stepActions(surface)).toHaveLength(0);
       expect(h.evidence.kinds()).toContain("ownership_refused");
     },
   );
@@ -427,7 +445,7 @@ describe("CHOKEPOINT: ownership guard", () => {
     const h = harness(surface, () => "AUTOMATION");
     const r = await executeReplay(capability(), { who: "x" }, h.deps, { runId: "run13", mode: "unattended" });
     expect(r.status).toBe("success");
-    expect(surface.acted).toHaveLength(1);
+    expect(stepActions(surface)).toHaveLength(1);
   });
 });
 
@@ -444,7 +462,7 @@ describe("CHOKEPOINT: policy", () => {
 
     expect(r.status).toBe("failure");
     if (r.status === "failure") expect(r.observed).toMatch(/approval state is irrelevant/i);
-    expect(surface.acted).toHaveLength(0);
+    expect(stepActions(surface)).toHaveLength(0);
     expect(h.evidence.kinds()).toContain("policy_refused");
   });
 });
@@ -474,7 +492,7 @@ describe("resolver refusal never guesses", () => {
 
     expect(r.status).toBe("escalated");
     if (r.status === "escalated") expect(r.reason).toMatch(/resolver refused: below_min_confidence/);
-    expect(surface.acted).toHaveLength(0);
+    expect(stepActions(surface)).toHaveLength(0);
     expect(h.evidence.kinds()).toContain("resolver_refused");
   });
 });
@@ -641,7 +659,7 @@ describe("DECISION 2: the resolver's two failure modes land in DIFFERENT arms", 
     expect(r.status).toBe("escalated");
     if (r.status === "escalated") expect(r.reason).toMatch(/ambiguous/);
     expect(h.operator.interventions).toHaveLength(1);
-    expect(surface.acted).toHaveLength(0);
+    expect(stepActions(surface)).toHaveLength(0);
   });
 
   it("ambiguous_tie also escalates — a tie is something a human settles", async () => {
@@ -728,6 +746,6 @@ describe("evidence is redacted at the boundary", () => {
     const dumped = JSON.stringify(h.evidence.events);
     expect(dumped).not.toContain(secret);
     // the value still reached the surface — redaction is about evidence, not behaviour
-    expect(surface.acted[0]).toMatchObject({ kind: "fill", value: secret });
+    expect(stepActions(surface)[0]).toMatchObject({ kind: "fill", value: secret });
   });
 });

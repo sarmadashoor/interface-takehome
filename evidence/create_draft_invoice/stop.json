@@ -1,5 +1,5 @@
 {
   "reason": "goal_met",
-  "atIteration": 7,
-  "detail": "Capture the remaining header field (payment due date) from the draft invoice card, completing the read-back of reference and header fields."
+  "atIteration": 9,
+  "detail": "The right content area contains the invoice banner with the draft invoice's reference, which is the last required output."
 }

@@ -1,0 +1,10 @@
+{
+  "at": "2026-08-15T20:54:59.657Z",
+  "reason": "failure at step -1: expected the action to be inside the configured allowlist, observed navigate to route \"/societe/list.php\" matches no permitted prefix (permitted: /compta/)",
+  "url": "http://localhost:8080/index.php?mainmenu=home",
+  "captured": [
+    "replay-d-allowlist-refusal/blob-1.png",
+    "replay-d-allowlist-refusal/blob-2.html"
+  ],
+  "warning": "SENSITIVE. The screenshot is unredacted (pixels cannot be filtered) and the DOM snapshot keeps page content; only known session secrets (anti-CSRF tokens) are scrubbed from it. Captured only on failure or escalation — see the adapter header."
+}

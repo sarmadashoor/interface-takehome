@@ -22,7 +22,7 @@ import type { ActionResult, Observation, PerceptionSummary, Surface, SurfaceActi
 import type { Planner, PlannerHistoryEntry } from "../ports.discovery";
 import { PlannerTruncatedError } from "../ports.discovery";
 import type { OwnershipState } from "../ownership";
-import { checkDispatchAllowed } from "../chokepoint";
+import { checkDispatchAllowed, type ActionAllowlist } from "../chokepoint";
 import type { RunMode } from "../policy";
 import { parseProposal } from "./proposal.zod";
 
@@ -63,7 +63,7 @@ export interface TranscriptEntry {
   observedSignals?: SignalValue[];
   observedText?: string;
   dispatched: boolean;
-  refusal?: { kind: "ownership" | "policy"; reason: string };
+  refusal?: { kind: "ownership" | "policy" | "allowlist"; reason: string };
   result?: ActionResult;
   urlAfter?: string;
   extractedInto?: string;
@@ -95,6 +95,8 @@ export interface Transcript {
 }
 
 export interface DiscoveryDeps {
+  /** REQUIRED. The same allowlist replay uses; discovery is not exempt. */
+  allowlist: ActionAllowlist;
   surface: Surface;
   planner: Planner;
   /** Identifies the planner in evidence and in Provenance.model. */
@@ -204,6 +206,17 @@ export async function runDiscovery(
       if (chosen.text !== undefined) entry.observedText = chosen.text;
     }
 
+    // Translation happens BEFORE the chokepoint, because the allowlist judges
+    // the concrete SurfaceAction — "navigate where, exactly" is not answerable
+    // from the artifact-level Action alone. Translation is pure and dispatches
+    // nothing, so nothing reaches the surface any earlier than it did.
+    const surfaceAction = toSurfaceAction(p.action, p.handle, resolveValue);
+    if ("error" in surfaceAction) {
+      entries.push(entry);
+      stop = { reason: "dead_end", atIteration: iteration, detail: surfaceAction.error };
+      break;
+    }
+
     // ---- THE CHOKEPOINT. Same function replay uses. Discovery is not exempt. ----
     const refusal = checkDispatchAllowed({
       ownership: deps.ownership(),
@@ -213,19 +226,18 @@ export async function runDiscovery(
       // mode, and of an irreversible, always.
       approval: "draft",
       mode: deps.mode,
+      // Discovery is not exempt from the allowlist either. A planner proposing
+      // a navigate off-host is precisely the case it exists for — and unlike
+      // replay, discovery's actions are chosen by a model.
+      allowlist: deps.allowlist,
+      action: surfaceAction,
+      origin: deps.surface.profile.origin,
     });
     if (refusal) {
       entry.refusal = { kind: refusal.kind, reason: refusal.reason };
       entries.push(entry);
       say("refused", { iteration, kind: refusal.kind, reason: refusal.reason });
       stop = { reason: "dead_end", atIteration: iteration, detail: `refused at chokepoint: ${refusal.reason}` };
-      break;
-    }
-
-    const surfaceAction = toSurfaceAction(p.action, p.handle, resolveValue);
-    if ("error" in surfaceAction) {
-      entries.push(entry);
-      stop = { reason: "dead_end", atIteration: iteration, detail: surfaceAction.error };
       break;
     }
 

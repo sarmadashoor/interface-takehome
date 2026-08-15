@@ -111,7 +111,7 @@
           "resolution": "highest_score",
           "minConfidence": 0.1
         },
-        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out|Internal Server Error)"
+        "pattern": "(HTTP/1\\.[01] 50[0-9]|50[0-9] (Bad Gateway|Service Unavailable|Gateway Time-out|Internal Server Error)|Service Unavailable|Gateway Time-out|Internal Server Error|Proxy Error)"
       },
       "classify": "recoverable",
       "recovery": {

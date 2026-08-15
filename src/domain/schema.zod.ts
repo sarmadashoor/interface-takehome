@@ -163,6 +163,8 @@ export const AssertionZ = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("count_equals"), target: TargetZ, n: z.number() }),
 ]);
 
+export const CaptureZ = z.object({ from: z.literal("url_param"), param: z.string().min(1) });
+
 export const StepZ = z.object({
   index: z.number(),
   intent: z.string(),
@@ -175,6 +177,7 @@ export const StepZ = z.object({
   retry: z
     .object({ attempts: z.number().int().min(1), backoffMs: z.number().min(0) })
     .optional(),
+  capture: z.record(CaptureZ).optional(),
 });
 
 /**

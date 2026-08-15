@@ -53,7 +53,7 @@
   "steps": [
     {
       "index": 0,
-      "intent": "Select the third party to invoice in the required Customer field.",
+      "intent": "Select the third party customer for the new invoice.",
       "action": {
         "kind": "select",
         "value": {
@@ -111,7 +111,7 @@
     },
     {
       "index": 1,
-      "intent": "Submit the create-invoice form to save the draft invoice.",
+      "intent": "Submit the create-invoice form to generate the draft invoice.",
       "action": {
         "kind": "click"
       },
@@ -152,53 +152,19 @@
             "note": "Accessibility role and name. Downweighted on this product: spike-ax found only ~32% of real nodes carry a usable name, 90% of those are ambiguous on list pages, and select2 names comboboxes by their CURRENT VALUE rather than their label. Stability=stable: accessible name differs from the element's rendered value, so it reads as a label. Confidence 0.5 is the family prior; the resolver applies the stability and adapter-family weights on top."
           }
         ],
-        "resolution": "highest_score",
-        "minConfidence": 0.54
+        "resolution": "require_consensus",
+        "minConfidence": 0.513
+      },
+      "capture": {
+        "facid": {
+          "from": "url_param",
+          "param": "facid"
+        }
       }
     },
     {
       "index": 2,
-      "intent": "Read the invoice date header field from the saved draft invoice card.",
-      "action": {
-        "kind": "extract",
-        "into": "invoiceDate",
-        "coerce": "string"
-      },
-      "postcondition": [
-        {
-          "kind": "path_matches",
-          "pattern": "/compta/facture/card.php?facid=:value"
-        }
-      ],
-      "idempotent": true,
-      "onFail": "fail",
-      "target": {
-        "description": "the \"Invoice date\" field or value",
-        "candidates": [
-          {
-            "family": "label_proximity",
-            "labelText": "Invoice date",
-            "id": "label_proximity_1",
-            "confidence": 0.65,
-            "stability": "stable",
-            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          },
-          {
-            "family": "structural_path",
-            "path": "table.border > tbody > tr:nth-of-type(4) > td:nth-of-type(2)",
-            "id": "structural_path_1",
-            "confidence": 0.55,
-            "stability": "positional",
-            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          }
-        ],
-        "resolution": "require_consensus",
-        "minConfidence": 0.39
-      }
-    },
-    {
-      "index": 3,
-      "intent": "Read the invoice Type header field from the draft invoice card while looking for the reference element.",
+      "intent": "Read the invoice Type header field from the newly created draft invoice card.",
       "action": {
         "kind": "extract",
         "into": "invoiceType",
@@ -233,20 +199,60 @@
           }
         ],
         "resolution": "require_consensus",
-        "minConfidence": 0.39
+        "minConfidence": 0.234
       }
     },
     {
-      "index": 4,
-      "intent": "The invoice reference isn't exposed on the card observation, so open the invoice list sorted newest-first to read the new draft's reference.",
+      "index": 3,
+      "intent": "Read the Invoice date header field of the new draft invoice.",
       "action": {
-        "kind": "navigate",
-        "path": "/compta/facture/list.php?sortfield=f.rowid&sortorder=desc"
+        "kind": "extract",
+        "into": "invoiceDate",
+        "coerce": "string"
       },
       "postcondition": [
         {
           "kind": "path_matches",
-          "pattern": "/compta/facture/list.php?sortfield=:value&sortorder=:value"
+          "pattern": "/compta/facture/card.php?facid=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "target": {
+        "description": "the \"Invoice date\" field or value",
+        "candidates": [
+          {
+            "family": "label_proximity",
+            "labelText": "Invoice date",
+            "id": "label_proximity_1",
+            "confidence": 0.65,
+            "stability": "stable",
+            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "structural_path",
+            "path": "table.border > tbody > tr:nth-of-type(4) > td:nth-of-type(2)",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "require_consensus",
+        "minConfidence": 0.234
+      }
+    },
+    {
+      "index": 4,
+      "intent": "The card page has too many elements to expose the banner reference; the info page is a compact view of the same invoice where the ref should be readable.",
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/info.php?facid={facid}"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/info.php?facid=:value"
         }
       ],
       "idempotent": true,
@@ -258,42 +264,10 @@
     },
     {
       "index": 5,
-      "intent": "The first row of the newest-first invoice list is the just-created draft, so its Ref link gives the invoice reference.",
-      "action": {
-        "kind": "extract",
-        "into": "invoiceRef",
-        "coerce": "string"
-      },
-      "postcondition": [
-        {
-          "kind": "path_matches",
-          "pattern": "/compta/facture/list.php?sortfield=:value&sortorder=:value"
-        }
-      ],
-      "idempotent": true,
-      "onFail": "fail",
-      "target": {
-        "description": "the element acted on at step 5",
-        "candidates": [
-          {
-            "family": "structural_path",
-            "path": "tbody > tr.nocellnopadd > td.nobordernopadding > a.classforajaxtooltip",
-            "id": "structural_path_1",
-            "confidence": 0.55,
-            "stability": "positional",
-            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          }
-        ],
-        "resolution": "highest_score",
-        "minConfidence": 0.33
-      }
-    },
-    {
-      "index": 6,
-      "intent": "Return to the draft invoice card to read the remaining header field (third party/customer) for the created invoice.",
+      "intent": "The info page exposes no readable elements; return to the invoice card to locate and extract the reference field.",
       "action": {
         "kind": "navigate",
-        "path": "/compta/facture/card.php?facid=471"
+        "path": "/compta/facture/card.php?facid={facid}"
       },
       "postcondition": [
         {
@@ -307,12 +281,72 @@
         "attempts": 2,
         "backoffMs": 500
       }
+    },
+    {
+      "index": 6,
+      "intent": "The notes page is a much smaller view of the same invoice whose banner should expose the invoice reference for extraction.",
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/note.php?facid={facid}"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/note.php?facid=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500
+      }
+    },
+    {
+      "index": 7,
+      "intent": "The banner area contains the invoice reference and status; extracting it should yield the draft invoice's reference.",
+      "action": {
+        "kind": "extract",
+        "into": "invoiceRef",
+        "coerce": "string"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/note.php?facid=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "target": {
+        "description": "the element with server-rendered id \"dragDropAreaTabBar\"",
+        "candidates": [
+          {
+            "family": "dom_id",
+            "value": "dragDropAreaTabBar",
+            "id": "dom_id_1",
+            "confidence": 0.95,
+            "stability": "stable",
+            "note": "Server-rendered id. spike-ax measured 0 of ~400 interactive elements carrying a generated or positional identifier on this product, so an id present here is hand-written in PHP and stable across rows, sessions, restarts and value changes. Stability=stable: server-rendered identifier or static label text. Confidence 0.95 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "structural_path",
+            "path": "div#dragDropAreaTabBar",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.57
+      }
     }
   ],
   "checkpoint": [
     {
       "kind": "path_matches",
-      "pattern": "/compta/facture/card.php?facid=:value"
+      "pattern": "/compta/facture/note.php?facid=:value"
     }
   ],
   "watchers": [
@@ -424,7 +458,7 @@
           "resolution": "highest_score",
           "minConfidence": 0.1
         },
-        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out|Internal Server Error)"
+        "pattern": "(HTTP/1\\.[01] 50[0-9]|50[0-9] (Bad Gateway|Service Unavailable|Gateway Time-out|Internal Server Error)|Service Unavailable|Gateway Time-out|Internal Server Error|Proxy Error)"
       },
       "classify": "recoverable",
       "recovery": {
@@ -469,10 +503,10 @@
     }
   ],
   "provenance": {
-    "discoveredAt": "2026-08-15T19:54:36.829Z",
+    "discoveredAt": "2026-08-15T20:50:42.933Z",
     "runId": "create_draft_invoice",
     "model": "anthropic:claude-opus-5",
-    "compilerVersion": "flow-compiler/0.1.0",
+    "compilerVersion": "flow-compiler/0.2.0",
     "humanEdited": false
   },
   "approval": "draft"

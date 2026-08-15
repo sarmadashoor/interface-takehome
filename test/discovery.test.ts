@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { parseProposal } from "../src/domain/discovery/proposal.zod";
 import { runDiscovery, type DiscoveryGoal } from "../src/domain/discovery/runner";
 import { decideIdempotence, compileFlow } from "../src/domain/compile/compileFlow";
-import { checkDispatchAllowed } from "../src/domain/chokepoint";
+import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { safeParseAppProfile, safeParseCapability } from "../src/domain/schema.zod";
 import { FakeSurface, el, obs, sv } from "./fakes/FakeSurface";
@@ -47,7 +47,26 @@ class Fixed implements Planner {
   }
 }
 
+/** Everything the chokepoint needs beyond the arm under test. */
+const CHOKE_BASE = {
+  allowlist: {
+    hosts: ["fake.local"],
+    routePrefixes: ["/"],
+    actionKinds: ["navigate", "click", "fill", "select", "read", "waitFor"],
+  } as ActionAllowlist,
+  action: { kind: "waitFor" } as const,
+  origin: "http://fake.local",
+};
+
+const permissive = (): ActionAllowlist => ({
+  hosts: ["fake.local"],
+  routePrefixes: ["/"],
+  actionKinds: ["navigate", "click", "fill", "select", "read", "waitFor"],
+});
+
 const deps = (surface: FakeSurface, planner: Planner, over: Partial<Parameters<typeof runDiscovery>[1]> = {}) => ({
+  // Permissive by default; test/allowlist.test.ts covers refusals.
+  allowlist: permissive(),
   surface,
   planner,
   plannerId: "test",
@@ -199,9 +218,9 @@ describe("the chokepoint applies to discovery too", () => {
 
   it("is literally the same function replay uses", () => {
     // Not a re-implementation: replay/executor.ts imports this exact function.
-    expect(checkDispatchAllowed({ ownership: "HUMAN_IDLE", risk: "read", approval: "approved", mode: "attended" })?.kind).toBe("ownership");
-    expect(checkDispatchAllowed({ ownership: "AUTOMATION", risk: "irreversible", approval: "approved", mode: "unattended" })?.kind).toBe("policy");
-    expect(checkDispatchAllowed({ ownership: "AUTOMATION", risk: "read", approval: "draft", mode: "unattended" })).toBeUndefined();
+    expect(checkDispatchAllowed({ ...CHOKE_BASE, ownership: "HUMAN_IDLE", risk: "read", approval: "approved", mode: "attended" })?.kind).toBe("ownership");
+    expect(checkDispatchAllowed({ ...CHOKE_BASE, ownership: "AUTOMATION", risk: "irreversible", approval: "approved", mode: "unattended" })?.kind).toBe("policy");
+    expect(checkDispatchAllowed({ ...CHOKE_BASE, ownership: "AUTOMATION", risk: "read", approval: "draft", mode: "unattended" })).toBeUndefined();
   });
 });
 
@@ -546,6 +565,23 @@ describe("the compiler", () => {
 });
 
 describe("the shipped app profile", () => {
+  it("REGRESSION: the 5xx pattern does not match a page-size dropdown", () => {
+    // "(50[0-9] |...)" matched "500 1000" in Dolibarr's rows-per-page selector,
+    // so an ordinary empty search escalated as a transient server error. The
+    // bug was latent for as long as element text was truncated to 200 chars —
+    // the watcher could never see far enough into the body to be wrong.
+    const r = safeParseAppProfile(profileJson);
+    if (!r.ok) throw new Error("shipped profile invalid");
+    const w = (r.value as AppProfile).watchers.find((x) => x.name === "transient_server_error")!;
+    const pattern = new RegExp((w.detect as { pattern: string }).pattern);
+    expect(pattern.test("Third parties 10 15 20 25 50 100 250 500 1000 5000")).toBe(false);
+    // ...and still catches the real thing.
+    for (const real of ["502 Bad Gateway", "Service Unavailable", "Internal Server Error", "Proxy Error"]) {
+      expect(pattern.test(real)).toBe(true);
+    }
+  });
+
+
   it("validates and covers the five product-level conditions", () => {
     const r = safeParseAppProfile(profileJson);
     expect(r.ok).toBe(true);

@@ -168,7 +168,21 @@ export function scoreElements(
     const score = Math.max(...matched.map((m) => effectiveConfidence(m, familyWeights)));
     scored.push({ element, score, matchedFamilies: [...families], matched });
   }
-  return scored.sort((a, b) => b.score - a.score);
+  // Ordered by score, then by CORROBORATION.
+  //
+  // `score` is the max over matched signals, deliberately — a strong signal is
+  // not made stronger by a weak one agreeing with it, and summing would let two
+  // positional paths out-score one server-rendered id. But max alone means an
+  // element matching TWO families ties exactly with one matching a single
+  // family, which throws away the only evidence that distinguishes them.
+  //
+  // Live consequence, on the real customer card: the label heuristic reads the
+  // enclosing row's first cell, so the value `<td>` AND its parent `<tr>` both
+  // carry `label_proximity: "Customer Code"`. The td also matches the stored
+  // structural_path; the tr does not. Under max-only they scored identically
+  // and the resolver refused `ambiguous_tie` — on a page where exactly one
+  // element was corroborated twice.
+  return scored.sort((a, b) => b.score - a.score || b.matchedFamilies.length - a.matchedFamilies.length);
 }
 
 export function resolveTarget(
@@ -217,8 +231,18 @@ export function resolveTarget(
   }
 
   // A tie at the top is ambiguity, not a decision. Refuse.
+  //
+  // "Tie" now means equal score AND equally corroborated. An element matched by
+  // two independent families beats one matched by a single family at the same
+  // score — that is not a coin flip, it is more evidence. Refusing there would
+  // escalate to a human whose entire job would be to notice the corroboration
+  // the resolver already had in hand.
   const runnerUp = scored[1];
-  if (runnerUp !== undefined && runnerUp.score === best.score) {
+  if (
+    runnerUp !== undefined &&
+    runnerUp.score === best.score &&
+    runnerUp.matchedFamilies.length === best.matchedFamilies.length
+  ) {
     return {
       ok: false,
       reason: "ambiguous_tie",

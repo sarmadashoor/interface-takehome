@@ -25,6 +25,8 @@ import type {
 } from "../schema";
 import type { AppProfile } from "../profile";
 import type { DiscoveryGoal, Transcript, TranscriptEntry } from "../discovery/runner";
+import type { FamilyWeights } from "../ports";
+import { NEUTRAL_FAMILY_WEIGHTS, STABILITY_WEIGHT } from "../resolver";
 
 export interface CompileOptions {
   goal: DiscoveryGoal;
@@ -33,6 +35,15 @@ export interface CompileOptions {
   compilerVersion: string;
   discoveredAt: string;
   appVersionObserved: string;
+  /**
+   * The family weights of the surface this flow was observed on.
+   *
+   * Needed because `minConfidence` has to be on the SAME SCALE the resolver
+   * scores with. Without it the compiler was setting the bar from raw
+   * `Signal.confidence` while the resolver scored
+   * `confidence × stability × familyWeight` — see mintTarget.
+   */
+  familyWeights?: FamilyWeights;
 }
 
 export interface IdempotenceDecision {
@@ -228,15 +239,34 @@ function mintSignals(
   return { signals, dropped };
 }
 
-function mintTarget(entry: TranscriptEntry): Target | undefined {
+function mintTarget(entry: TranscriptEntry, weights: FamilyWeights): Target | undefined {
   if (entry.observedSignals === undefined || entry.observedSignals.length === 0) return undefined;
   const { signals } = mintSignals(entry.observedSignals, entry.observedText);
   if (signals.length === 0) return undefined;
 
-  const best = Math.max(...signals.map((s) => s.confidence));
-  // Threshold below the best stored candidate, so a single degraded signal does
-  // not silently satisfy the target, but ordinary variation does not refuse.
-  const minConfidence = Math.max(0.15, Number((best * 0.6).toFixed(2)));
+  // THE THRESHOLD MUST BE ON THE RESOLVER'S SCALE.
+  //
+  // This used to be `max(0.15, bestRawConfidence * 0.6)`, computed from
+  // `Signal.confidence` alone. The resolver scores
+  // `confidence × STABILITY_WEIGHT × familyWeight`. For a positional-only
+  // target those are wildly different numbers: 0.55 raw becomes
+  // 0.55 × 0.2 × 0.5 = 0.055 effective, against a stored bar of 0.33. The
+  // target could not resolve even against the exact element it was recorded
+  // from — it refused itself, on a perfect match.
+  //
+  // That is worse than a wrong number, because of where it surfaced: the
+  // resolver reported `below_min_confidence`, which routes to AMBIGUITY and
+  // therefore ESCALATES to a human. So a compiler arithmetic bug presented as
+  // "the automation was unsure, please take over" — a harness defect wearing
+  // the costume of a judgement call, which is §15.1 all over again.
+  const effective = (sig: Signal): number =>
+    sig.confidence * STABILITY_WEIGHT[sig.stability] * (weights[sig.family] ?? 1);
+  const best = Math.max(...signals.map(effective));
+  // Still 60% of the best candidate: a single degraded signal must not silently
+  // satisfy the target, but ordinary variation must not refuse. The floor is
+  // low because effective scores are: a legitimate positional-only target tops
+  // out around 0.055 on this adapter.
+  const minConfidence = Math.max(0.02, Number((best * 0.6).toFixed(3)));
   const hasTwoFamilies = new Set(signals.map((s) => s.family)).size >= 2;
 
   return {
@@ -355,6 +385,113 @@ export function decideIdempotence(
 }
 
 /* ------------------------------------------------------------------ */
+/* DATAFLOW: a literal in a later navigate is not always a constant.   */
+/* ------------------------------------------------------------------ */
+
+interface ProducedValue {
+  /** The step whose action produced it. */
+  stepIndex: number;
+  param: string;
+  value: string;
+}
+
+const paramsOf = (url: string | undefined): Map<string, string> => {
+  const out = new Map<string, string>();
+  if (url === undefined) return out;
+  try {
+    for (const [k, v] of new URL(url).searchParams) out.set(k, v);
+  } catch {
+    /* an unparseable url simply produces nothing */
+  }
+  return out;
+};
+
+/**
+ * Which URL parameters each step PRODUCED — present after it acted, absent or
+ * different before.
+ *
+ * This is the whole detection. A live run compiled
+ * `navigate /compta/facture/card.php?facid=471` because that is literally where
+ * the planner went; replayed, it would create a new invoice and then navigate to
+ * invoice 471, which belongs to a previous run. The id was never a constant. It
+ * was the identity of the record the commit at an earlier step created, and the
+ * application announced it in the URL — which is exactly the evidence needed to
+ * tell the two apart.
+ */
+function producedValues(entries: TranscriptEntry[]): ProducedValue[] {
+  const out: ProducedValue[] = [];
+  entries.forEach((entry, stepIndex) => {
+    const before = paramsOf(entry.observedUrl);
+    const after = paramsOf(entry.urlAfter);
+    for (const [param, value] of after) {
+      if (value === "" ) continue;
+      if (before.get(param) === value) continue; // was already there; not produced here
+      out.push({ stepIndex, param, value });
+    }
+  });
+  return out;
+}
+
+/**
+ * Rewrite a navigate path that embeds a produced value into a template, and say
+ * which earlier step must capture it.
+ *
+ * Returns undefined when the path embeds nothing produced — the common case,
+ * and the one that must stay untouched: a genuinely constant route like
+ * `/societe/list.php?limit=1` is a constant and templating it would be wrong.
+ */
+function parameteriseNavigate(
+  path: string,
+  produced: ProducedValue[],
+  selfIndex: number,
+): { path: string; captures: { stepIndex: number; name: string; param: string }[] } | undefined {
+  const captures: { stepIndex: number; name: string; param: string }[] = [];
+  let rewritten = path;
+
+  for (const p of produced) {
+    // Only values produced STRICTLY EARLIER. A step cannot consume what it
+    // produces, and a later step's value does not exist yet at replay time.
+    if (p.stepIndex >= selfIndex) continue;
+
+    // 1. Exact match on the same parameter name: `facid=472` consuming a
+    //    `facid` produced earlier. Unambiguous, so it is tried first.
+    const exact = `${p.param}=${p.value}`;
+    if (rewritten.includes(exact)) {
+      rewritten = rewritten.split(exact).join(`${p.param}={${p.param}}`);
+      captures.push({ stepIndex: p.stepIndex, name: p.param, param: p.param });
+      continue;
+    }
+
+    // 2. THE SAME RECORD ID UNDER A DIFFERENT PARAMETER NAME. A live run
+    //    produced `card.php?facid=472` and then navigated to
+    //    `note.php?id=472` — same invoice, and the application simply calls the
+    //    parameter something else on that tab. Matching only on `facid=` missed
+    //    it and left one literal id in the artifact, which is the whole defect
+    //    wearing a different parameter name.
+    //
+    //    GUARD: only values of two or more characters. A produced `page=1`
+    //    would otherwise rewrite an unrelated `limit=1` into `limit={page}`,
+    //    which breaks replay in a way that is much harder to see than the bug
+    //    it was fixing. Single-character values carry no identity worth
+    //    tracking, so excluding them costs nothing real.
+    //
+    //    RESIDUAL RISK, stated rather than hidden: two DIFFERENT fields that
+    //    coincidentally hold the same multi-character value in one recording
+    //    will still be conflated. The evidence for "these are the same thing"
+    //    is only that the values match, and the compile report records the
+    //    rewrite so a reviewer can catch what the compiler cannot.
+    if (p.value.length < 2) continue;
+    const byValue = new RegExp(`([?&][A-Za-z0-9_]+)=${p.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=&|$)`, "g");
+    if (!byValue.test(rewritten)) continue;
+    byValue.lastIndex = 0;
+    rewritten = rewritten.replace(byValue, `$1={${p.param}}`);
+    captures.push({ stepIndex: p.stepIndex, name: p.param, param: p.param });
+  }
+
+  return captures.length === 0 ? undefined : { path: rewritten, captures };
+}
+
+/* ------------------------------------------------------------------ */
 /* Compile                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -389,6 +526,7 @@ export function compileFlow(opts: CompileOptions): { capability: Capability; rep
    * `extract` carries an output reference — and if a future action kind does,
    * this rule must not be extended to it by default.
    */
+  const weights: FamilyWeights = opts.familyWeights ?? NEUTRAL_FAMILY_WEIGHTS;
   const declaredOutputs = new Set(Object.keys(goal.outputs));
   const dispatched = transcript.entries.filter((e) => e.dispatched).filter((e) => {
     if (e.action.kind !== "extract" || declaredOutputs.has(e.action.into)) return true;
@@ -408,9 +546,11 @@ export function compileFlow(opts: CompileOptions): { capability: Capability; rep
 
   const usedInputs = new Set<string>();
   const producedOutputs = new Map<string, boolean>();
+  const produced = producedValues(dispatched);
+  const pendingCaptures: { stepIndex: number; name: string; param: string }[] = [];
 
   dispatched.forEach((entry, index) => {
-    const target = mintTarget(entry);
+    const target = mintTarget(entry, weights);
     const { dropped } = entry.observedSignals
       ? mintSignals(entry.observedSignals, entry.observedText)
       : { dropped: [] as string[] };
@@ -437,10 +577,30 @@ export function compileFlow(opts: CompileOptions): { capability: Capability; rep
 
     const postcondition: Assertion[] = [{ kind: "path_matches", pattern: urlPattern(entry.urlAfter ?? entry.observedUrl) }];
 
+    // DATAFLOW. A navigate whose path embeds a value an EARLIER step produced is
+    // parameterised, and that earlier step is given the capture that supplies
+    // it. Without this the artifact hard-codes one run's record id.
+    let action = entry.action;
+    if (action.kind === "navigate") {
+      const parameterised = parameteriseNavigate(action.path, produced, index);
+      if (parameterised) {
+        action = { ...action, path: parameterised.path };
+        for (const c of parameterised.captures) {
+          pendingCaptures.push(c);
+          notes.push(
+            `Step ${index} navigates to a URL containing "${c.param}", which step ${c.stepIndex} produced ` +
+              `— the value is a RESULT of this run, not a constant. The path is parameterised as ` +
+              `"{${c.name}}" and step ${c.stepIndex} now captures it from the URL. Hard-coding it would make ` +
+              `every replay navigate to the record created by the run that was recorded.`,
+          );
+        }
+      }
+    }
+
     const step: Step = {
       index,
       intent: entry.rationale,
-      action: entry.action,
+      action,
       postcondition,
       idempotent: idem.idempotent,
       onFail: "fail",
@@ -471,6 +631,14 @@ export function compileFlow(opts: CompileOptions): { capability: Capability; rep
       idempotence: idem,
     });
   });
+
+  // Attach captures to the steps that produce them. Done after the loop because
+  // a capture is requested by a LATER step than the one that must perform it.
+  for (const c of pendingCaptures) {
+    const producer = steps[c.stepIndex];
+    if (producer === undefined) continue;
+    producer.capture = { ...producer.capture, [c.name]: { from: "url_param", param: c.param } };
+  }
 
   // ---- outputs -------------------------------------------------------
   const outputs: Record<string, ParamSpec> = {};

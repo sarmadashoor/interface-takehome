@@ -89,5 +89,31 @@
       "title"
     ],
     "redactedValues": []
+  },
+  {
+    "iteration": 7,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 8,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
   }
 ]

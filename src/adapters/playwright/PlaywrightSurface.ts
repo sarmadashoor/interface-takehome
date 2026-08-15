@@ -47,7 +47,10 @@ export interface PlaywrightSurfaceOptions {
 }
 
 export class PlaywrightSurface implements Surface {
-  readonly profile: SurfaceProfile = DOLIBARR_PROFILE;
+  /** The profile's `origin` is overridden from the configured baseUrl, so the
+   *  allowlist check asks about the host this surface actually reaches rather
+   *  than the one the profile shipped with. */
+  readonly profile: SurfaceProfile;
 
   #generation = 0;
   #cdp: CDPSession | undefined;
@@ -55,7 +58,9 @@ export class PlaywrightSurface implements Surface {
   private constructor(
     readonly page: Page,
     private readonly opts: PlaywrightSurfaceOptions,
-  ) {}
+  ) {
+    this.profile = { ...DOLIBARR_PROFILE, origin: new URL(opts.baseUrl).origin };
+  }
 
   /**
    * Creates the context AND installs capture in one step, because the two

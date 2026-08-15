@@ -16,6 +16,7 @@ import { compileFlow, type CompileReport } from "../src/domain/compile/compileFl
 import { safeParseAppProfile, safeParseCapability } from "../src/domain/schema.zod";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { buildEvidenceFields, declaredKeys, outboundPolicyFor, redactUrl } from "../src/domain/redaction";
+import type { ActionAllowlist } from "../src/domain/chokepoint";
 import { priceUsage, replayCost, ZERO_USAGE, type PlannerUsage } from "../src/domain/cost";
 import type { Planner } from "../src/domain/ports.discovery";
 import type { OwnershipState } from "../src/domain/ownership";
@@ -176,6 +177,10 @@ async function main() {
   if (!profileParsed.ok) throw new Error(`app profile invalid: ${JSON.stringify(profileParsed.issues)}`);
   const profile = profileParsed.value;
 
+  const allowlist = JSON.parse(
+    readFileSync(process.env["ALLOWLIST"] ?? "config/allowlist.json", "utf8"),
+  ) as ActionAllowlist;
+
   const usingAnthropic = process.env["PLANNER"] === "anthropic";
   if (usingAnthropic && !process.env["ANTHROPIC_API_KEY"]) {
     throw new Error("PLANNER=anthropic requires ANTHROPIC_API_KEY");
@@ -223,7 +228,38 @@ async function main() {
    * mergeRows/mergeSummary below. A partial re-run that silently deleted the
    * other goal's evidence would be a worse bug than the one being fixed.
    */
-  const only = (process.env["GOALS"] ?? "").split(",").map((g) => g.trim()).filter((g) => g !== "");
+  // 3.1: a goal and its target are INPUT, not source. `--goal <id>` selects a
+  // registered goal; `--goal-file <path>` supplies one wholesale, so a goal the
+  // repository has never seen can be run without editing this file. `--entry`
+  // overrides the target entry point for either.
+  //
+  // The registry remains, because the two shipped goals are also the fixtures
+  // the evidence refers to and they must stay runnable by name.
+  const argv = process.argv.slice(2);
+  const argOf = (flag: string): string | undefined => {
+    const i = argv.indexOf(flag);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
+
+  const goalFile = argOf("--goal-file");
+  if (goalFile !== undefined) {
+    const supplied = JSON.parse(readFileSync(goalFile, "utf8")) as DiscoveryGoal;
+    const entry = argOf("--entry");
+    if (entry !== undefined) supplied.entryPath = entry;
+    allRuns.length = 0;
+    allRuns.push({ goal: supplied, script: [], mode: supplied.risk === "read" ? "unattended" : "attended" });
+    console.log(`(goal supplied from ${goalFile}: ${supplied.id} -> ${supplied.entryPath})`);
+  }
+
+  const entryOverride = argOf("--entry");
+  if (entryOverride !== undefined && goalFile === undefined) {
+    for (const r of allRuns) r.goal.entryPath = entryOverride;
+  }
+
+  const only = (argOf("--goal") ?? process.env["GOALS"] ?? "")
+    .split(",")
+    .map((g) => g.trim())
+    .filter((g) => g !== "");
   const runs = only.length === 0 ? allRuns : allRuns.filter((r) => only.includes(r.goal.id));
   if (runs.length === 0) throw new Error(`GOALS matched nothing; known goals: ${allRuns.map((r) => r.goal.id).join(", ")}`);
   const partial = runs.length !== allRuns.length;
@@ -254,6 +290,7 @@ async function main() {
     // refusal recorded in evidence, not a unit test.
     if (goal.risk !== "read") {
       const probe = await runDiscovery(goal, {
+        allowlist,
         surface,
         planner: new ScriptedPlanner(`${goal.id}-probe`, script, {}),
         plannerId: "policy-probe",
@@ -279,6 +316,7 @@ async function main() {
     }
 
     const transcript: Transcript = await runDiscovery(goal, {
+      allowlist,
       surface,
       planner,
       plannerId,
@@ -333,7 +371,10 @@ async function main() {
       goal,
       transcript,
       profile,
-      compilerVersion: "flow-compiler/0.1.0",
+      compilerVersion: "flow-compiler/0.2.0",
+      // The surface the flow was observed on, so minConfidence lands on the
+      // same scale the resolver will score with at replay time.
+      familyWeights: surface.profile.familyWeights,
       discoveredAt: transcript.startedAt,
       appVersionObserved: profile.versionObserved,
     });

@@ -33,7 +33,7 @@ import type {
   SurfaceAction,
 } from "../ports";
 import type { OwnershipState } from "../ownership";
-import { checkDispatchAllowed } from "../chokepoint";
+import { checkDispatchAllowed, type ActionAllowlist } from "../chokepoint";
 import { decideReplayPolicy, type RunMode } from "../policy";
 import { evaluateAll, evaluateAssertion } from "../assertions";
 import { dispositionOf, resolveTarget, type RefusalDisposition, type Resolution } from "../resolver";
@@ -62,6 +62,12 @@ export interface ExecutorDeps {
   surface: Surface;
   evidence: Evidence;
   operator: Operator;
+  /**
+   * REQUIRED, and deliberately not defaulted. Deployment configuration, not
+   * artifact content — see chokepoint.ts. A caller that has not thought about
+   * which hosts and action kinds are permitted must not silently get "all".
+   */
+  allowlist: ActionAllowlist;
   /** Read-only view of ownership. An adapter drives the machine. */
   ownership: () => OwnershipState;
   /** Injected so the domain stays pure and tests stay deterministic. */
@@ -88,14 +94,58 @@ export interface ExecuteOptions {
 /** Thrown only for refusals at the chokepoint; converted to a ReplayResult. */
 class Refusal extends Error {
   constructor(
-    readonly kind: "ownership" | "policy",
+    readonly kind: "ownership" | "policy" | "allowlist",
     readonly detail: string,
+    readonly step: number,
   ) {
     super(detail);
   }
 }
 
+/**
+ * THE DOMAIN DECIDES *WHEN* A RICHER SIGNAL IS CAPTURED; THE ADAPTER DECIDES
+ * *WHAT*.
+ *
+ * `failure` and `escalated` are the two arms where a human is going to have to
+ * look at the page — one to debug it, one to finish the work. `success` and
+ * `outcome` are not: an outcome is a result the caller already knows how to
+ * handle, and screenshotting every successful run would be a standing privacy
+ * cost (screenshots are unredactable, spike-handoff §7) for evidence nobody
+ * reads.
+ *
+ * Wrapped around the run rather than threaded through its many return points,
+ * so there is exactly one place that decides this and it cannot be forgotten at
+ * the seventh `return { status: "failure" }`.
+ */
 export async function executeReplay(
+  capability: Capability,
+  inputs: Record<string, unknown>,
+  deps: ExecutorDeps,
+  options: ExecuteOptions,
+): Promise<ReplayResult> {
+  const result = await runReplay(capability, inputs, deps, options);
+  if (result.status === "failure" || result.status === "escalated") {
+    const reason =
+      result.status === "failure"
+        ? `failure at step ${result.step}: expected ${result.expected}, observed ${result.observed}`
+        : `escalated at step ${result.step}: ${result.reason}`;
+    // A diagnostics capture must never turn a reported failure into a thrown
+    // one — the result we already have is more valuable than the screenshot.
+    try {
+      const refs = await deps.evidence.captureDiagnostics(options.runId, reason);
+      await deps.evidence.record(options.runId, {
+        at: deps.now(),
+        kind: "diagnostics_captured",
+        fields: { count: refs.length, paths: refs.map((r) => r.path) },
+      });
+    } catch {
+      /* deliberately swallowed; see above */
+    }
+  }
+  return result;
+}
+
+async function runReplay(
   capability: Capability,
   inputs: Record<string, unknown>,
   deps: ExecutorDeps,
@@ -141,17 +191,85 @@ export async function executeReplay(
       risk: capability.contract.risk,
       approval: capability.approval,
       mode,
+      allowlist: deps.allowlist,
+      action: surfaceAction,
+      origin: deps.surface.profile.origin,
     });
     if (refusal) {
+      const kind =
+        refusal.kind === "ownership"
+          ? "ownership_refused"
+          : refusal.kind === "allowlist"
+            ? "allowlist_refused"
+            : "policy_refused";
       await emit(
-        refusal.kind === "ownership" ? "ownership_refused" : "policy_refused",
+        kind,
         { ownershipState: refusal.ownershipState, reason: refusal.reason, actionKind: surfaceAction.kind },
         step,
       );
-      throw new Refusal(refusal.kind, refusal.reason);
+      throw new Refusal(refusal.kind, refusal.reason, step);
     }
     await emit("action_dispatched", { actionKind: surfaceAction.kind, stepIndex: step }, step);
     return deps.surface.act(surfaceAction);
+  };
+
+  /**
+   * Values PRODUCED by this run, keyed by capture name (see Step.capture).
+   *
+   * Run-scoped and never persisted: the whole point is that the invoice id
+   * belongs to THIS execution. Persisting it would recreate the bug the capture
+   * mechanism exists to fix.
+   */
+  const captured = new Map<string, string>();
+
+  /**
+   * Resolve `{name}` placeholders in a navigate path against captures, then
+   * inputs.
+   *
+   * Captures win over inputs deliberately: a value this run produced is more
+   * specific than one the caller supplied, and if both are in play the produced
+   * one is the one that identifies the record we just made.
+   *
+   * An unresolved placeholder is an ERROR, never left literal. A navigate to a
+   * URL containing a stray `{facid}` does not fail loudly — it loads some other
+   * page, or a 404 that looks like drift, and the run reports a confusing
+   * downstream symptom instead of the actual cause.
+   */
+  const substitutePath = (path: string): string | { error: string } => {
+    const missing: string[] = [];
+    const out = path.replace(/\{([A-Za-z0-9_]+)\}/g, (_m, name: string) => {
+      const fromCapture = captured.get(name);
+      if (fromCapture !== undefined) return fromCapture;
+      const fromInput = inputs[name];
+      if (typeof fromInput === "string" || typeof fromInput === "number") return String(fromInput);
+      missing.push(name);
+      return "";
+    });
+    if (missing.length > 0) {
+      return {
+        error:
+          `navigate path "${path}" references ${missing.map((m) => `{${m}}`).join(", ")}, ` +
+          `which no earlier step captured and no input supplies`,
+      };
+    }
+    return out;
+  };
+
+  /** Read this step's declared captures out of the URL it landed on. */
+  const applyCaptures = async (step: Step, url: string) => {
+    if (step.capture === undefined) return;
+    for (const [name, spec] of Object.entries(step.capture)) {
+      let value: string | null = null;
+      try {
+        value = new URL(url).searchParams.get(spec.param);
+      } catch {
+        value = null;
+      }
+      if (value !== null && value !== "") {
+        captured.set(name, value);
+        await emit("capture_recorded", { stepIndex: step.index, name, param: spec.param }, step.index);
+      }
+    }
   };
 
   const resolveValue = (ref: ValueRef): string | number => {
@@ -166,8 +284,11 @@ export async function executeReplay(
     resolution: Resolution | undefined,
   ): SurfaceAction | { error: string } => {
     switch (action.kind) {
-      case "navigate":
-        return { kind: "navigate", path: action.path };
+      case "navigate": {
+        const path = substitutePath(action.path);
+        if (typeof path !== "string") return { error: path.error };
+        return { kind: "navigate", path };
+      }
       case "waitFor":
         return resolution?.ok
           ? { kind: "waitFor", handle: resolution.element.handle }
@@ -214,6 +335,32 @@ export async function executeReplay(
     });
     await emit("intervention_raised", { interventionId, reason }, step);
     return { status: "escalated", interventionId, step, reason, evidence: evidenceRef };
+  };
+
+  /**
+   * Put the surface at the capability's declared entry point before step 0.
+   *
+   * The artifact's steps assume the run STARTS there — discovery navigated to
+   * `app.entryPath` before its first proposal, so step 0 of a compiled flow is
+   * whatever the planner did once already on that page. Replay was not doing
+   * it, which made every artifact whose first step is not itself a navigate
+   * fail at step 0 with `no_candidates_matched`: the right locator, evaluated
+   * on the wrong page.
+   *
+   * It goes through `dispatch`, so the entry navigation is subject to the
+   * allowlist like any other. An entry point outside the permitted routes is
+   * refused, which is correct — that is a capability this deployment may not run.
+   */
+  const goToEntryPoint = async (): Promise<ReplayResult | undefined> => {
+    const r = await dispatch({ kind: "navigate", path: capability.app.entryPath }, -1);
+    if (r.ok) return undefined;
+    return {
+      status: "failure",
+      step: -1,
+      expected: `navigate to the capability entry point "${capability.app.entryPath}"`,
+      observed: r.reason,
+      evidence: evidenceRef,
+    };
   };
 
   /* ==================================================================== */
@@ -353,6 +500,10 @@ export async function executeReplay(
   /* Step loop                                                            */
   /* ==================================================================== */
   try {
+    // Start where the capability says it starts. See goToEntryPoint.
+    const entryFailure = await goToEntryPoint();
+    if (entryFailure) return entryFailure;
+
     for (const step of [...capability.steps].sort((a, b) => a.index - b.index)) {
       // TRANSIENT-driven retry. Presence of `retry` drives it — there is no
       // longer an onFail: "retry" arm, so retry is expressed in exactly one
@@ -401,13 +552,13 @@ export async function executeReplay(
     return { status: "success", outputs, evidence: evidenceRef };
   } catch (e) {
     if (e instanceof Refusal) {
-      return {
-        status: "failure",
-        step: -1,
-        expected: e.kind === "ownership" ? "automation to hold the session" : "policy to permit replay",
-        observed: e.detail,
-        evidence: evidenceRef,
-      };
+      const expected =
+        e.kind === "ownership"
+          ? "automation to hold the session"
+          : e.kind === "allowlist"
+            ? "the action to be inside the configured allowlist"
+            : "policy to permit replay";
+      return { status: "failure", step: e.step, expected, observed: e.detail, evidence: evidenceRef };
     }
     throw e;
   }
@@ -496,6 +647,12 @@ export async function executeReplay(
 
     // ---- WATCHERS: after the action, BEFORE postconditions ---------------
     observation = await deps.surface.perceive();
+
+    // Captures are read from the URL the step LANDED on, which is why this sits
+    // after the re-perceive and not next to the dispatch: the id of a record a
+    // commit just created only exists once the commit's response has loaded.
+    await applyCaptures(step, observation.url);
+
     const watched = await runWatchers(observation, step.index);
     if (watched.kind === "result") return watched.result;
     if (watched.kind === "recovered") observation = watched.observation;

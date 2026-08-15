@@ -1,0 +1,44 @@
+{
+  "capabilityId": "dolibarr.get_customer_summary",
+  "version": 1,
+  "label": "d-allowlist-refusal",
+  "mode": "unattended",
+  "inputsSupplied": [
+    "customerRef"
+  ],
+  "artifactIntegrityErrors": 0,
+  "noModelAccess": {
+    "credentialRemovedFromProcess": true,
+    "moduleScan": "INCONCLUSIVE (empty require cache — this process is ESM, so the scan proves nothing)",
+    "structuralGuarantee": "dependency-cruiser forbids src/domain/replay/** from importing ports.discovery.ts"
+  },
+  "allowlist": {
+    "_comment": [
+      "A deliberately narrow allowlist used to demonstrate a refusal on a LIVE run.",
+      "It permits the invoice routes only, so replaying get_customer_summary — whose",
+      "first action navigates to /societe/list.php — is refused at the chokepoint."
+    ],
+    "hosts": [
+      "localhost:8080"
+    ],
+    "routePrefixes": [
+      "/compta/"
+    ],
+    "actionKinds": [
+      "navigate",
+      "click",
+      "fill",
+      "select",
+      "read",
+      "waitFor"
+    ]
+  },
+  "status": "failure",
+  "step": -1,
+  "expected": "the action to be inside the configured allowlist",
+  "observed": "navigate to route \"/societe/list.php\" matches no permitted prefix (permitted: /compta/)",
+  "diagnostics": [
+    "replay-d-allowlist-refusal/blob-1.png",
+    "replay-d-allowlist-refusal/blob-2.html"
+  ]
+}

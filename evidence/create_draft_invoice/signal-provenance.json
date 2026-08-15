@@ -102,7 +102,22 @@
   },
   {
     "step": 5,
+    "signals": []
+  },
+  {
+    "step": 6,
+    "signals": []
+  },
+  {
+    "step": 7,
     "signals": [
+      {
+        "id": "dom_id_1",
+        "family": "dom_id",
+        "confidence": 0.95,
+        "stability": "stable",
+        "note": "Server-rendered id. spike-ax measured 0 of ~400 interactive elements carrying a generated or positional identifier on this product, so an id present here is hand-written in PHP and stable across rows, sessions, restarts and value changes. Stability=stable: server-rendered identifier or static label text. Confidence 0.95 is the family prior; the resolver applies the stability and adapter-family weights on top."
+      },
       {
         "id": "structural_path_1",
         "family": "structural_path",
@@ -111,9 +126,5 @@
         "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
       }
     ]
-  },
-  {
-    "step": 6,
-    "signals": []
   }
 ]

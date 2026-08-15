@@ -41,7 +41,27 @@
   "steps": [
     {
       "index": 0,
-      "intent": "Open the third-party (customer) list page where I can search by name.",
+      "intent": "Navigate to the Third parties module to search for the customer.",
+      "action": {
+        "kind": "navigate",
+        "path": "/index.php?mainmenu=companies"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/index.php?mainmenu=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500
+      }
+    },
+    {
+      "index": 1,
+      "intent": "Go to the third-party list page which has a name search filter field.",
       "action": {
         "kind": "navigate",
         "path": "/societe/list.php"
@@ -60,8 +80,8 @@
       }
     },
     {
-      "index": 1,
-      "intent": "Enter the third-party name into the list's name search filter.",
+      "index": 2,
+      "intent": "Enter the third-party name into the name search filter to find the customer.",
       "action": {
         "kind": "fill",
         "value": {
@@ -106,13 +126,13 @@
             "note": "Accessibility role and name. Downweighted on this product: spike-ax found only ~32% of real nodes carry a usable name, 90% of those are ambiguous on list pages, and select2 names comboboxes by their CURRENT VALUE rather than their label. Stability=stable: accessible name differs from the element's rendered value, so it reads as a label. Confidence 0.5 is the family prior; the resolver applies the stability and adapter-family weights on top."
           }
         ],
-        "resolution": "highest_score",
-        "minConfidence": 0.54
+        "resolution": "require_consensus",
+        "minConfidence": 0.513
       }
     },
     {
-      "index": 2,
-      "intent": "Submit the name filter to search for the third party.",
+      "index": 3,
+      "intent": "Submit the name filter to run the search for the customer.",
       "action": {
         "kind": "click"
       },
@@ -144,26 +164,26 @@
             "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
           }
         ],
-        "resolution": "highest_score",
-        "minConfidence": 0.54
+        "resolution": "require_consensus",
+        "minConfidence": 0.513
       }
     },
     {
-      "index": 3,
-      "intent": "Open the matching third-party's card to read its identifying fields.",
+      "index": 4,
+      "intent": "Open the matching third-party record's card to read its identifying fields.",
       "action": {
         "kind": "click"
       },
       "postcondition": [
         {
           "kind": "path_matches",
-          "pattern": "/societe/card.php?socid=:id&save_lastsearch_values=1"
+          "pattern": "/societe/card.php?socid=:value&save_lastsearch_values=:value"
         }
       ],
       "idempotent": true,
       "onFail": "fail",
       "target": {
-        "description": "the element acted on at step 3",
+        "description": "the element acted on at step 4",
         "candidates": [
           {
             "family": "structural_path",
@@ -175,12 +195,12 @@
           }
         ],
         "resolution": "highest_score",
-        "minConfidence": 0.33
+        "minConfidence": 0.033
       }
     },
     {
-      "index": 4,
-      "intent": "Read the Customer Code identifying field from the third-party card.",
+      "index": 5,
+      "intent": "The Customer Code cell is a key identifying field on the third-party card.",
       "action": {
         "kind": "extract",
         "into": "customerCode",
@@ -189,7 +209,7 @@
       "postcondition": [
         {
           "kind": "path_matches",
-          "pattern": "/societe/card.php?socid=:id&save_lastsearch_values=1"
+          "pattern": "/societe/card.php?socid=:value&save_lastsearch_values=:value"
         }
       ],
       "idempotent": true,
@@ -215,94 +235,14 @@
           }
         ],
         "resolution": "require_consensus",
-        "minConfidence": 0.39
-      }
-    },
-    {
-      "index": 5,
-      "intent": "Read the VAT ID identifying field from the third-party card.",
-      "action": {
-        "kind": "extract",
-        "into": "vatId",
-        "coerce": "string"
-      },
-      "postcondition": [
-        {
-          "kind": "path_matches",
-          "pattern": "/societe/card.php?socid=:id&save_lastsearch_values=1"
-        }
-      ],
-      "idempotent": true,
-      "onFail": "fail",
-      "target": {
-        "description": "the \"VAT ID\" field or value",
-        "candidates": [
-          {
-            "family": "label_proximity",
-            "labelText": "VAT ID",
-            "id": "label_proximity_1",
-            "confidence": 0.65,
-            "stability": "stable",
-            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          },
-          {
-            "family": "structural_path",
-            "path": "table.border > tbody > tr:nth-of-type(9) > td:nth-of-type(2)",
-            "id": "structural_path_1",
-            "confidence": 0.55,
-            "stability": "positional",
-            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          }
-        ],
-        "resolution": "require_consensus",
-        "minConfidence": 0.39
-      }
-    },
-    {
-      "index": 6,
-      "intent": "Read the Prof Id 1 (SIREN) identifying field from the third-party card to complete the identifying fields.",
-      "action": {
-        "kind": "extract",
-        "into": "profId1Siren",
-        "coerce": "string"
-      },
-      "postcondition": [
-        {
-          "kind": "path_matches",
-          "pattern": "/societe/card.php?socid=:id&save_lastsearch_values=1"
-        }
-      ],
-      "idempotent": true,
-      "onFail": "fail",
-      "target": {
-        "description": "the \"Prof Id 1 (SIREN)\" field or value",
-        "candidates": [
-          {
-            "family": "label_proximity",
-            "labelText": "Prof Id 1 (SIREN)",
-            "id": "label_proximity_1",
-            "confidence": 0.65,
-            "stability": "stable",
-            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          },
-          {
-            "family": "structural_path",
-            "path": "table.border > tbody > tr:nth-of-type(3) > td:nth-of-type(2)",
-            "id": "structural_path_1",
-            "confidence": 0.55,
-            "stability": "positional",
-            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
-          }
-        ],
-        "resolution": "require_consensus",
-        "minConfidence": 0.39
+        "minConfidence": 0.234
       }
     }
   ],
   "checkpoint": [
     {
       "kind": "path_matches",
-      "pattern": "/societe/card.php?socid=:id&save_lastsearch_values=1"
+      "pattern": "/societe/card.php?socid=:value&save_lastsearch_values=:value"
     }
   ],
   "watchers": [
@@ -414,7 +354,7 @@
           "resolution": "highest_score",
           "minConfidence": 0.1
         },
-        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out|Internal Server Error)"
+        "pattern": "(HTTP/1\\.[01] 50[0-9]|50[0-9] (Bad Gateway|Service Unavailable|Gateway Time-out|Internal Server Error)|Service Unavailable|Gateway Time-out|Internal Server Error|Proxy Error)"
       },
       "classify": "recoverable",
       "recovery": {
@@ -459,10 +399,10 @@
     }
   ],
   "provenance": {
-    "discoveredAt": "2026-08-15T04:02:29.828Z",
+    "discoveredAt": "2026-08-15T20:50:08.254Z",
     "runId": "get_customer_summary",
     "model": "anthropic:claude-opus-5",
-    "compilerVersion": "flow-compiler/0.1.0",
+    "compilerVersion": "flow-compiler/0.2.0",
     "humanEdited": false
   },
   "approval": "draft"

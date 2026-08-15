@@ -1,7 +1,9 @@
-{"iteration":0,"accepted":true,"action":{"kind":"select","value":{"from":"input","name":"customerRef"}},"handle":"g2-37"}
-{"iteration":1,"accepted":true,"action":{"kind":"click"},"handle":"g4-158"}
-{"iteration":2,"accepted":true,"action":{"kind":"extract","into":"invoiceDate","coerce":"string"},"handle":"g6-51"}
-{"iteration":3,"accepted":true,"action":{"kind":"extract","into":"invoiceType","coerce":"string"},"handle":"g8-30"}
-{"iteration":4,"accepted":true,"action":{"kind":"navigate","path":"/compta/facture/list.php?sortfield=f.rowid&sortorder=desc"}}
-{"iteration":5,"accepted":true,"action":{"kind":"extract","into":"invoiceRef","coerce":"string"},"handle":"g12-195"}
-{"iteration":6,"accepted":true,"action":{"kind":"navigate","path":"/compta/facture/card.php?facid=471"}}
+{"iteration":0,"accepted":true,"action":{"kind":"select","value":{"from":"input","name":"customerRef"}},"handle":"g19-52"}
+{"iteration":1,"accepted":true,"action":{"kind":"click"},"handle":"g21-173"}
+{"iteration":2,"accepted":true,"action":{"kind":"extract","into":"invoiceType","coerce":"string"},"handle":"g23-45"}
+{"iteration":3,"accepted":true,"action":{"kind":"extract","into":"invoiceDate","coerce":"string"},"handle":"g25-66"}
+{"iteration":4,"accepted":true,"action":{"kind":"extract","into":"paymentDueDate","coerce":"string"},"handle":"g27-87"}
+{"iteration":5,"accepted":true,"action":{"kind":"navigate","path":"/compta/facture/info.php?facid=475"}}
+{"iteration":6,"accepted":true,"action":{"kind":"navigate","path":"/compta/facture/card.php?facid=475"}}
+{"iteration":7,"accepted":true,"action":{"kind":"navigate","path":"/compta/facture/note.php?facid=475"}}
+{"iteration":8,"accepted":true,"action":{"kind":"extract","into":"invoiceRef","coerce":"string"},"handle":"g35-35"}

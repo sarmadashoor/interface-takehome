@@ -5,18 +5,18 @@
     "rateTableCapturedAt": "2026-08-14",
     "rateKnown": true,
     "usage": {
-      "requests": 8,
-      "inputTokens": 112130,
-      "outputTokens": 978,
+      "requests": 9,
+      "inputTokens": 139661,
+      "outputTokens": 951,
       "cacheReadInputTokens": 0,
       "cacheCreationInputTokens": 0
     },
     "usd": {
-      "input": 0.56065,
-      "output": 0.02445,
+      "input": 0.698305,
+      "output": 0.023775,
       "cacheWrite": 0,
       "cacheRead": 0,
-      "total": 0.5851
+      "total": 0.72208
     }
   },
   "replay": {

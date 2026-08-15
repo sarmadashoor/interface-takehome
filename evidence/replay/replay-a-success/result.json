@@ -1,0 +1,48 @@
+{
+  "capabilityId": "dolibarr.get_customer_summary",
+  "version": 1,
+  "label": "a-success",
+  "mode": "unattended",
+  "inputsSupplied": [
+    "customerRef"
+  ],
+  "artifactIntegrityErrors": 0,
+  "noModelAccess": {
+    "credentialRemovedFromProcess": true,
+    "moduleScan": "INCONCLUSIVE (empty require cache — this process is ESM, so the scan proves nothing)",
+    "structuralGuarantee": "dependency-cruiser forbids src/domain/replay/** from importing ports.discovery.ts"
+  },
+  "allowlist": {
+    "_comment": [
+      "Deployment configuration, NOT artifact content. An artifact is meant to be",
+      "portable across tenants running the same vendor product, and those tenants",
+      "are on different hosts — baking permitted hosts into a capability would make",
+      "it tenant-specific for a reason unrelated to the flow.",
+      "",
+      "Everything is closed by default: an empty list permits nothing. Hosts are",
+      "matched exactly including port; there are no wildcards, because a wildcard",
+      "host list is how an allowlist becomes a formality."
+    ],
+    "hosts": [
+      "localhost:8080"
+    ],
+    "routePrefixes": [
+      "/societe/",
+      "/compta/",
+      "/index.php"
+    ],
+    "actionKinds": [
+      "navigate",
+      "click",
+      "fill",
+      "select",
+      "read",
+      "waitFor"
+    ]
+  },
+  "status": "success",
+  "outputsProduced": [
+    "customerCode"
+  ],
+  "diagnostics": []
+}
