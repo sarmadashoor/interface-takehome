@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Dolibarr Development Team">
+<meta name="anti-csrf-newtoken" content="686dce5e8da7109df9b7bf8eb4a7bec8">
+<meta name="anti-csrf-currenttoken" content="">
+<meta name="MAIN_FEATURES_LEVEL" content="1">
+<link rel="shortcut icon" type="image/x-icon" href="/theme/dolibarr_256x256_color.png">
+<link rel="apple-touch-icon" href="/theme/apple-touch-icon.png">
+<link rel="manifest" href="/theme/eldy/manifest.json.php">
+<meta name="theme-color" content="rgb(0,0,0)">
+<title>Login @ 23.0.3</title>
+<!-- Includes CSS for JQuery (Ajax library) -->
+<link rel="stylesheet" type="text/css" href="/includes/jquery/css/base/jquery-ui.css?layout=classic&amp;version=23.0.3">
+<link rel="stylesheet" type="text/css" href="/includes/jquery/plugins/jnotify/jquery.jnotify-alt.min.css?layout=classic&amp;version=23.0.3">
+<link rel="stylesheet" type="text/css" href="/includes/jquery/plugins/select2/dist/css/select2.css?layout=classic&amp;version=23.0.3">
+<!-- Includes CSS for font awesome -->
+<link rel="stylesheet" type="text/css" href="/theme/common/fontawesome-5/css/all.min.css?layout=classic&amp;version=23.0.3">
+<!-- Includes CSS for Dolibarr theme -->
+<link rel="stylesheet" type="text/css" href="/theme/eldy/style.css.php?lang=en_US&amp;theme=eldy&amp;entity=1&amp;layout=classic&amp;version=23.0.3&amp;revision=698">
+<!-- Includes CSS added by module helloasso -->
+<link rel="stylesheet" type="text/css" href="/helloasso/css/helloasso.css.php?lang=en_US&amp;theme=eldy&amp;entity=1&amp;layout=classic&amp;version=23.0.3&amp;revision=698">
+<!-- Includes JS for JQuery -->
+<script nonce="" src="/includes/jquery/js/jquery.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/js/jquery-ui.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/jnotify/jquery.jnotify.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/select2/dist/js/select2.full.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/multiselect/jquery.multi-select.js?layout=classic&amp;version=23.0.3"></script>
+<!-- Includes JS of Dolibarr -->
+<script nonce="" src="/core/js/lib_head.js.php?lang=en_US&amp;layout=classic&amp;version=23.0.3"></script>
+<!-- Includes JS added by page -->
+<script nonce="" src="/core/js/dst.js?lang=en_US"></script>
+</head>
+
+<!-- BEGIN PHP TEMPLATE LOGIN.TPL.PHP -->
+	<body class="body bodylogin" data-ph="g8-0">
+	
+<script>
+$(document).ready(function () {
+	/* Set focus on correct field */
+	$('#username').focus(); 		// Warning to use this only on visible element
+});
+</script>
+
+<div class="login_center center" style="background-size: cover; background-position: center center; background-attachment: fixed; background-repeat: no-repeat; background: linear-gradient(4deg, var(--colorbackbody) 52%, rgb(0,0,0) 52.1%);">
+<div class="login_vertical_align">
+
+
+<form id="login" name="login" method="post" action="/societe/list.php?mainmenu=home" data-ph="g8-1">
+
+<input type="hidden" name="token" value="[redacted-token]" data-ph="g8-2" style="">
+<input type="hidden" name="actionlogin" id="actionlogin" value="login" data-ph="g8-3" style="">
+<input type="hidden" name="loginfunction" id="loginfunction" value="loginfunction" data-ph="g8-4" style="">
+<input type="hidden" name="backtopage" value="" data-ph="g8-5" style="">
+<!-- Add fields to store and send local user information. This fields are filled by the core/js/dst.js -->
+<input type="hidden" name="tz" id="tz" value="-8" data-ph="g8-6" style="">
+<input type="hidden" name="tz_string" id="tz_string" value="America/Los_Angeles" data-ph="g8-7" style="">
+<input type="hidden" name="dst_observed" id="dst_observed" value="1" data-ph="g8-8" style="">
+<input type="hidden" name="dst_first" id="dst_first" value="2026-03-8T01:59:00Z" data-ph="g8-9" style="">
+<input type="hidden" name="dst_second" id="dst_second" value="2026-11-1T01:59:00Z" data-ph="g8-10" style="">
+<input type="hidden" name="screenwidth" id="screenwidth" value="1600" data-ph="g8-11" style="">
+<input type="hidden" name="screenheight" id="screenheight" value="1200" data-ph="g8-12" style="">
+<input type="hidden" name="dol_hide_topmenu" id="dol_hide_topmenu" value="0" data-ph="g8-13" style="">
+<input type="hidden" name="dol_hide_leftmenu" id="dol_hide_leftmenu" value="0" data-ph="g8-14" style="">
+<input type="hidden" name="dol_optimize_smallscreen" id="dol_optimize_smallscreen" value="0" data-ph="g8-15" style="">
+<input type="hidden" name="dol_no_mouse_hover" id="dol_no_mouse_hover" value="0" data-ph="g8-16" style="">
+<input type="hidden" name="dol_use_jmobile" id="dol_use_jmobile" value="0" data-ph="g8-17" style="">
+
+
+
+<!-- Title with version -->
+<div class="login_table_title center" tabindex="-1" title="Dolibarr 23.0.3">
+<a class="login_table_title" tabindex="-1" href="https://www.dolibarr.org" target="_blank" rel="noopener noreferrer external" data-ph="g8-18">Dolibarr 23.0.3</a></div>
+
+
+
+<div class="login_table">
+
+<div id="login_line1" data-ph="g8-19">
+
+<div id="login_left" data-ph="g8-20">
+<img alt="" src="/theme/dolibarr_logo.svg" id="img_logo" data-ph="g8-21">
+</div>
+
+<br>
+
+<div id="login_right" data-ph="g8-22">
+
+<div class="tagtable left centpercent" title="Enter login details">
+
+<!-- Login -->
+<div class="trinputlogin">
+<div class="tagtd nowraponall center valignmiddle tdinputlogin">
+	<!-- <span class="span-icon-user">-->
+<span class="fa fa-user"></span>
+<input type="text" id="username" maxlength="255" placeholder="Login" name="username" class="flat input-icon-user minwidth150 input-nobottom" value="" tabindex="1" autofocus="autofocus" autocapitalize="off" autocomplete="on" spellcheck="false" data-ph="g8-23" style="">
+</div>
+</div>
+
+<!-- Password -->
+<div class="trinputlogin">
+<div class="tagtd nowraponall center valignmiddle tdinputlogin" id="tdpasswordlogin" data-ph="g8-24">
+	<!--<span class="span-icon-password">-->
+<span class="fa fa-key"></span>
+<input type="password" id="password" maxlength="128" placeholder="Password" name="password" class="flat input-icon-password minwidth150 input-nobottom" value="" tabindex="2" autocomplete="off" data-ph="g8-25" style="">
+	<!-- code to manage the eye hide/show -->
+<span id="togglepassword" tabindex="-1" data-ph="g8-26"><span class="fa fa-eye"></span></span>
+<script nonce="">
+	$(document).ready(function () {
+		$('#togglepassword').on('click', function (e) {
+			e.preventDefault();
+			if (event.detail === 0) return false; // Ignore keyboard "clicks"
+			console.log("We click on togglepassword");
+			const $passwordInput = $('#password');
+
+			if ($passwordInput.is('[type=password]')) {
+				$passwordInput.attr('type', 'text');
+				jQuery('#togglepassword .fa-eye').attr('class', 'fa fa-eye-slash');
+			} else {
+				$passwordInput.attr('type', 'password');
+				jQuery('#togglepassword .fa-eye-slash').attr('class', 'fa fa-eye');
+			}
+
+			return false; // This prevents the click from reloading the page
+		});
+	});
+</script></div></div>
+
+
+
+</div>
+
+</div> <!-- end div login_right -->
+
+</div> <!-- end div login_line1 -->
+
+
+<div id="login_line2" style="clear: both" data-ph="g8-27">
+
+
+<!-- Button Connection -->
+<br>
+<div id="login-submit-wrapper" data-ph="g8-28">
+<input type="submit" class="butAction butActionLogin noborderfocus" value="&nbsp; Login &nbsp;" tabindex="5" data-ph="g8-29" style="">
+</div>
+
+
+<br><div class="center" style="margin-top: 5px;"><a class="alogin aloginpasswordforgotten" href="/user/passwordforgotten.php" data-ph="g8-30">Password forgotten?</a></div>
+</div> <!-- end login line 2 -->
+
+</div> <!-- end login table -->
+
+
+</form>
+
+
+
+	<div class="center login_main_home paddingtopbottom " style="max-width: 70%">
+	<span style="font-size:11px;">Note that a lot of features/modules are disabled in this demonstration.</span>	</div><br>
+	
+<!-- authentication mode = dolibarr -->
+<!-- cookie name used for this session = DOLSESSID_[redacted-token] -->
+<!-- urlfrom in this session =  -->
+
+<!-- Common footer is not used for login page, this is same than footer but inside login tpl -->
+
+
+
+</div>
+</div><!-- end of center -->
+
+
+
+
+
+<script nonce="">
+				$(document).ready(function() {
+					/* jnotify(message, preset of message type, keepmessage) */
+					$.jnotify("Security token has expired, so action has been canceled. Please try again.", "warning", true,{ remove: function (){} } );
+				});
+			</script><div class="jnotify-container"><div class="jnotify-notification jnotify-notification-warning"><div class="jnotify-background"></div><a class="jnotify-close">×</a><div class="jnotify-message"><div>Security token has expired, so action has been canceled. Please try again.</div></div></div></div></body></html>

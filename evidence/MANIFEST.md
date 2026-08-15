@@ -58,6 +58,24 @@ The four runs shipped here are: `a-success` (success with outputs),
 `c-invoice` (a write that created its own new invoice), and
 `d-allowlist-refusal` (a hard failure with blobs).
 
+## 3c. Handoff evidence
+
+`evidence/handoff/` — **fourth amendment**, added when control transfer was first
+demonstrated on a live session. One directory, overwritten per run, because an
+intervention is a live thing a human is looking at rather than an archive.
+
+| File | What it proves |
+|---|---|
+| `intervention.json` | What the human was asked to act on: capability, goal, step, why it stopped, where the session was, and the blobs captured **before** control was ceded. |
+| `operator-timeline.txt` | The control transfer as the operator saw it: raised, ownership → HUMAN_ACTIVE, handback signalled after N ms, ownership → AUTOMATION. (`.txt`, because `*.log` is gitignored and this is evidence.) |
+| `human-actions.jsonl` | Every action the capture stream observed, append-only for the whole run. **Field names and descriptors only** — no values, ever. URLs are redacted. NOTE: the capture stream cannot attribute, so this also contains automation-driven actions; `handback-<id>.json` is the window-scoped authoritative record. |
+| `handback-<id>.json` | The actions observed between ceding and handback — what the human did. |
+| `human-timeline.json` | What the human process reports having done, as a fidelity baseline against what was observed. |
+
+The paired replay run is `evidence/replay/replay-e-handoff/`, whose
+`events.jsonl` carries the full trail including `ownership_refused` entries from
+the probe that ran while the human held control.
+
 ## 4. Known gaps
 
 Recorded here rather than omitted, so the list stays honest.

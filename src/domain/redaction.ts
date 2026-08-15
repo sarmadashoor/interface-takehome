@@ -48,6 +48,25 @@ export const AMBIENT_KEY_ALLOWLIST = [
   "interventionId",
   "durationMs",
   "reason",
+  // Handoff. Added deliberately and individually, each justified, because this
+  // is the moment a human touched the session and the temptation to log "what
+  // they did" in full is strongest.
+  //
+  //  - humanActionCount: volume, not content.
+  //  - humanActionKinds:  the vocabulary is closed — click / input_began /
+  //                       change / submit / navigate — so it cannot carry a
+  //                       value.
+  //  - humanActionFields: FIELD NAMES, which are server-authored schema for the
+  //                       same reason `dom_name` is. NOT descriptors: a
+  //                       descriptor falls back to the element's own text, and
+  //                       on a list row that text is the record.
+  //  - blobCount / acceptedAt / ceded state: counts and timestamps.
+  "humanActionCount",
+  "humanActionKinds",
+  "humanActionFields",
+  "blobCount",
+  "acceptedAt",
+  "detail",
 ] as const;
 
 export type AmbientKey = (typeof AMBIENT_KEY_ALLOWLIST)[number];

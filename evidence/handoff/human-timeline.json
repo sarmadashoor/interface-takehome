@@ -1,0 +1,22 @@
+[
+  {
+    "at": "2026-08-15T23:51:48.581Z",
+    "did": "saw the login form — the session had lapsed"
+  },
+  {
+    "at": "2026-08-15T23:51:49.012Z",
+    "did": "typed credentials (values never recorded — keystrokes ARE the value)"
+  },
+  {
+    "at": "2026-08-15T23:51:49.107Z",
+    "did": "submitted the login form; landed on /societe/list.php"
+  },
+  {
+    "at": "2026-08-15T23:51:49.161Z",
+    "did": "navigated back to where the run was: /societe/list.php"
+  },
+  {
+    "at": "2026-08-15T23:51:50.662Z",
+    "did": "sat idle briefly — idle is not done, and must not auto-resume"
+  }
+]

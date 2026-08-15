@@ -4,6 +4,7 @@
  * These are the ONLY implementations of the ports in the repo — the domain
  * ships types only, as briefed.
  */
+import type { OwnershipState } from "../../src/domain/ownership";
 import type {
   ActionResult,
   Evidence,
@@ -197,14 +198,34 @@ export class FakeOperator implements Operator {
   readonly humanActions: { interventionId: string; actions: HumanAction[] }[] = [];
   private n = 0;
 
+  /**
+   * What this fake operator does when asked to take over.
+   *
+   * `"none"` is the DEFAULT and models the common case: an installation with no
+   * operator available. `awaitHandback` throwing is how "nobody took over" is
+   * expressed, and the executor turns it into a terminal `escalated` result.
+   */
+  constructor(
+    private readonly behaviour: "none" | "takes-over" = "none",
+    /** Drives ownership, because the adapter owns the machine, not the domain. */
+    readonly ownership: { state: OwnershipState } = { state: "AUTOMATION" },
+    /** Human actions the fake reports having observed during the window. */
+    private readonly observed: HumanAction[] = [],
+  ) {}
+
   async raiseIntervention(ctx: InterventionContext): Promise<{ interventionId: string }> {
     this.interventions.push(ctx);
     this.n += 1;
+    if (this.behaviour === "takes-over") this.ownership.state = "HUMAN_ACTIVE";
     return { interventionId: `intervention-${this.n}` };
   }
 
-  async awaitHandback(_interventionId: string): Promise<{ acceptedAt: string }> {
-    return { acceptedAt: "2026-08-14T18:00:00.000Z" };
+  async awaitHandback(interventionId: string): Promise<{ acceptedAt: string; humanActions: HumanAction[] }> {
+    if (this.behaviour === "none") {
+      throw new Error(`no operator available for ${interventionId}`);
+    }
+    this.ownership.state = "AUTOMATION";
+    return { acceptedAt: "2026-08-14T18:00:00.000Z", humanActions: [...this.observed] };
   }
 
   async recordHumanActions(interventionId: string, actions: HumanAction[]): Promise<void> {

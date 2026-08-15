@@ -1,0 +1,72 @@
+{
+  "interventionId": "int-1",
+  "at": "2026-08-15T23:51:50.844Z",
+  "count": 10,
+  "actions": [
+    {
+      "at": "2026-08-15T23:51:48.600Z",
+      "kind": "click",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "username",
+      "descriptor": "input#username"
+    },
+    {
+      "at": "2026-08-15T23:51:48.603Z",
+      "kind": "input_began",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "username",
+      "descriptor": "input#username"
+    },
+    {
+      "at": "2026-08-15T23:51:48.725Z",
+      "kind": "change",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "username",
+      "descriptor": "input#username"
+    },
+    {
+      "at": "2026-08-15T23:51:48.726Z",
+      "kind": "click",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "password",
+      "descriptor": "input#password"
+    },
+    {
+      "at": "2026-08-15T23:51:48.730Z",
+      "kind": "input_began",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "password",
+      "descriptor": "input#password"
+    },
+    {
+      "at": "2026-08-15T23:51:49.034Z",
+      "kind": "change",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "password",
+      "descriptor": "input#password"
+    },
+    {
+      "at": "2026-08-15T23:51:49.035Z",
+      "kind": "click",
+      "url": "http://localhost:8080/societe/list.php",
+      "descriptor": "Login"
+    },
+    {
+      "at": "2026-08-15T23:51:49.035Z",
+      "kind": "submit",
+      "url": "http://localhost:8080/societe/list.php",
+      "fieldName": "login",
+      "descriptor": "form#login"
+    },
+    {
+      "at": "2026-08-15T23:51:49.090Z",
+      "kind": "navigate",
+      "url": "http://localhost:8080/societe/list.php?mainmenu=[redacted-record-id]"
+    },
+    {
+      "at": "2026-08-15T23:51:49.147Z",
+      "kind": "navigate",
+      "url": "http://localhost:8080/societe/list.php"
+    }
+  ]
+}

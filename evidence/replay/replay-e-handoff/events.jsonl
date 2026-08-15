@@ -1,0 +1,34 @@
+{"at":"2026-08-15T23:51:47.327Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":-1},"step":-1}
+{"at":"2026-08-15T23:51:47.415Z","kind":"step_started","fields":{"stepIndex":0,"actionKind":"navigate"},"step":0}
+{"at":"2026-08-15T23:51:47.498Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":0},"step":0}
+{"at":"2026-08-15T23:51:47.629Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":0},"step":0}
+{"at":"2026-08-15T23:51:47.629Z","kind":"step_started","fields":{"stepIndex":1,"actionKind":"navigate"},"step":1}
+{"at":"2026-08-15T23:51:47.674Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":1},"step":1}
+{"at":"2026-08-15T23:51:47.802Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":1},"step":1}
+{"at":"2026-08-15T23:51:47.803Z","kind":"step_started","fields":{"stepIndex":2,"actionKind":"fill"},"step":2}
+{"at":"2026-08-15T23:51:47.859Z","kind":"action_dispatched","fields":{"actionKind":"fill","stepIndex":2},"step":2}
+{"at":"2026-08-15T23:51:47.925Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":2},"step":2}
+{"at":"2026-08-15T23:51:47.926Z","kind":"step_started","fields":{"stepIndex":3,"actionKind":"click"},"step":3}
+{"at":"2026-08-15T23:51:47.979Z","kind":"action_dispatched","fields":{"actionKind":"click","stepIndex":3},"step":3}
+{"at":"2026-08-15T23:51:48.033Z","kind":"watcher_fired","fields":{"watcherName":"session_expired","stepIndex":3},"step":3}
+{"at":"2026-08-15T23:51:48.074Z","kind":"intervention_raised","fields":{"interventionId":"int-1","reason":"watcher \"session_expired\" (hard_failure, escalate)","blobCount":2},"step":3}
+{"at":"2026-08-15T23:51:48.074Z","kind":"control_ceded","fields":{"interventionId":"int-1","ownershipState":"HUMAN_ACTIVE"},"step":3}
+{"at":"2026-08-15T23:51:48.336Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-15T23:51:48.837Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-15T23:51:49.339Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-15T23:51:49.839Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-15T23:51:50.340Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-15T23:51:50.839Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-15T23:51:50.844Z","kind":"human_actions_recorded","fields":{"interventionId":"int-1","humanActionCount":10,"humanActionKinds":"click,input_began,change,submit,navigate","humanActionFields":"username,password,login"},"step":3}
+{"at":"2026-08-15T23:51:50.844Z","kind":"control_resumed","fields":{"interventionId":"int-1","acceptedAt":"2026-08-15T23:51:50.843Z","ownershipState":"AUTOMATION"},"step":3}
+{"at":"2026-08-15T23:51:50.844Z","kind":"step_started","fields":{"stepIndex":3,"actionKind":"click"},"step":3}
+{"at":"2026-08-15T23:51:50.921Z","kind":"action_dispatched","fields":{"actionKind":"click","stepIndex":3},"step":3}
+{"at":"2026-08-15T23:51:51.057Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":3},"step":3}
+{"at":"2026-08-15T23:51:51.057Z","kind":"step_started","fields":{"stepIndex":4,"actionKind":"click"},"step":4}
+{"at":"2026-08-15T23:51:51.110Z","kind":"action_dispatched","fields":{"actionKind":"click","stepIndex":4},"step":4}
+{"at":"2026-08-15T23:51:51.243Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":4},"step":4}
+{"at":"2026-08-15T23:51:51.244Z","kind":"step_started","fields":{"stepIndex":5,"actionKind":"extract"},"step":5}
+{"at":"2026-08-15T23:51:51.290Z","kind":"action_dispatched","fields":{"actionKind":"read","stepIndex":5},"step":5}
+{"at":"2026-08-15T23:51:51.357Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":5},"step":5}
+{"at":"2026-08-15T23:51:51.405Z","kind":"checkpoint_evaluated","fields":{"verdict":"pass"}}
+{"at":"2026-08-15T23:51:51.405Z","kind":"run_finished","fields":{"verdict":"success"}}

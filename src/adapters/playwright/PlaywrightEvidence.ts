@@ -143,5 +143,12 @@ export function scrubSecrets(html: string): string {
       )
       // A token pasted into a URL inside the markup.
       .replace(/([?&](?:token|csrf)=)[^"'&\s]+/gi, `$1${REDACTED}`)
+      // SESSION COOKIE NAMES. spike-handoff §7 is the whole reason this line
+      // exists: Dolibarr's session cookie is named
+      // `DOLSESSID_<40-hex per-install hash>`, and the application renders that
+      // NAME into the page. So "we only log names, never values" leaks an
+      // install fingerprint — and it leaked again here, into a DOM snapshot,
+      // two passes after the lesson was written down. The name IS the secret.
+      .replace(/\b(DOLSESSID|PHPSESSID|JSESSIONID|ASPSESSIONID[A-Z]*)_?[A-Za-z0-9]{8,}\b/g, `$1_${REDACTED}`)
   );
 }

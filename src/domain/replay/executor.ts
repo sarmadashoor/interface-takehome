@@ -27,6 +27,7 @@ import type {
 import type {
   Evidence,
   EvidenceEvent,
+  HumanAction,
   Observation,
   Operator,
   Surface,
@@ -325,16 +326,120 @@ async function runReplay(
     return r;
   };
 
-  const escalate = async (step: number, reason: string): Promise<ReplayResult> => {
+  /** How many times one run may cede control. A loop of escalate → resume →
+   *  escalate with no progress is a worse outcome than stopping. */
+  const MAX_HANDOFFS = 2;
+  let handoffsUsed = 0;
+
+  /**
+   * ESCALATE, CEDE, WAIT, RESUME.
+   *
+   * The order of the first two lines is the load-bearing part, and it comes
+   * straight out of spike-handoff §7: **capture the state BEFORE ceding
+   * control.** A screenshot is unredactable, and one taken during a
+   * human-controlled window contains whatever the human has typed. The moment
+   * automation still holds the session is the only moment the pixels are ours
+   * to keep.
+   *
+   * Returns `undefined` when control came back and the caller should retry the
+   * step, or a terminal `escalated` result when it did not. "Did not" covers
+   * two cases and they are deliberately treated the same: an Operator with no
+   * handback capability (its `awaitHandback` throws), and a handback that timed
+   * out. Both mean nobody took over, and the run must stop with an intervention
+   * on record rather than press on alone.
+   */
+  const escalateAndHandback = async (
+    step: number,
+    reason: string,
+  ): Promise<ReplayResult | undefined> => {
+    // 1. Capture while WE still own the session. See above.
+    let evidenceRefs: EvidenceRef[] = [];
+    try {
+      evidenceRefs = await deps.evidence.captureDiagnostics(runId, `intervention at step ${step}: ${reason}`);
+    } catch {
+      /* a failed capture must not prevent the escalation itself */
+    }
+
+    const observed = await deps.surface.perceive();
     const { interventionId } = await deps.operator.raiseIntervention({
       runId,
       capabilityId: capability.id,
+      goal: capability.description,
       step,
       reason,
+      currentUrl: observed.url,
+      evidence: evidenceRefs,
       detail: buildEvidenceFields(declared, { stepIndex: step, reason }).fields,
     });
-    await emit("intervention_raised", { interventionId, reason }, step);
-    return { status: "escalated", interventionId, step, reason, evidence: evidenceRef };
+    await emit("intervention_raised", { interventionId, reason, blobCount: evidenceRefs.length }, step);
+
+    const terminal: ReplayResult = {
+      status: "escalated",
+      interventionId,
+      step,
+      reason,
+      evidence: evidenceRef,
+    };
+
+    if (handoffsUsed >= MAX_HANDOFFS) {
+      await emit("run_finished", { verdict: "escalated", detail: "handoff budget exhausted" }, step);
+      return terminal;
+    }
+    handoffsUsed += 1;
+
+    // 2. Cede. The ownership machine is driven by the adapter; the domain
+    //    ASSERTS the transition happened rather than assuming it, because every
+    //    guard downstream is only as good as this state being true.
+    await emit("control_ceded", { interventionId, ownershipState: deps.ownership() }, step);
+    if (deps.ownership() === "AUTOMATION") {
+      // The Operator claimed an intervention but never took the session. Acting
+      // now would be acting into an unknown state.
+      await emit("run_finished", { verdict: "escalated", detail: "operator did not take control" }, step);
+      return terminal;
+    }
+
+    // 3. Wait. Resolves ONLY on an explicit signal — never on idleness.
+    let handback: { acceptedAt: string; humanActions: HumanAction[] };
+    try {
+      handback = await deps.operator.awaitHandback(interventionId);
+    } catch (e) {
+      await emit(
+        "run_finished",
+        { verdict: "escalated", detail: `handback not received: ${String((e as Error).message ?? e).slice(0, 200)}` },
+        step,
+      );
+      return terminal;
+    }
+
+    // 4. Record what the human did. DESCRIPTORS AND FIELD NAMES ONLY — the
+    //    HumanAction type has nowhere to put a value, by construction, because
+    //    keystrokes ARE the value (spike-handoff §7).
+    await deps.operator.recordHumanActions(interventionId, handback.humanActions);
+    await emit(
+      "human_actions_recorded",
+      {
+        interventionId,
+        humanActionCount: handback.humanActions.length,
+        humanActionKinds: [...new Set(handback.humanActions.map((a) => a.kind))].join(","),
+        // FIELD NAMES ONLY, and deliberately not descriptors: a descriptor
+        // falls back to the element's own text, and on a list row that text is
+        // the record. See redaction.ts.
+        humanActionFields: [...new Set(handback.humanActions.map((a) => a.fieldName).filter(Boolean))].join(","),
+      },
+      step,
+    );
+
+    // 5. Resume. Assert again: the adapter must have taken the session back.
+    await emit(
+      "control_resumed",
+      { interventionId, acceptedAt: handback.acceptedAt, ownershipState: deps.ownership() },
+      step,
+    );
+    if (deps.ownership() !== "AUTOMATION") {
+      await emit("run_finished", { verdict: "escalated", detail: "handback signalled but ownership not returned" }, step);
+      return terminal;
+    }
+    return undefined;
   };
 
   /**
@@ -369,7 +474,11 @@ async function runReplay(
   type WatcherVerdict =
     | { kind: "clear" }
     | { kind: "result"; result: ReplayResult }
-    | { kind: "recovered"; observation: Observation };
+    | { kind: "recovered"; observation: Observation }
+    /** A human took the session, fixed the condition, and handed back. The
+     *  step is retried from the top rather than continued from the middle:
+     *  the page the human left is not the page the step was interrupted on. */
+    | { kind: "handed_back" };
 
   const runWatchers = async (
     observation: Observation,
@@ -407,10 +516,13 @@ async function runReplay(
 
         case "hard_failure": {
           if (watcher.escalate === true) {
-            return {
-              kind: "result",
-              result: await escalate(step, `watcher "${watcher.name}" (hard_failure, escalate)`),
-            };
+            const result = await escalateAndHandback(
+              step,
+              `watcher "${watcher.name}" (hard_failure, escalate)`,
+            );
+            // undefined means a human took over, fixed it, and handed back.
+            // The step is retried from the top — see the attempt loop.
+            return result === undefined ? { kind: "handed_back" } : { kind: "result", result };
           }
           return {
             kind: "result",
@@ -427,6 +539,8 @@ async function runReplay(
         case "recoverable": {
           const recovered = await attemptRecovery(watcher, step);
           if (recovered.kind === "result") return recovered;
+          // A recovery that exhausted and escalated may have been handed back.
+          if (recovered.kind === "handed_back") return recovered;
           current = recovered.observation;
           continue;
         }
@@ -438,7 +552,7 @@ async function runReplay(
   const attemptRecovery = async (
     watcher: Watcher,
     step: number,
-  ): Promise<{ kind: "recovered"; observation: Observation } | { kind: "result"; result: ReplayResult }> => {
+  ): Promise<Extract<WatcherVerdict, { kind: "result" } | { kind: "recovered" } | { kind: "handed_back" }>> => {
     const recovery = watcher.recovery;
     if (recovery === undefined) {
       // Zod prevents this; defensive only.
@@ -482,7 +596,8 @@ async function runReplay(
     // a transient condition that will not clear is usually a human's problem.
     const exhausted = `watcher "${watcher.name}" still firing after ${recovery.maxAttempts} attempts`;
     if (recovery.onExhausted === "escalate") {
-      return { kind: "result", result: await escalate(step, exhausted) };
+      const r = await escalateAndHandback(step, exhausted);
+      return r === undefined ? { kind: "handed_back" } : { kind: "result", result: r };
     }
     return {
       kind: "result",
@@ -494,6 +609,21 @@ async function runReplay(
         evidence: evidenceRef,
       },
     };
+  };
+
+  /**
+   * Sentinel returned by `runStep` when a human took over and handed back.
+   *
+   * Not a ReplayResult: nothing has been decided yet. The attempt loop turns it
+   * into "run this step again", and it is deliberately identity-compared so it
+   * can never be confused with a real failure that happens to look similar.
+   */
+  const HANDED_BACK = {
+    status: "failure" as const,
+    step: -2,
+    expected: "(internal) step retried after handback",
+    observed: "(internal)",
+    evidence: evidenceRef,
   };
 
   /* ==================================================================== */
@@ -513,9 +643,22 @@ async function runReplay(
       const mayRetry = step.retry !== undefined && step.idempotent;
       const attempts = mayRetry ? Math.max(1, step.retry?.attempts ?? 1) : 1;
       let last: ReplayResult | undefined;
+      // A handback grants one extra attempt, on top of any transient retry
+      // budget. They are different mechanisms: `retry` is for a world that
+      // blipped, a handback is for a human who fixed something. Sharing a
+      // budget would let a transient retry consume the human's turn.
+      let handbackAttempts = MAX_HANDOFFS;
       for (let attempt = 1; attempt <= attempts; attempt++) {
         last = await runStep(step);
         if (last === undefined) break; // step passed
+        if (last === HANDED_BACK) {
+          if (handbackAttempts-- > 0) {
+            attempt -= 1; // the human's fix does not spend a transient retry
+            continue;
+          }
+          last = { ...HANDED_BACK, step: step.index, expected: "progress after handback", observed: "the same step failed again after control returned" };
+          break;
+        }
         if (last.status !== "failure") break; // outcome / escalated are terminal
         if (attempt < attempts) {
           const backoff = step.retry?.backoffMs;
@@ -537,7 +680,25 @@ async function runReplay(
       // An inconclusive checkpoint is "we could not tell", not "the app is
       // wrong" — a human settles it in seconds.
       if (problem?.disposition === "ambiguity") {
-        return escalate(capability.steps.length, `checkpoint inconclusive: ${expected} / ${observed}`);
+        // A handed-back checkpoint is re-evaluated by falling through to a
+        // fresh perceive on the next loop; here there is no next loop, so an
+        // accepted handback simply re-runs the checkpoint once.
+        const handed = await escalateAndHandback(
+          capability.steps.length,
+          `checkpoint inconclusive: ${expected} / ${observed}`,
+        );
+        if (handed !== undefined) return handed;
+        const retried = evaluateAll(capability.checkpoint, await deps.surface.perceive(), weights);
+        await emit("checkpoint_evaluated", { verdict: retried.verdict, afterHandback: true });
+        if (retried.verdict !== "pass") {
+          return {
+            status: "failure",
+            step: capability.steps.length,
+            expected: retried.firstProblem?.expected ?? "checkpoint to pass after handback",
+            observed: retried.firstProblem?.observed ?? retried.verdict,
+            evidence: evidenceRef,
+          };
+        }
       }
       return {
         status: "failure",
@@ -586,6 +747,30 @@ async function runReplay(
     // ---- resolve + act ---------------------------------------------------
     const resolution = await resolveIfNeeded(step.target, observation, step.index);
     if (resolution !== undefined && !resolution.ok) {
+      // ASK THE WATCHERS FIRST.
+      //
+      // The module header says watchers run before postconditions, because
+      // reporting "expected X, observed Y" for a known condition describes the
+      // symptom instead of the cause. The identical argument applies one layer
+      // earlier and was missing here: a condition that stops the target
+      // resolving AT ALL never reached the watcher layer, because watchers only
+      // ran after an action was dispatched.
+      //
+      // Session expiry is exactly that shape, and it is the case this matters
+      // most for. When the session lapses, Dolibarr replaces the page with the
+      // login form — so the step's element is genuinely absent, the resolver
+      // says `no_candidates_matched`, and that is classified as DRIFT, which
+      // FAILS. The run would report "the application changed" for a session
+      // that merely needs logging into, and would never escalate to the one
+      // person who could fix it in ten seconds.
+      //
+      // So: give the watchers the observation we already have. A watcher that
+      // fires names the condition; only if none does is an unresolvable target
+      // treated as drift.
+      const watchedBefore = await runWatchers(observation, step.index);
+      if (watchedBefore.kind === "result") return watchedBefore.result;
+      if (watchedBefore.kind === "handed_back") return HANDED_BACK;
+
       // AMBIGUITY IS HUMAN-RESOLVABLE; ABSENCE IS A DRIFT BUG.
       return onStepProblem(
         step,
@@ -655,6 +840,7 @@ async function runReplay(
 
     const watched = await runWatchers(observation, step.index);
     if (watched.kind === "result") return watched.result;
+    if (watched.kind === "handed_back") return HANDED_BACK;
     if (watched.kind === "recovered") observation = watched.observation;
 
     // ---- postconditions --------------------------------------------------
@@ -686,10 +872,12 @@ async function runReplay(
     disposition?: RefusalDisposition,
   ): Promise<ReplayResult> {
     if (step.onFail === "escalate") {
-      return escalate(step.index, `${expected} / observed: ${observed}`);
+      const handed = await escalateAndHandback(step.index, `${expected} / observed: ${observed}`);
+      return handed ?? HANDED_BACK;
     }
     if (disposition === "ambiguity") {
-      return escalate(step.index, `ambiguous: ${expected} / observed: ${observed}`);
+      const handed = await escalateAndHandback(step.index, `ambiguous: ${expected} / observed: ${observed}`);
+      return handed ?? HANDED_BACK;
     }
     return { status: "failure", step: step.index, expected, observed, evidence: evidenceRef };
   }

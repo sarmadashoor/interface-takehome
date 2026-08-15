@@ -1,0 +1,41 @@
+{"at":"2026-08-15T23:51:47.075Z","kind":"navigate","url":"nullblank"}
+{"at":"2026-08-15T23:51:47.092Z","kind":"navigate","url":"http://localhost:8080/"}
+{"at":"2026-08-15T23:51:47.171Z","kind":"input_began","url":"http://localhost:8080/","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:51:47.173Z","kind":"change","url":"http://localhost:8080/","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:51:47.186Z","kind":"input_began","url":"http://localhost:8080/","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:51:47.200Z","kind":"change","url":"http://localhost:8080/","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:51:47.200Z","kind":"click","url":"http://localhost:8080/","descriptor":"Login"}
+{"at":"2026-08-15T23:51:47.200Z","kind":"submit","url":"http://localhost:8080/","fieldName":"login","descriptor":"form#login"}
+{"at":"2026-08-15T23:51:47.243Z","kind":"navigate","url":"http://localhost:8080/index.php?mainmenu=[redacted-record-id]"}
+{"at":"2026-08-15T23:51:47.365Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-15T23:51:47.531Z","kind":"navigate","url":"http://localhost:8080/index.php?mainmenu=[redacted-record-id]"}
+{"at":"2026-08-15T23:51:47.708Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-15T23:51:47.872Z","kind":"input_began","url":"http://localhost:8080/societe/list.php","fieldName":"search_nom","descriptor":"table > tbody > tr:nth-of-type(1) > td:nth-of-type(2) > input"}
+{"at":"2026-08-15T23:51:47.991Z","kind":"change","url":"http://localhost:8080/societe/list.php","fieldName":"search_nom","descriptor":"table > tbody > tr:nth-of-type(1) > td:nth-of-type(2) > input"}
+{"at":"2026-08-15T23:51:47.991Z","kind":"click","url":"http://localhost:8080/societe/list.php","descriptor":"tr:nth-of-type(1) > td:nth-of-type(1) > div > button:nth-of-type(1) > span"}
+{"at":"2026-08-15T23:51:47.992Z","kind":"submit","url":"http://localhost:8080/societe/list.php","fieldName":"formfilter","descriptor":"form#searchFormList"}
+{"at":"2026-08-15T23:51:48.016Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-15T23:51:48.600Z","kind":"click","url":"http://localhost:8080/societe/list.php","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:51:48.603Z","kind":"input_began","url":"http://localhost:8080/societe/list.php","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:51:48.725Z","kind":"change","url":"http://localhost:8080/societe/list.php","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:51:48.726Z","kind":"click","url":"http://localhost:8080/societe/list.php","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:51:48.730Z","kind":"input_began","url":"http://localhost:8080/societe/list.php","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:51:49.034Z","kind":"change","url":"http://localhost:8080/societe/list.php","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:51:49.035Z","kind":"click","url":"http://localhost:8080/societe/list.php","descriptor":"Login"}
+{"at":"2026-08-15T23:51:49.035Z","kind":"submit","url":"http://localhost:8080/societe/list.php","fieldName":"login","descriptor":"form#login"}
+{"at":"2026-08-15T23:51:49.090Z","kind":"navigate","url":"http://localhost:8080/societe/list.php?mainmenu=[redacted-record-id]"}
+{"at":"2026-08-15T23:51:49.147Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-15T23:51:50.944Z","kind":"click","url":"http://localhost:8080/societe/list.php","descriptor":"tr:nth-of-type(1) > td:nth-of-type(1) > div > button:nth-of-type(1) > span"}
+{"at":"2026-08-15T23:51:50.944Z","kind":"submit","url":"http://localhost:8080/societe/list.php","fieldName":"formfilter","descriptor":"form#searchFormList"}
+{"at":"2026-08-15T23:51:50.981Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-15T23:51:51.136Z","kind":"click","url":"http://localhost:8080/societe/list.php","descriptor":"tbody > tr:nth-of-type(3) > td:nth-of-type(2) > a > span"}
+{"at":"2026-08-15T23:51:51.172Z","kind":"navigate","url":"http://localhost:8080/societe/card.php?socid=[redacted-record-id]&save_lastsearch_values=[redacted-record-id]"}
+{"at":"2026-08-15T23:52:02.549Z","kind":"navigate","url":"nullblank"}
+{"at":"2026-08-15T23:52:02.566Z","kind":"navigate","url":"http://localhost:8080/"}
+{"at":"2026-08-15T23:52:02.636Z","kind":"input_began","url":"http://localhost:8080/","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:52:02.638Z","kind":"change","url":"http://localhost:8080/","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-15T23:52:02.651Z","kind":"input_began","url":"http://localhost:8080/","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:52:02.666Z","kind":"change","url":"http://localhost:8080/","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-15T23:52:02.666Z","kind":"click","url":"http://localhost:8080/","descriptor":"Login"}
+{"at":"2026-08-15T23:52:02.666Z","kind":"submit","url":"http://localhost:8080/","fieldName":"login","descriptor":"form#login"}
+{"at":"2026-08-15T23:52:02.706Z","kind":"navigate","url":"http://localhost:8080/index.php?mainmenu=[redacted-record-id]"}

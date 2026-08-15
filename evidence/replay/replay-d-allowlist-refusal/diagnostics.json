@@ -1,5 +1,5 @@
 {
-  "at": "2026-08-15T20:54:59.657Z",
+  "at": "2026-08-15T23:52:02.898Z",
   "reason": "failure at step -1: expected the action to be inside the configured allowlist, observed navigate to route \"/societe/list.php\" matches no permitted prefix (permitted: /compta/)",
   "url": "http://localhost:8080/index.php?mainmenu=home",
   "captured": [

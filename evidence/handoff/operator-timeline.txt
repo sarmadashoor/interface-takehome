@@ -1,0 +1,3 @@
+[2026-08-15T23:51:48.074Z] intervention int-1 raised at step 3: watcher "session_expired" (hard_failure, escalate)
+[2026-08-15T23:51:48.074Z] ownership -> HUMAN_ACTIVE. Waiting for evidence/handoff/handback.signal
+[2026-08-15T23:51:50.844Z] handback signalled after 2770ms; ownership -> AUTOMATION; 10 human action(s) observed

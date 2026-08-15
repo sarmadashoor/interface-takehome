@@ -27,23 +27,21 @@ Status key: `DONE` · `PARTIAL` · `NOT STARTED`
 | 3.3 | Deterministic replay | **`DONE`** |
 | 3.4 | Safety & policy guardrails | **`DONE`** |
 | 3.5 | Evidence / observability | **`DONE`** |
-| 3.6 | Human-in-the-loop escalation & handoff | **`PARTIAL`** |
+| 3.6 | Human-in-the-loop escalation & handoff | **`DONE`** |
 | 3.7 | Design for heterogeneity & scale | **`NOT STARTED`** |
 | D1 | `README.md` | **`PARTIAL`** |
 | D2 | `REPORT.md` | **`NOT STARTED`** |
 | D3 | `/evidence/` | **`DONE`** |
 
-Six rows closed in this pass. The three findings that had been holding down most
+Seven rows closed so far. The three findings that had been holding down most
 of the ledger are resolved: replay now runs against the live application, the
 allowlist exists and is enforced at the single chokepoint, and a richer signal is
 captured on failure.
 
-**What remains is genuinely the write-up plus one implementation gap:**
+**What remains is entirely the write-up:**
 
 1. **3.7 and D2 are the same missing file.** `REPORT.md` does not exist.
-2. **3.6 has no `Operator` adapter beyond a CLI mock**, and the mock
-   deliberately refuses to fabricate a handback.
-3. **D1** — `README.md` is stale.
+2. **D1** — `README.md` is stale.
 
 ---
 
@@ -112,26 +110,31 @@ captured on failure.
 
 ---
 
-## 3.6 Human-in-the-loop escalation & handoff · `PARTIAL`
+## 3.6 Human-in-the-loop escalation & handoff · `DONE`
+
+Demonstrated end to end on a live session: `evidence/replay/replay-e-handoff/`
+and `evidence/handoff/`.
 
 | bullet | state | evidence |
 |---|---|---|
-| Detect a stuck/blocked state and raise an intervention request with enough context | `PARTIAL` | The executor detects and escalates, returning `{status:"escalated", interventionId, step, reason, evidence}` (`executor.ts:216`), and `InterventionContext` carries capability, goal, step, state and reason. **But no adapter implements `Operator`** — the port has no implementation anywhere in `src/adapters/` or `tools/`, so no intervention has ever actually been raised. |
-| Human operates the **same live session**, then hands back | `PARTIAL` | Proven real in `~/spike-handoff`: the page handle survives 3 navigations, handback measured at 182ms, human actions captured as field identifiers only. The capture half is shipped — `PlaywrightSurface.create()` installs `addInitScript` + `exposeBinding` **at context creation**, because listeners attached via `page.evaluate` die on the first navigation (proven in the spike), and there is deliberately no way to construct the surface without capture. The control-transfer half is not wired into the main repo. |
-| Preserve context and evidence across the handoff; record what the human did | `PARTIAL` | `HumanAction` records field names and descriptors, never values — `Operator.recordHumanActions()` is defined; `PlaywrightSurface.onHumanAction` feeds it. Never exercised end-to-end. |
-| Pause, cede control, resume; know who is in control | `DONE` in the model, unexercised in a run | `src/domain/ownership.ts` — a real state machine with, deliberately, **no `HUMAN_IDLE → AUTOMATION` edge**, because a human reading a screen is idle, not done. `checkAutomationMayAct` is called from the same single chokepoint as the policy check. `test/ownership.test.ts` (9 tests) |
-| Operator UI may be mocked; **mechanism and control-transfer model must be real** | `PARTIAL` | The mechanism was demonstrated real in the spike and the model is fully specified; neither is exercised in the shipped repo. |
+| Detect a stuck/blocked state and raise an intervention with enough context | `DONE` | `evidence/handoff/intervention.json` carries capability, **goal**, step, why it stopped, `currentUrl`, and the screenshot + DOM snapshot refs. The detection needed a fix: watchers only ran AFTER an action, so a lapsed session — which stops the target resolving at all — was misfiled as drift and *failed* instead of escalating. NOTES.md §18.1 |
+| …carrying the current state | `DONE` | `currentUrl` plus `blob-1.png` / `blob-2.html`, captured **before** control is ceded — a screenshot taken during a human-controlled window would contain what the human typed (spike-handoff §7) |
+| Human operates the **same live session**, then hands back | `DONE` | `tools/human.ts` — a separate OS process on its own CDP connection to the same browser, driving real keystrokes so events arrive `isTrusted: true`. It logs in, returns the session to `currentUrl`, sits idle, then signals |
+| Pause → cede → resume on the same session | `DONE` | `control_ceded` → `control_resumed` in `events.jsonl`; the run resumed at step 3 and completed `SUCCESS` with outputs. The step is retried from the top, and handbacks get an attempt budget separate from `Step.retry` |
+| **An action refused while the human held control** | `DONE` | 6 × `ownership_refused` — `"human holds the session (state HUMAN_ACTIVE)"`. The ownership probe asks the same `checkDispatchAllowed` every real action asks. This is the guard spike-handoff §5 proved the platform does not provide: an automated write landed in a field under the human's hands in 15ms and Playwright reported success |
+| Record what the human did | `DONE` | `evidence/handoff/handback-int-1.json` (10 actions) and a `human_actions_recorded` event. **Field names and descriptors only** — `HumanAction` has nowhere to put a value by construction, because keystrokes ARE the value. Evidence records field NAMES but not descriptors: a descriptor falls back to the element's own text, which on a list row is the record |
+| Know who is (or should be) in control | `DONE` | `src/domain/ownership.ts`, checked FIRST at the chokepoint, ahead of allowlist and policy. **No edge from `HUMAN_IDLE` to `AUTOMATION`** — a test asserts the absence. `awaitHandback` resolves only on the explicit sentinel; its timeout throws as a timeout rather than inventing consent from silence |
+| Operator UI may be mocked; mechanism and control-transfer model must be **real** | `DONE` | Mocked: the console (a directory of files). Real: the state machine and its enforcement, the shared live session across two independent CDP clients, capture that survives navigation, explicit-signal handback with an idle backstop, pause/resume of an in-flight run, and the fault. NOTES.md §18.7 |
+| The fault that makes it non-contrived | `DONE` | `FaultProxySurface` — a Surface **decorator**, so the domain has no "are we testing" branch. Deletes the session cookie; Dolibarr's next response is the login form. Session expiry is close to the only condition a human can actually fix on the same session, which is why it is the right one to demonstrate with |
 
-**The honest finding to carry into REPORT.md §5:** spike-handoff showed *nothing
-prevents automation acting while a human holds the session* — it wrote into a
-field mid-edit successfully in 15ms — and that `isTrusted` does not distinguish
-automation from human. The ownership machine encodes the right rules and the
-chokepoint enforces them for **our** executor. It cannot enforce them against a
-second automation on the same session. That is a limit of the approach, not a
-missing feature.
+**Known limit, to carry into REPORT.md §5:** the chokepoint enforces ownership
+for *our* executor. It cannot enforce it against a second automation on the same
+session, because nothing in the browser arbitrates. A property of the approach,
+not a missing feature.
 
-**To close:** a mock `Operator` adapter plus one live run that escalates, hands
-off, records human actions, and resumes.
+Filed, not fixed (NOTES.md §18.8): `human-actions.jsonl` is append-only across
+the whole run and so also contains automation-driven actions — the capture stream
+cannot attribute, so only the ownership window separates them.
 
 ---
 
@@ -217,11 +220,12 @@ Not requirements — standing facts a row can rely on without re-verifying.
 
 | | |
 |---|---|
-| `npm run check` | 0 dependency violations (53 modules / 190 deps), typecheck clean on both projects, **286 tests** |
+| `npm run check` | 0 dependency violations (57 modules / 209 deps), typecheck clean on both projects, **301 tests** |
 | Architecture guards | verified by deliberately breaking each and confirming exit code 1 — NOTES.md §5 |
 | Version control | tree clean, **no remote** |
 | Credentials | none in the tree; swept pre-commit — NOTES.md §16 |
 | Live app | Dolibarr 23.0.3, `localhost:8080`, arm64-native containers |
 | Replay | `npx tsx tools/replay.ts <capability-id> [key=value ...] [--allowlist path] [--mode ...]` |
 | Allowlist | `config/allowlist.json`; `config/allowlist-restricted.json` demonstrates a refusal |
+| Handoff demo | `npx tsx tools/human.ts &` then `npx tsx tools/replay.ts <id> --mode attended --fault session-expiry@4` |
 | Planner | `anthropic:claude-opus-5`, `effort: medium`, `max_tokens: 16000` |

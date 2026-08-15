@@ -1846,3 +1846,173 @@ Filed and NOT fixed:
   escalated run look completed.
 - Diagnostics fire on failure and escalation but never on `outcome`, which is
   correct today and will be wrong the first time an outcome is disputed.
+
+---
+
+## 18. Closing 3.6 — control transfer on a live session
+
+The demonstration: a replay hits session expiry mid-flow, raises an intervention
+with context, cedes the session; a separate process logs back in on that same
+session and signals handback; the run resumes and completes.
+
+### 18.1 Two defects the demo exposed, both in the ordering
+
+**(1) Watchers only ran AFTER an action, so a blocked run was misfiled as
+drift.** The executor's header already argued that watchers must run before
+postconditions, because reporting "expected X, observed Y" for a known condition
+describes the symptom rather than the cause. The identical argument applied one
+layer earlier and had been missed: a condition that stops the target resolving
+**at all** never reached the watcher layer.
+
+Session expiry is exactly that shape and it is the case where it hurts most.
+When the session lapses, Dolibarr replaces the page with the login form, so the
+step's element is genuinely absent, the resolver says `no_candidates_matched` —
+and that is classified as **drift**, which **fails**. The run would report *"the
+application changed"* about a session that needed logging into, and would never
+escalate to the one person who could fix it in ten seconds.
+
+Watchers are now consulted on a resolver refusal, before drift is concluded.
+Only if none fires is an unresolvable target treated as drift.
+
+**(2) The evidence allowlist silently dropped the handoff record.** The first
+version emitted `{count, kinds, fields}` and every one of those keys is absent
+from `AMBIENT_KEY_ALLOWLIST`, so the human-action summary reached evidence as an
+empty object. The allowlist working correctly — and a reminder that an allowlist
+you have not extended is an allowlist that deletes your new feature's output.
+Three keys added, each justified individually in the list:
+`humanActionCount` (volume), `humanActionKinds` (a closed vocabulary that cannot
+carry a value), `humanActionFields` (field NAMES, which are server-authored
+schema for the same reason `dom_name` is).
+
+**Descriptors are deliberately NOT logged**, and that is the subtle half: a
+descriptor falls back to the element's own text, and on a list row that text is
+the record. Field names are schema; descriptors are not reliably so.
+
+### 18.2 The fault proxy, and why session expiry is the right fault
+
+`FaultProxySurface` is a **Surface decorator**, not a flag in the executor. The
+moment the replay loop has a branch for "are we testing?", the thing under test
+stops being the thing that ships. Everything downstream sees an ordinary
+`Surface` talking to an application whose session has lapsed. The expiry is
+real: the session cookie is deleted from the browser context, and Dolibarr's
+next response is the login form.
+
+Choosing session expiry was not convenience. Most conditions a replay hits are
+things a human at a browser **cannot** fix — a changed selector, a renamed
+field, a drifted layout — which is exactly why `no_candidates_matched` is
+classified as drift and fails rather than escalating. Session expiry is close to
+unique in being **fixable by a human, in seconds, on the same session**. It is
+the condition the handoff mechanism exists to serve, so demonstrating with
+anything else would have been fitting a scenario to the machinery.
+
+### 18.3 The event trail
+
+```
+step_started            step=3   click
+action_dispatched       step=3   click
+watcher_fired           step=3   session_expired
+intervention_raised     step=3   int-1, blobCount=2
+control_ceded           step=3   ownershipState=HUMAN_ACTIVE
+ownership_refused       (x6)     "human holds the session (state HUMAN_ACTIVE)"
+human_actions_recorded  step=3   count=10, kinds=click,input_began,change,submit,navigate
+                                 fields=username,password,login
+control_resumed         step=3   ownershipState=AUTOMATION
+step_started            step=3   click          <- the SAME step, retried
+action_dispatched       step=3   click
+postcondition_evaluated step=3   pass
+...
+checkpoint_evaluated             pass
+run_finished                     success
+```
+
+**The step is retried from the top, not continued from the middle.** The page a
+human leaves is not the page the step was interrupted on, so resuming mid-step
+would act on assumptions that no longer hold.
+
+**Handbacks get their own attempt budget**, separate from `Step.retry`. They are
+different mechanisms: `retry` is for a world that blipped, a handback is for a
+human who fixed something. Sharing a budget would let two transient retries eat
+the human's turn.
+
+### 18.4 The refusal, which is the whole point of (D)
+
+spike-handoff §5 is the sharpest negative result in the project: **nothing
+prevents automation acting while a human holds the session.** An automated write
+landed in a field under the human's hands in 15ms and Playwright reported
+success. The one probe that failed did so from a navigation race, not a guard.
+And `isTrusted` cannot attribute an action — `page.fill` produces trusted events
+indistinguishable from a person's.
+
+So the guard is ours or it does not exist. The ownership probe asks the same
+`checkDispatchAllowed` every real action asks, on a timer, while the human holds
+control, and records what it gets back:
+
+```json
+{"kind":"ownership_refused","fields":{"source":"ownership-probe",
+ "ownershipState":"HUMAN_ACTIVE",
+ "reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+```
+
+Six of those in the window. Ownership is checked **first** at the chokepoint,
+ahead of the allowlist and policy: if a human holds the session, *why* automation
+wanted to act is irrelevant.
+
+### 18.5 Idle is not done
+
+The `HUMAN_IDLE` state exists, is entered, and leads nowhere near `AUTOMATION`.
+There is no such edge in the machine, and a test asserts its absence rather than
+asserting some behaviour that happens to depend on it. `awaitHandback` resolves
+on one thing only: the explicit sentinel. Its timeout throws **as a timeout** —
+resuming there would be inventing consent out of silence.
+
+The human process sits idle on purpose before signalling, so the run
+demonstrates the distinction rather than merely encoding it.
+
+### 18.6 Two more leaks, found the same way as the other five
+
+Both in the evidence this pass produced, both found by grepping output:
+
+- **The DOM snapshot contained the live per-install session-cookie name**,
+  `DOLSESSID_9a96599003f015…`. This is spike-handoff §7's exact artefact — the
+  one miss that spike made and wrote up at length — reappearing in a different
+  file **two passes after the lesson was recorded**. Dolibarr renders the cookie
+  NAME into the page, so "names not values" leaks an install fingerprint. Now
+  scrubbed.
+- **`HumanAction.url` carried `?socid=32`.** The URL rule from §11.2.1 existed
+  already; this code path did not exist when it was written, so nothing applied
+  it. Now passed through `redactUrl`.
+
+That is seven for seven: **every leak in this project was found by grepping the
+output, none by design.** The pattern is not that the rules are wrong — the rules
+caught each case once stated — it is that a new code path arrives without them
+and nothing structural notices. An allowlist over *keys* cannot help when the
+question is which *paths* have been through it.
+
+### 18.7 What is real and what is mocked
+
+Stated plainly, because the brief permits a mocked console and it would be easy
+to blur the line:
+
+| | |
+|---|---|
+| **Real** | the ownership state machine and its enforcement at the chokepoint; a genuinely shared live session across two independent CDP clients; capture that survives navigation (`addInitScript` + `exposeBinding` at context creation); explicit-signal-only handback with an idle backstop; pause and resume of an in-flight run; the fault |
+| **Mocked** | the operator *console* — a directory of files rather than a UI |
+| **Simulated** | the human is a process driving real keystrokes and clicks over its own CDP connection, so events arrive `isTrusted: true` and the automation learns of them only by observation. No mouse physically moves. Input enters at the renderer rather than through the browser's UI layer. |
+
+The limit worth carrying into REPORT.md §5: the chokepoint enforces ownership for
+**our** executor. It cannot enforce it against a second automation on the same
+session, because nothing in the browser arbitrates. That is a property of the
+approach, not a missing feature.
+
+### 18.8 Filed, not fixed
+
+- `human-actions.jsonl` is append-only across the whole run and therefore
+  contains automation-driven actions too. The capture stream **cannot** attribute
+  (spike §5: `isTrusted` is identical), so only the ownership window separates
+  them — which is why the `handback-<id>.json` record, scoped to the window, is
+  the authoritative one. Tagging each captured action with the ownership state
+  at capture time would fix it properly.
+- Diagnostics still never fire on `outcome` (out of scope, previously filed).
+- The idle threshold is a constructor default, not policy, and should be
+  per-capability: an approval that needs a manager's decision is idle for very
+  different reasons than a lapsed session.

@@ -27,13 +27,15 @@ import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PlaywrightSurface } from "../src/adapters/playwright/PlaywrightSurface";
 import { PlaywrightEvidence } from "../src/adapters/playwright/PlaywrightEvidence";
+import { FaultProxySurface, type ArmedFault } from "../src/adapters/playwright/FaultProxySurface";
+import { FileOperator } from "../src/adapters/operator/FileOperator";
 import { executeReplay } from "../src/domain/replay/executor";
 import { safeParseCapability } from "../src/domain/schema.zod";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
-import type { ActionAllowlist } from "../src/domain/chokepoint";
+import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
 import type { Capability, ReplayResult } from "../src/domain/schema";
-import type { HumanAction, InterventionContext, Operator } from "../src/domain/ports";
-import type { OwnershipState } from "../src/domain/ownership";
+import type { Surface } from "../src/domain/ports";
+
 import type { RunMode } from "../src/domain/policy";
 
 const BASE = "http://localhost:8080";
@@ -114,6 +116,8 @@ function parseArgs(argv: string[]) {
   let mode: RunMode = "unattended";
   let allowlistPath = "config/allowlist.json";
   let label: string | undefined;
+  let fault: string | undefined;
+  let handoffDir = "evidence/handoff";
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -121,6 +125,8 @@ function parseArgs(argv: string[]) {
     else if (a === "--mode") mode = argv[++i] as RunMode;
     else if (a === "--allowlist") allowlistPath = argv[++i]!;
     else if (a === "--label") label = argv[++i];
+    else if (a === "--fault") fault = argv[++i];
+    else if (a === "--handoff-dir") handoffDir = argv[++i]!;
     else if (a.includes("=")) {
       const idx = a.indexOf("=");
       inputs[a.slice(0, idx)] = a.slice(idx + 1);
@@ -133,37 +139,14 @@ function parseArgs(argv: string[]) {
         "[--allowlist path] [--label name] [key=value ...]",
     );
   }
-  return { capabilityId, version, inputs, mode, allowlistPath, label: label ?? capabilityId };
-}
-
-/**
- * A console Operator. The brief permits a mocked operator UI; this is that mock,
- * and it is deliberately honest about being one: it records the intervention and
- * then REFUSES to fabricate a handback, because an operator stub that
- * auto-resolves would turn "a human took over" into a silent no-op and make an
- * escalated run look like a completed one.
- */
-class ConsoleOperator implements Operator {
-  readonly interventions: InterventionContext[] = [];
-  #seq = 0;
-
-  async raiseIntervention(ctx: InterventionContext): Promise<{ interventionId: string }> {
-    this.interventions.push(ctx);
-    const interventionId = `int-${++this.#seq}`;
-    console.log(`  ESCALATED -> ${interventionId}: ${ctx.reason} (step ${ctx.step})`);
-    return { interventionId };
+  // `--fault session-expiry@3` arms a real fault before the Nth surface action.
+  let armed: ArmedFault | undefined;
+  if (fault !== undefined) {
+    const [kind, at] = fault.split("@");
+    if (kind !== "session-expiry") throw new Error(`unknown fault "${kind}" (known: session-expiry)`);
+    armed = { kind: "session-expiry", beforeAction: Number(at ?? 3) };
   }
-
-  async awaitHandback(): Promise<{ acceptedAt: string }> {
-    throw new Error(
-      "awaitHandback is not implemented in the CLI operator. Escalation is recorded; " +
-        "taking control of the live session is out of scope for this tool (see REQUIREMENTS.md 3.6).",
-    );
-  }
-
-  async recordHumanActions(_id: string, _actions: HumanAction[]): Promise<void> {
-    /* no handoff window in this tool */
-  }
+  return { capabilityId, version, inputs, mode, allowlistPath, label: label ?? capabilityId, armed, handoffDir };
 }
 
 async function main() {
@@ -195,9 +178,28 @@ async function main() {
   console.log(`  allowlist: hosts=${allowlist.hosts.join(",")} routes=${allowlist.routePrefixes.join(",")}`);
   console.log(`  inputs: ${Object.keys(args.inputs).join(", ") || "(none)"}`);
 
-  const browser = await chromium.launch({ headless: true });
-  const { surface, context } = await PlaywrightSurface.create(browser, { baseUrl: BASE });
-  const page = surface.page;
+  // Remote debugging is exposed so a SECOND, independent client — the human —
+  // can attach to the same live browser. spike-handoff verified this does not
+  // disturb Playwright's own pipe connection, and that the second client
+  // disconnecting does not kill the browser or our handles.
+  const browser = await chromium.launch({
+    headless: true,
+    args: ["--remote-debugging-port=9222"],
+  });
+
+  const operator = new FileOperator({
+    dir: args.handoffDir,
+    now: () => new Date().toISOString(),
+    onLog: (line) => console.log(`  [operator] ${line}`),
+  });
+
+  const { surface: pwSurface, context } = await PlaywrightSurface.create(browser, {
+    baseUrl: BASE,
+    // Capture is installed at CONTEXT creation, which is the only placement
+    // that survives the human navigating (spike-handoff §3).
+    onHumanAction: operator.observeHumanAction,
+  });
+  const page = pwSurface.page;
 
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
   await page.fill('input[name="username"]', requireEnv("DOLIBARR_USER"));
@@ -211,19 +213,62 @@ async function main() {
     page,
     now: () => new Date().toISOString(),
   });
-  const operator = new ConsoleOperator();
-
   let seq = 0;
+  // The fault proxy wraps the real surface. Nothing downstream knows.
+  const surface: Surface = args.armed
+    ? new FaultProxySurface(pwSurface, context, args.armed, (note) => console.log(`  [fault] ${note}`))
+    : pwSurface;
+
+  if (args.armed) {
+    console.log(`  fault armed: ${args.armed.kind} before surface action ${args.armed.beforeAction}`);
+  }
+
+  // OWNERSHIP PROBE. While a human holds the session, automation must be
+  // refused — and the refusal has to be OURS, because spike-handoff §5 proved
+  // nothing in the browser provides one: an automated write landed in a field
+  // under the human's hands in 15ms and Playwright reported success. This probe
+  // asks the same chokepoint every real action asks, on a timer, and records
+  // what it gets back.
+  const probeRefusals: unknown[] = [];
+  const probe = setInterval(() => {
+    const state = operator.ownership();
+    if (state === "AUTOMATION") return;
+    const refusal = checkDispatchAllowed({
+      ownership: state,
+      risk: capability.contract.risk,
+      approval: capability.approval,
+      mode: args.mode,
+      allowlist,
+      action: { kind: "click", handle: "probe" },
+      origin: surface.profile.origin,
+    });
+    if (refusal === undefined) return; // would be a serious defect; recorded as absent
+    if (probeRefusals.length === 0) console.log(`  [probe] ${refusal.kind} refused: ${refusal.reason}`);
+    probeRefusals.push({ at: new Date().toISOString(), ...refusal, actionKind: "click" });
+    void evidence.record(runId, {
+      at: new Date().toISOString(),
+      kind: "ownership_refused",
+      fields: {
+        source: "ownership-probe",
+        ownershipState: refusal.ownershipState,
+        reason: refusal.reason,
+        actionKind: "click",
+      },
+    });
+  }, 500);
+
   const result: ReplayResult = await executeReplay(capability, args.inputs, {
     surface,
     evidence,
     operator,
     allowlist,
-    ownership: (): OwnershipState => "AUTOMATION",
+    ownership: operator.ownership,
     now: () => new Date().toISOString(),
     newId: (prefix) => `${prefix}-${++seq}`,
     delay: (ms) => new Promise((r) => setTimeout(r, ms)),
   }, { runId, mode: args.mode });
+
+  clearInterval(probe);
 
   console.log(`  -> ${result.status.toUpperCase()}`);
   if (result.status === "success") console.log(`     outputs: ${Object.keys(result.outputs).join(", ") || "(none)"}`);
@@ -265,6 +310,13 @@ async function main() {
           ? { step: result.step, reason: result.reason, interventionId: result.interventionId }
           : {}),
         diagnostics: evidence.captured.map((r) => r.path),
+        handoff: {
+          interventionsRaised: operator.interventions.length,
+          finalOwnership: operator.ownership(),
+          ownershipRefusalsWhileHumanHeldControl: probeRefusals.length,
+          faultArmed: args.armed ?? null,
+          faultFired: args.armed ? (surface as FaultProxySurface).fired : false,
+        },
       },
       null,
       2,

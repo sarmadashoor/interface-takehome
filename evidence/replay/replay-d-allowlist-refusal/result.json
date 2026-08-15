@@ -40,5 +40,12 @@
   "diagnostics": [
     "replay-d-allowlist-refusal/blob-1.png",
     "replay-d-allowlist-refusal/blob-2.html"
-  ]
+  ],
+  "handoff": {
+    "interventionsRaised": 0,
+    "finalOwnership": "AUTOMATION",
+    "ownershipRefusalsWhileHumanHeldControl": 0,
+    "faultArmed": null,
+    "faultFired": false
+  }
 }

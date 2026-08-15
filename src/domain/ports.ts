@@ -134,11 +134,37 @@ export interface Store {
 /* Operator — human-in-the-loop                                        */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Everything a human needs in order to act on an intervention, and nothing they
+ * do not.
+ *
+ * The brief asks for which capability/goal, the current step, the current state,
+ * and why it stopped. `currentUrl` is the fourth item and the one that is easy
+ * to leave out: a human fixing a lapsed session has to know **where to come
+ * back to**, because logging in lands them on the application's home page, not
+ * where the run was. Without it the operator can fix the problem and still
+ * strand the run.
+ */
 export interface InterventionContext {
   runId: string;
   capabilityId: string;
+  /** The capability's own description — what the run was trying to achieve. */
+  goal: string;
   step: number;
   reason: string;
+  /** Where the session was when control was ceded. Redacted (path + param
+   *  names, no values) — the human needs the screen, not the record id. */
+  currentUrl: string;
+  /**
+   * Richer signal for the human: screenshot and DOM snapshot, captured BEFORE
+   * control is ceded.
+   *
+   * The ordering is not incidental. spike-handoff §7: screenshots are
+   * unredactable and a screenshot taken during a human-controlled window
+   * captures whatever the human has typed. Capturing while automation still
+   * holds the session is the only point at which the contents are ours.
+   */
+  evidence: EvidenceRef[];
   /** Already redacted by the time it reaches the port. */
   detail: Record<string, unknown>;
 }
@@ -159,10 +185,19 @@ export interface HumanAction {
 export interface Operator {
   raiseIntervention(ctx: InterventionContext): Promise<{ interventionId: string }>;
   /**
-   * Resolves ONLY on an explicit human handback signal. Must never resolve on
-   * idleness — spike-handoff: a human reading a screen is idle, not done.
+   * Resolves ONLY on an explicit human handback signal.
+   *
+   * MUST NEVER RESOLVE ON IDLENESS. spike-handoff §4 measured both signals and
+   * they are complementary, not interchangeable: the sentinel says "I am done",
+   * the activity clock says "nothing is happening". A human reading a long page
+   * is idle and not done; a human who closes the laptop is done and never
+   * signals. An idle timeout is a legitimate backstop and must be surfaced as a
+   * timeout, never mistaken for consent to resume.
+   *
+   * Returns what the human did, so the executor can put it in the run's
+   * evidence — descriptors and field names only, never values.
    */
-  awaitHandback(interventionId: string): Promise<{ acceptedAt: string }>;
+  awaitHandback(interventionId: string): Promise<{ acceptedAt: string; humanActions: HumanAction[] }>;
   recordHumanActions(interventionId: string, actions: HumanAction[]): Promise<void>;
 }
 
@@ -185,6 +220,9 @@ export type EvidenceEvent = {
     | "diagnostics_captured"
     | "capture_recorded"
     | "intervention_raised"
+    | "control_ceded"
+    | "human_actions_recorded"
+    | "control_resumed"
     | "run_finished";
   step?: number;
   /** MUST have passed through redaction.ts before construction. */
