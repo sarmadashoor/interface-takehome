@@ -1,0 +1,26 @@
+{
+  "schema": "overlay/v1",
+  "baseId": "dolibarr.get_customer_summary",
+  "baseVersion": 1,
+  "variant": "acme-dolibarr-v21",
+  "patches": [
+    {
+      "op": "replace_signal",
+      "stepIndex": 1,
+      "signalId": "dom_name_1",
+      "with": {
+        "id": "dom_name_1",
+        "family": "dom_name",
+        "value": "sall",
+        "confidence": 0.92,
+        "stability": "stable",
+        "note": "This tenant runs Dolibarr 21, where the third-party list exposes a single combined search field named 'sall' instead of the per-column 'search_nom'. Same field role, different server-rendered name — a signal swap, not a different capability."
+      }
+    },
+    {
+      "op": "replace_path",
+      "stepIndex": 0,
+      "path": "/societe/index.php?leftmenu=thirdparties&mainmenu=companies"
+    }
+  ]
+}

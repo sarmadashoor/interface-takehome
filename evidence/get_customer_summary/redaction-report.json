@@ -1,0 +1,93 @@
+[
+  {
+    "iteration": 0,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 1,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 2,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 3,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 4,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 5,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  },
+  {
+    "iteration": 6,
+    "kept": [
+      "stepIndex",
+      "url",
+      "actionKind",
+      "reason"
+    ],
+    "droppedKeys": [
+      "title"
+    ],
+    "redactedValues": []
+  }
+]

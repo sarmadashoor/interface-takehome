@@ -1,0 +1,615 @@
+/**
+ * Replay executor.
+ *
+ * Deterministic. No planner, no LLM — `.dependency-cruiser.cjs` forbids this
+ * directory from importing ports.discovery.ts, so that is structural.
+ *
+ * Two orderings are load-bearing and tested:
+ *   1. Watchers are evaluated after EVERY action, BEFORE postconditions.
+ *      A watcher describes a condition the step did not anticipate; checking
+ *      postconditions first would report "expected X, observed Y" for what is
+ *      actually a known business outcome.
+ *   2. Ownership and policy are asserted at a SINGLE chokepoint (`dispatch`),
+ *      which is the only function in this file permitted to call surface.act.
+ */
+import type {
+  Action,
+  Capability,
+  EvidenceRef,
+  NumberLocale,
+  ParamSpec,
+  ReplayResult,
+  Step,
+  Target,
+  ValueRef,
+  Watcher,
+} from "../schema";
+import type {
+  Evidence,
+  EvidenceEvent,
+  Observation,
+  Operator,
+  Surface,
+  SurfaceAction,
+} from "../ports";
+import type { OwnershipState } from "../ownership";
+import { checkDispatchAllowed } from "../chokepoint";
+import { decideReplayPolicy, type RunMode } from "../policy";
+import { evaluateAll, evaluateAssertion } from "../assertions";
+import { dispositionOf, resolveTarget, type RefusalDisposition, type Resolution } from "../resolver";
+import { buildEvidenceFields, declaredKeys } from "../redaction";
+
+/**
+ * EXTRACT SEMANTICS — decided, not configurable.
+ *
+ *   absent + required: false   → SUCCESS, output omitted from the map
+ *   absent + required: true    → FAILURE, expected/observed populated
+ *   unparseable (either)       → FAILURE, always
+ *
+ * GOVERNING PRINCIPLE: business meaning is DECLARED explicitly, never inferred
+ * from missing data. If a specific absence is meaningful to the caller ("no
+ * credit line on file"), it must be modelled as a WATCHER with an outcomeCode —
+ * never smuggled in through extract semantics. That keeps the outcome
+ * vocabulary readable straight off the contract: everything a caller must
+ * handle appears in contract.outcomes, and nothing appears anywhere else.
+ *
+ * `unparseable` is always a failure regardless of `required`, because a present
+ * value we cannot read is evidence the artifact's model of the page is wrong.
+ * That is drift, not an empty field.
+ */
+
+export interface ExecutorDeps {
+  surface: Surface;
+  evidence: Evidence;
+  operator: Operator;
+  /** Read-only view of ownership. An adapter drives the machine. */
+  ownership: () => OwnershipState;
+  /** Injected so the domain stays pure and tests stay deterministic. */
+  now: () => string;
+  newId: (prefix: string) => string;
+  /** Honours Step.retry.backoffMs. Injected because the domain owns no timers.
+   *  When absent, backoff is skipped and only the attempt count is honoured. */
+  delay?: (ms: number) => Promise<void>;
+  trace?: (e: { phase: TracePhase; step: number }) => void;
+}
+
+export type TracePhase =
+  | "precondition"
+  | "action"
+  | "watchers"
+  | "postcondition"
+  | "checkpoint";
+
+export interface ExecuteOptions {
+  runId: string;
+  mode: RunMode;
+}
+
+/** Thrown only for refusals at the chokepoint; converted to a ReplayResult. */
+class Refusal extends Error {
+  constructor(
+    readonly kind: "ownership" | "policy",
+    readonly detail: string,
+  ) {
+    super(detail);
+  }
+}
+
+export async function executeReplay(
+  capability: Capability,
+  inputs: Record<string, unknown>,
+  deps: ExecutorDeps,
+  options: ExecuteOptions,
+): Promise<ReplayResult> {
+  const { runId, mode } = options;
+  const declared = declaredKeys(capability.contract.inputs, capability.contract.outputs);
+  // The ADAPTER declares what each signal family is worth on its surface; the
+  // resolver applies it. Nothing Playwright-shaped crosses this line.
+  const weights = deps.surface.profile.familyWeights;
+  const evidenceRef: EvidenceRef = { runId, path: `runs/${runId}` };
+  const outputs: Record<string, unknown> = {};
+
+  const emit = async (kind: EvidenceEvent["kind"], fields: Record<string, unknown>, step?: number) => {
+    const { fields: safe } = buildEvidenceFields(declared, fields);
+    const event: EvidenceEvent = { at: deps.now(), kind, fields: safe };
+    if (step !== undefined) event.step = step;
+    await deps.evidence.record(runId, event);
+  };
+
+  // ---- policy, once, up front ------------------------------------------
+  const policy = decideReplayPolicy(capability, mode);
+  if (!policy.allowed) {
+    await emit("policy_refused", { reason: policy.reason, capabilityId: capability.id });
+    return {
+      status: "failure",
+      step: -1,
+      expected: `replay permitted in mode "${mode}"`,
+      observed: policy.reason,
+      evidence: evidenceRef,
+    };
+  }
+
+  /* ==================================================================== */
+  /* THE CHOKEPOINT — the only function that may call surface.act.        */
+  /* ==================================================================== */
+  const dispatch = async (surfaceAction: SurfaceAction, step: number) => {
+    // The SAME guard discovery uses. Ownership and policy are both re-asserted
+    // here, not only up front: mode can be narrowed between steps, and this is
+    // the single place that would otherwise miss it.
+    const refusal = checkDispatchAllowed({
+      ownership: deps.ownership(),
+      risk: capability.contract.risk,
+      approval: capability.approval,
+      mode,
+    });
+    if (refusal) {
+      await emit(
+        refusal.kind === "ownership" ? "ownership_refused" : "policy_refused",
+        { ownershipState: refusal.ownershipState, reason: refusal.reason, actionKind: surfaceAction.kind },
+        step,
+      );
+      throw new Refusal(refusal.kind, refusal.reason);
+    }
+    await emit("action_dispatched", { actionKind: surfaceAction.kind, stepIndex: step }, step);
+    return deps.surface.act(surfaceAction);
+  };
+
+  const resolveValue = (ref: ValueRef): string | number => {
+    if (ref.from === "literal") return ref.value;
+    const v = inputs[ref.name];
+    if (typeof v === "string" || typeof v === "number") return v;
+    return String(v ?? "");
+  };
+
+  const toSurfaceAction = (
+    action: Action,
+    resolution: Resolution | undefined,
+  ): SurfaceAction | { error: string } => {
+    switch (action.kind) {
+      case "navigate":
+        return { kind: "navigate", path: action.path };
+      case "waitFor":
+        return resolution?.ok
+          ? { kind: "waitFor", handle: resolution.element.handle }
+          : { kind: "waitFor" };
+      case "click":
+        if (!resolution?.ok) return { error: "click requires a resolved target" };
+        return { kind: "click", handle: resolution.element.handle };
+      case "fill":
+        if (!resolution?.ok) return { error: "fill requires a resolved target" };
+        return { kind: "fill", handle: resolution.element.handle, value: resolveValue(action.value) };
+      case "select":
+        if (!resolution?.ok) return { error: "select requires a resolved target" };
+        return { kind: "select", handle: resolution.element.handle, value: resolveValue(action.value) };
+      case "extract":
+        if (!resolution?.ok) return { error: "extract requires a resolved target" };
+        return { kind: "read", handle: resolution.element.handle };
+    }
+  };
+
+  const resolveIfNeeded = async (
+    target: Target | undefined,
+    observation: Observation,
+    step: number,
+  ): Promise<Resolution | undefined> => {
+    if (target === undefined) return undefined;
+    const r = resolveTarget(target, observation, weights);
+    if (!r.ok) {
+      await emit(
+        "resolver_refused",
+        { reason: r.reason, score: r.bestScore, stepIndex: step },
+        step,
+      );
+    }
+    return r;
+  };
+
+  const escalate = async (step: number, reason: string): Promise<ReplayResult> => {
+    const { interventionId } = await deps.operator.raiseIntervention({
+      runId,
+      capabilityId: capability.id,
+      step,
+      reason,
+      detail: buildEvidenceFields(declared, { stepIndex: step, reason }).fields,
+    });
+    await emit("intervention_raised", { interventionId, reason }, step);
+    return { status: "escalated", interventionId, step, reason, evidence: evidenceRef };
+  };
+
+  /* ==================================================================== */
+  /* Watchers — after EVERY action, BEFORE postconditions.                */
+  /* ==================================================================== */
+  type WatcherVerdict =
+    | { kind: "clear" }
+    | { kind: "result"; result: ReplayResult }
+    | { kind: "recovered"; observation: Observation };
+
+  const runWatchers = async (
+    observation: Observation,
+    step: number,
+  ): Promise<WatcherVerdict> => {
+    deps.trace?.({ phase: "watchers", step });
+    let current = observation;
+
+    for (const watcher of capability.watchers) {
+      const evaluation = evaluateAssertion(watcher.detect, current, weights);
+      // An inconclusive detector does NOT fire. A watcher that cannot tell
+      // whether its condition holds must not manufacture an outcome.
+      if (evaluation.verdict !== "pass") continue;
+
+      await emit(
+        "watcher_fired",
+        { watcherName: watcher.name, stepIndex: step, outcomeCode: watcher.outcomeCode },
+        step,
+      );
+
+      switch (watcher.classify) {
+        case "business_outcome": {
+          // Zod guarantees outcomeCode exists; this keeps the type honest.
+          const code = watcher.outcomeCode ?? "UNSPECIFIED_OUTCOME";
+          return {
+            kind: "result",
+            result: {
+              status: "outcome",
+              code,
+              detail: `watcher "${watcher.name}" fired at step ${step}`,
+              evidence: evidenceRef,
+            },
+          };
+        }
+
+        case "hard_failure": {
+          if (watcher.escalate === true) {
+            return {
+              kind: "result",
+              result: await escalate(step, `watcher "${watcher.name}" (hard_failure, escalate)`),
+            };
+          }
+          return {
+            kind: "result",
+            result: {
+              status: "failure",
+              step,
+              expected: `watcher "${watcher.name}" not to fire`,
+              observed: evaluation.observed,
+              evidence: evidenceRef,
+            },
+          };
+        }
+
+        case "recoverable": {
+          const recovered = await attemptRecovery(watcher, step);
+          if (recovered.kind === "result") return recovered;
+          current = recovered.observation;
+          continue;
+        }
+      }
+    }
+    return { kind: "clear" };
+  };
+
+  const attemptRecovery = async (
+    watcher: Watcher,
+    step: number,
+  ): Promise<{ kind: "recovered"; observation: Observation } | { kind: "result"; result: ReplayResult }> => {
+    const recovery = watcher.recovery;
+    if (recovery === undefined) {
+      // Zod prevents this; defensive only.
+      return {
+        kind: "result",
+        result: {
+          status: "failure",
+          step,
+          expected: `watcher "${watcher.name}" to carry a recovery`,
+          observed: "recoverable watcher had no recovery block",
+          evidence: evidenceRef,
+        },
+      };
+    }
+
+    let observation = await deps.surface.perceive();
+    for (let attempt = 1; attempt <= recovery.maxAttempts; attempt++) {
+      const resolution = await resolveIfNeeded(recovery.target, observation, step);
+      const sa = toSurfaceAction(recovery.action, resolution);
+      if ("error" in sa) {
+        return {
+          kind: "result",
+          result: {
+            status: "failure",
+            step,
+            expected: `recovery for "${watcher.name}" to be dispatchable`,
+            observed: sa.error,
+            evidence: evidenceRef,
+          },
+        };
+      }
+      await emit("watcher_fired", { watcherName: watcher.name, attempt, maxAttempts: recovery.maxAttempts }, step);
+      await dispatch(sa, step);
+      observation = await deps.surface.perceive();
+      if (evaluateAssertion(watcher.detect, observation, weights).verdict !== "pass") {
+        return { kind: "recovered", observation };
+      }
+    }
+
+    // Bounded, and the bound is enforced here. onExhausted decides the arm:
+    // a transient condition that will not clear is usually a human's problem.
+    const exhausted = `watcher "${watcher.name}" still firing after ${recovery.maxAttempts} attempts`;
+    if (recovery.onExhausted === "escalate") {
+      return { kind: "result", result: await escalate(step, exhausted) };
+    }
+    return {
+      kind: "result",
+      result: {
+        status: "failure",
+        step,
+        expected: `watcher "${watcher.name}" to clear within ${recovery.maxAttempts} attempts`,
+        observed: exhausted,
+        evidence: evidenceRef,
+      },
+    };
+  };
+
+  /* ==================================================================== */
+  /* Step loop                                                            */
+  /* ==================================================================== */
+  try {
+    for (const step of [...capability.steps].sort((a, b) => a.index - b.index)) {
+      // TRANSIENT-driven retry. Presence of `retry` drives it — there is no
+      // longer an onFail: "retry" arm, so retry is expressed in exactly one
+      // place. Gated on `idempotent` so a submit that already created a record
+      // can never be re-dispatched; integrity.ts rejects the combination at
+      // authoring time and this is the belt-and-braces at execution time.
+      const mayRetry = step.retry !== undefined && step.idempotent;
+      const attempts = mayRetry ? Math.max(1, step.retry?.attempts ?? 1) : 1;
+      let last: ReplayResult | undefined;
+      for (let attempt = 1; attempt <= attempts; attempt++) {
+        last = await runStep(step);
+        if (last === undefined) break; // step passed
+        if (last.status !== "failure") break; // outcome / escalated are terminal
+        if (attempt < attempts) {
+          const backoff = step.retry?.backoffMs;
+          if (backoff !== undefined && deps.delay) await deps.delay(backoff);
+        }
+      }
+      if (last !== undefined) return last;
+    }
+
+    // ---- final checkpoint ------------------------------------------------
+    const finalObs = await deps.surface.perceive();
+    deps.trace?.({ phase: "checkpoint", step: -1 });
+    const cp = evaluateAll(capability.checkpoint, finalObs, weights);
+    await emit("checkpoint_evaluated", { verdict: cp.verdict });
+    if (cp.verdict !== "pass") {
+      const problem = cp.firstProblem;
+      const expected = problem?.expected ?? "checkpoint to pass";
+      const observed = problem?.observed ?? cp.verdict;
+      // An inconclusive checkpoint is "we could not tell", not "the app is
+      // wrong" — a human settles it in seconds.
+      if (problem?.disposition === "ambiguity") {
+        return escalate(capability.steps.length, `checkpoint inconclusive: ${expected} / ${observed}`);
+      }
+      return {
+        status: "failure",
+        step: capability.steps.length,
+        expected,
+        observed,
+        evidence: evidenceRef,
+      };
+    }
+
+    await emit("run_finished", { verdict: "success" });
+    return { status: "success", outputs, evidence: evidenceRef };
+  } catch (e) {
+    if (e instanceof Refusal) {
+      return {
+        status: "failure",
+        step: -1,
+        expected: e.kind === "ownership" ? "automation to hold the session" : "policy to permit replay",
+        observed: e.detail,
+        evidence: evidenceRef,
+      };
+    }
+    throw e;
+  }
+
+  /** Returns a ReplayResult to stop, or undefined to continue. */
+  async function runStep(step: Step): Promise<ReplayResult | undefined> {
+    await emit("step_started", { stepIndex: step.index, actionKind: step.action.kind }, step.index);
+
+    let observation = await deps.surface.perceive();
+
+    // ---- preconditions ---------------------------------------------------
+    if (step.precondition !== undefined && step.precondition.length > 0) {
+      deps.trace?.({ phase: "precondition", step: step.index });
+      const pre = evaluateAll(step.precondition, observation, weights);
+      if (pre.verdict !== "pass") {
+        return onStepProblem(
+          step,
+          pre.firstProblem?.expected ?? "precondition",
+          pre.firstProblem?.observed ?? pre.verdict,
+          pre.firstProblem?.disposition,
+        );
+      }
+    }
+
+    // ---- resolve + act ---------------------------------------------------
+    const resolution = await resolveIfNeeded(step.target, observation, step.index);
+    if (resolution !== undefined && !resolution.ok) {
+      // AMBIGUITY IS HUMAN-RESOLVABLE; ABSENCE IS A DRIFT BUG.
+      return onStepProblem(
+        step,
+        `resolve ${step.target?.description ?? "target"} at >= ${resolution.minConfidence}`,
+        `resolver refused: ${resolution.reason} (best ${resolution.bestScore.toFixed(3)})`,
+        dispositionOf(resolution.reason),
+      );
+    }
+
+    const surfaceAction = toSurfaceAction(step.action, resolution);
+    if ("error" in surfaceAction) {
+      return onStepProblem(step, "dispatchable action", surfaceAction.error);
+    }
+
+    deps.trace?.({ phase: "action", step: step.index });
+    const actResult = await dispatch(surfaceAction, step.index);
+
+    // ---- extract writes an output ---------------------------------------
+    if (step.action.kind === "extract") {
+      const into = step.action.into;
+      const spec: ParamSpec | undefined = capability.contract.outputs[into];
+      // Fail closed: an undeclared output is treated as required. integrity.ts
+      // rejects this at authoring time (UNKNOWN_OUTPUT_REF).
+      const isRequired = spec?.required ?? true;
+      const raw = actResult.ok ? actResult.value : undefined;
+      const c = coerce(raw, step.action.coerce, step.action.locale);
+
+      if (c.ok) {
+        outputs[into] = c.value;
+      } else if (c.reason === "absent") {
+        if (isRequired) {
+          return onStepProblem(
+            step,
+            `extract required output "${into}" as ${step.action.coerce}`,
+            "element resolved, no value present",
+          );
+        }
+        // absent + required: false -> SUCCESS, output simply omitted.
+        // Deliberately NOT an outcome: business meaning is declared, never
+        // inferred from missing data (see module header).
+        await emit("postcondition_evaluated", { verdict: "optional_output_absent", stepIndex: step.index }, step.index);
+      } else if (c.reason === "ambiguous") {
+        // Refusing to guess, exactly as the resolver refuses below minConfidence.
+        return onStepProblem(
+          step,
+          `extract "${into}" as ${step.action.coerce} with an unambiguous separator convention`,
+          "value is ambiguous under both separator conventions; set action.locale",
+        );
+      } else {
+        // unparseable -> ALWAYS a failure, required or not. A present value we
+        // cannot read is drift, not an empty field.
+        return onStepProblem(
+          step,
+          `extract "${into}" as ${step.action.coerce}`,
+          "value present but did not coerce",
+        );
+      }
+    }
+
+    // ---- WATCHERS: after the action, BEFORE postconditions ---------------
+    observation = await deps.surface.perceive();
+    const watched = await runWatchers(observation, step.index);
+    if (watched.kind === "result") return watched.result;
+    if (watched.kind === "recovered") observation = watched.observation;
+
+    // ---- postconditions --------------------------------------------------
+    deps.trace?.({ phase: "postcondition", step: step.index });
+    const post = evaluateAll(step.postcondition, observation, weights);
+    await emit("postcondition_evaluated", { verdict: post.verdict, stepIndex: step.index }, step.index);
+    if (post.verdict !== "pass") {
+      return onStepProblem(
+        step,
+        post.firstProblem?.expected ?? "postcondition",
+        post.firstProblem?.observed ?? post.verdict,
+        post.firstProblem?.disposition,
+      );
+    }
+
+    return undefined;
+  }
+
+  /**
+   * The single place a step problem becomes a ReplayResult arm.
+   *   onFail: "escalate"        → always escalated (author's explicit choice)
+   *   disposition "ambiguity"   → escalated  (we could not tell; a human can)
+   *   disposition "drift"/none  → failure    (the UI changed; re-record it)
+   */
+  async function onStepProblem(
+    step: Step,
+    expected: string,
+    observed: string,
+    disposition?: RefusalDisposition,
+  ): Promise<ReplayResult> {
+    if (step.onFail === "escalate") {
+      return escalate(step.index, `${expected} / observed: ${observed}`);
+    }
+    if (disposition === "ambiguity") {
+      return escalate(step.index, `ambiguous: ${expected} / observed: ${observed}`);
+    }
+    return { status: "failure", step: step.index, expected, observed, evidence: evidenceRef };
+  }
+}
+
+/** Four outcomes, because "absent", "unparseable" and "ambiguous" drive
+ *  different arms and collapsing them loses the distinction. */
+export type CoerceResult =
+  | { ok: true; value: string | number }
+  | { ok: false; reason: "absent" | "unparseable" | "ambiguous" };
+
+/**
+ * Numeric coercion.
+ *
+ * `locale` states the separator convention explicitly. When absent we infer,
+ * and where inference is genuinely undecidable we REFUSE rather than guess —
+ * the same house style as Target.minConfidence. "1.234" is 1234 under grouping
+ * and 1.234 under a decimal point, and nothing in the string settles it.
+ *
+ * The rule that makes this decidable: a grouping run is ALWAYS exactly three
+ * digits. So a single separator followed by exactly three digits at the end is
+ * ambiguous; any other digit count is not.
+ */
+export function coerce(
+  raw: string | undefined,
+  as: "string" | "number" | "integer",
+  locale?: NumberLocale,
+): CoerceResult {
+  if (raw === undefined) return { ok: false, reason: "absent" };
+  const trimmed = raw.trim();
+
+  if (as === "string") {
+    return trimmed.length > 0
+      ? { ok: true, value: trimmed }
+      : { ok: false, reason: "absent" };
+  }
+
+  // Spaces (incl. NBSP and narrow NBSP) are ALWAYS grouping, never decimal.
+  const despaced = trimmed.replace(/[\s\u00a0\u202f]/g, "");
+  // Drop currency symbols and letters.
+  let t = despaced.replace(/[^0-9.,+-]/g, "");
+  if (t === "" || !/\d/.test(t)) {
+    return { ok: false, reason: trimmed.length === 0 ? "absent" : "unparseable" };
+  }
+
+  const lastDot = t.lastIndexOf(".");
+  const lastComma = t.lastIndexOf(",");
+
+  if (locale !== undefined) {
+    const decimal = locale === "dot_decimal" ? "." : ",";
+    const grouping = locale === "dot_decimal" ? "," : ".";
+    t = t.split(grouping).join("");
+    if (decimal === ",") t = t.replace(",", ".");
+  } else if (lastDot !== -1 && lastComma !== -1) {
+    // Both present: the rightmost is the decimal separator. Unambiguous.
+    const dotIsDecimal = lastDot > lastComma;
+    t = dotIsDecimal ? t.split(",").join("") : t.split(".").join("").replace(",", ".");
+  } else if (lastDot !== -1 || lastComma !== -1) {
+    const sep = lastDot !== -1 ? "." : ",";
+    const occurrences = t.split(sep).length - 1;
+    const tail = t.length - t.lastIndexOf(sep) - 1;
+    if (occurrences > 1) {
+      // "1.234.567" — repeated separators can only be grouping.
+      t = t.split(sep).join("");
+    } else if (tail === 3) {
+      // "1.234" / "1,234" — 1234 under grouping, 1.234 under a decimal point.
+      // Genuinely undecidable. Refuse.
+      return { ok: false, reason: "ambiguous" };
+    } else {
+      // Grouping runs are always exactly 3, so any other tail is a decimal.
+      t = sep === "," ? t.replace(",", ".") : t;
+    }
+  }
+
+  if (!/^[+-]?\d*\.?\d+$/.test(t)) return { ok: false, reason: "unparseable" };
+  const n = Number(t);
+  if (!Number.isFinite(n)) return { ok: false, reason: "unparseable" };
+  if (as === "integer" && !Number.isInteger(n)) return { ok: false, reason: "unparseable" };
+  return { ok: true, value: n };
+}

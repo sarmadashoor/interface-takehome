@@ -1,0 +1,140 @@
+[
+  {
+    "goal": "get_customer_summary",
+    "url": "http://localhost:8080/index.php?mainmenu=home",
+    "addressableBeforeFiltering": 374,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 254,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 4,
+      "commit_control": 3,
+      "row_link": 8,
+      "selection_control": 4,
+      "labelled_cell": 12,
+      "cell": 26,
+      "link": 75,
+      "other": 121
+    }
+  },
+  {
+    "goal": "get_customer_summary",
+    "url": "http://localhost:8080/societe/list.php",
+    "addressableBeforeFiltering": 501,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 381,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 20,
+      "commit_control": 5,
+      "row_link": 49,
+      "selection_control": 57,
+      "cell": 149,
+      "link": 6,
+      "other": 94
+    }
+  },
+  {
+    "goal": "get_customer_summary",
+    "url": "http://localhost:8080/societe/card.php?socid=32&save_lastsearch_values=1",
+    "addressableBeforeFiltering": 445,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 325,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 4,
+      "commit_control": 8,
+      "row_link": 38,
+      "labelled_cell": 80,
+      "cell": 86,
+      "link": 25,
+      "other": 83
+    }
+  },
+  {
+    "goal": "create_draft_invoice",
+    "url": "http://localhost:8080/compta/facture/card.php?action=[redacted-record-id]",
+    "addressableBeforeFiltering": 288,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 168,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 16,
+      "commit_control": 4,
+      "row_link": 3,
+      "selection_control": 6,
+      "labelled_cell": 15,
+      "cell": 33,
+      "link": 4,
+      "other": 86
+    }
+  },
+  {
+    "goal": "create_draft_invoice",
+    "url": "http://localhost:8080/compta/facture/card.php",
+    "addressableBeforeFiltering": 304,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 184,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 17,
+      "commit_control": 4,
+      "row_link": 5,
+      "selection_control": 8,
+      "labelled_cell": 16,
+      "cell": 35,
+      "link": 4,
+      "other": 94
+    }
+  },
+  {
+    "goal": "create_draft_invoice",
+    "url": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+    "addressableBeforeFiltering": 684,
+    "excludedAsChrome": 196,
+    "keptAfterFiltering": 488,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 28,
+      "commit_control": 30,
+      "row_link": 31,
+      "selection_control": 5,
+      "labelled_cell": 82,
+      "cell": 144,
+      "link": 19,
+      "other": 148
+    }
+  },
+  {
+    "goal": "create_draft_invoice",
+    "url": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+    "addressableBeforeFiltering": 579,
+    "excludedAsChrome": 120,
+    "keptAfterFiltering": 459,
+    "plannerCap": 120,
+    "stillExceedsCap": true,
+    "byTier": {
+      "document": 1,
+      "input_control": 24,
+      "commit_control": 5,
+      "row_link": 47,
+      "selection_control": 61,
+      "labelled_cell": 13,
+      "cell": 193,
+      "link": 5,
+      "other": 110
+    }
+  }
+]

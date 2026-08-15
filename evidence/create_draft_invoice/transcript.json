@@ -1,0 +1,398 @@
+{
+  "goalId": "create_draft_invoice",
+  "capabilityId": "dolibarr.create_draft_invoice",
+  "planner": "anthropic:claude-opus-5",
+  "startedAt": "2026-08-15T19:54:36.829Z",
+  "finishedAt": "2026-08-15T19:56:06.789Z",
+  "entryPath": "/compta/facture/card.php?action=create",
+  "entries": [
+    {
+      "iteration": 0,
+      "observedUrl": "http://localhost:8080/compta/facture/card.php?action=[redacted-record-id]",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 168,
+      "action": {
+        "kind": "select",
+        "value": {
+          "from": "input",
+          "name": "customerRef"
+        }
+      },
+      "rationale": "Select the third party to invoice in the required Customer field.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 288,
+        "excludedAsChrome": 120,
+        "kept": 168,
+        "byTier": {
+          "document": 1,
+          "input_control": 16,
+          "commit_control": 4,
+          "row_link": 3,
+          "selection_control": 6,
+          "labelled_cell": 15,
+          "cell": 33,
+          "link": 4,
+          "other": 86
+        }
+      },
+      "handle": "g2-37",
+      "observedSignals": [
+        {
+          "family": "dom_id",
+          "value": "socid"
+        },
+        {
+          "family": "dom_name",
+          "value": "socid"
+        },
+        {
+          "family": "label_proximity",
+          "labelText": "Customer"
+        },
+        {
+          "family": "structural_path",
+          "path": "select#socid"
+        },
+        {
+          "family": "coordinates",
+          "x": -9170,
+          "y": -9803
+        }
+      ],
+      "result": {
+        "ok": true
+      },
+      "urlAfter": "http://localhost:8080/compta/facture/card.php",
+      "evidenceFields": {
+        "stepIndex": 0,
+        "url": "http://localhost:8080/compta/facture/card.php?action=[redacted-record-id]",
+        "actionKind": "select",
+        "reason": "Select the third party to invoice in the required Customer field."
+      }
+    },
+    {
+      "iteration": 1,
+      "observedUrl": "http://localhost:8080/compta/facture/card.php",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 184,
+      "action": {
+        "kind": "click"
+      },
+      "rationale": "Submit the create-invoice form to save the draft invoice.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 304,
+        "excludedAsChrome": 120,
+        "kept": 184,
+        "byTier": {
+          "document": 1,
+          "input_control": 17,
+          "commit_control": 4,
+          "row_link": 5,
+          "selection_control": 8,
+          "labelled_cell": 16,
+          "cell": 35,
+          "link": 4,
+          "other": 94
+        }
+      },
+      "handle": "g4-158",
+      "observedSignals": [
+        {
+          "family": "dom_name",
+          "value": "save"
+        },
+        {
+          "family": "ax_role_name",
+          "role": "button",
+          "name": "[redacted-rendered-text]"
+        },
+        {
+          "family": "structural_path",
+          "path": "form#formtocreate > div.center:nth-of-type(2) > input.button:nth-of-type(1)"
+        },
+        {
+          "family": "coordinates",
+          "x": 877,
+          "y": 1106
+        }
+      ],
+      "result": {
+        "ok": true
+      },
+      "urlAfter": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "evidenceFields": {
+        "stepIndex": 1,
+        "url": "http://localhost:8080/compta/facture/card.php",
+        "actionKind": "click",
+        "reason": "Submit the create-invoice form to save the draft invoice."
+      }
+    },
+    {
+      "iteration": 2,
+      "observedUrl": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 488,
+      "action": {
+        "kind": "extract",
+        "into": "invoiceDate",
+        "coerce": "string"
+      },
+      "rationale": "Read the invoice date header field from the saved draft invoice card.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 684,
+        "excludedAsChrome": 196,
+        "kept": 488,
+        "byTier": {
+          "document": 1,
+          "input_control": 28,
+          "commit_control": 30,
+          "row_link": 31,
+          "selection_control": 5,
+          "labelled_cell": 82,
+          "cell": 144,
+          "link": 19,
+          "other": 148
+        }
+      },
+      "handle": "g6-51",
+      "observedSignals": [
+        {
+          "family": "ax_role_name",
+          "role": "cell",
+          "name": "[redacted-rendered-text]"
+        },
+        {
+          "family": "label_proximity",
+          "labelText": "Invoice date"
+        },
+        {
+          "family": "structural_path",
+          "path": "table.border > tbody > tr:nth-of-type(4) > td:nth-of-type(2)"
+        },
+        {
+          "family": "coordinates",
+          "x": 722,
+          "y": 422
+        }
+      ],
+      "result": {
+        "ok": true
+      },
+      "extractedInto": "invoiceDate",
+      "extractedOk": true,
+      "urlAfter": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "evidenceFields": {
+        "stepIndex": 2,
+        "url": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+        "actionKind": "extract",
+        "reason": "Read the invoice date header field from the saved draft invoice card."
+      }
+    },
+    {
+      "iteration": 3,
+      "observedUrl": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 488,
+      "action": {
+        "kind": "extract",
+        "into": "invoiceType",
+        "coerce": "string"
+      },
+      "rationale": "Read the invoice Type header field from the draft invoice card while looking for the reference element.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 684,
+        "excludedAsChrome": 196,
+        "kept": 488,
+        "byTier": {
+          "document": 1,
+          "input_control": 28,
+          "commit_control": 30,
+          "row_link": 31,
+          "selection_control": 5,
+          "labelled_cell": 82,
+          "cell": 144,
+          "link": 19,
+          "other": 148
+        }
+      },
+      "handle": "g8-30",
+      "observedSignals": [
+        {
+          "family": "ax_role_name",
+          "role": "cell",
+          "name": "[redacted-rendered-text]"
+        },
+        {
+          "family": "label_proximity",
+          "labelText": "Type"
+        },
+        {
+          "family": "structural_path",
+          "path": "table.border > tbody > tr:nth-of-type(1) > td.valuefield:nth-of-type(2)"
+        },
+        {
+          "family": "coordinates",
+          "x": 722,
+          "y": 299
+        }
+      ],
+      "result": {
+        "ok": true
+      },
+      "extractedInto": "invoiceType",
+      "extractedOk": true,
+      "urlAfter": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "evidenceFields": {
+        "stepIndex": 3,
+        "url": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+        "actionKind": "extract",
+        "reason": "Read the invoice Type header field from the draft invoice card while looking for the reference element."
+      }
+    },
+    {
+      "iteration": 4,
+      "observedUrl": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 488,
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/list.php?sortfield=f.rowid&sortorder=desc"
+      },
+      "rationale": "The invoice reference isn't exposed on the card observation, so open the invoice list sorted newest-first to read the new draft's reference.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 684,
+        "excludedAsChrome": 196,
+        "kept": 488,
+        "byTier": {
+          "document": 1,
+          "input_control": 28,
+          "commit_control": 30,
+          "row_link": 31,
+          "selection_control": 5,
+          "labelled_cell": 82,
+          "cell": 144,
+          "link": 19,
+          "other": 148
+        }
+      },
+      "result": {
+        "ok": true
+      },
+      "urlAfter": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+      "evidenceFields": {
+        "stepIndex": 4,
+        "url": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+        "actionKind": "navigate",
+        "reason": "The invoice reference isn't exposed on the card observation, so open the invoice list sorted newest-first to read the new draft's reference."
+      }
+    },
+    {
+      "iteration": 5,
+      "observedUrl": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 459,
+      "action": {
+        "kind": "extract",
+        "into": "invoiceRef",
+        "coerce": "string"
+      },
+      "rationale": "The first row of the newest-first invoice list is the just-created draft, so its Ref link gives the invoice reference.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 579,
+        "excludedAsChrome": 120,
+        "kept": 459,
+        "byTier": {
+          "document": 1,
+          "input_control": 24,
+          "commit_control": 5,
+          "row_link": 47,
+          "selection_control": 61,
+          "labelled_cell": 13,
+          "cell": 193,
+          "link": 5,
+          "other": 110
+        }
+      },
+      "handle": "g12-195",
+      "observedSignals": [
+        {
+          "family": "ax_role_name",
+          "role": "link",
+          "name": "[redacted-rendered-text]"
+        },
+        {
+          "family": "structural_path",
+          "path": "tbody > tr.nocellnopadd > td.nobordernopadding > a.classforajaxtooltip"
+        },
+        {
+          "family": "coordinates",
+          "x": 439,
+          "y": 312
+        }
+      ],
+      "result": {
+        "ok": true
+      },
+      "extractedInto": "invoiceRef",
+      "extractedOk": true,
+      "urlAfter": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+      "evidenceFields": {
+        "stepIndex": 5,
+        "url": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+        "actionKind": "extract",
+        "reason": "The first row of the newest-first invoice list is the just-created draft, so its Ref link gives the invoice reference."
+      }
+    },
+    {
+      "iteration": 6,
+      "observedUrl": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+      "observedTitle": "[redacted-page-title]",
+      "elementsSeen": 459,
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/card.php?facid=471"
+      },
+      "rationale": "Return to the draft invoice card to read the remaining header field (third party/customer) for the created invoice.",
+      "dispatched": true,
+      "perception": {
+        "addressable": 579,
+        "excludedAsChrome": 120,
+        "kept": 459,
+        "byTier": {
+          "document": 1,
+          "input_control": 24,
+          "commit_control": 5,
+          "row_link": 47,
+          "selection_control": 61,
+          "labelled_cell": 13,
+          "cell": 193,
+          "link": 5,
+          "other": 110
+        }
+      },
+      "result": {
+        "ok": true
+      },
+      "urlAfter": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+      "evidenceFields": {
+        "stepIndex": 6,
+        "url": "http://localhost:8080/compta/facture/list.php?sortfield=[redacted-record-id]&sortorder=[redacted-record-id]",
+        "actionKind": "navigate",
+        "reason": "Return to the draft invoice card to read the remaining header field (third party/customer) for the created invoice."
+      }
+    }
+  ],
+  "stop": {
+    "reason": "goal_met",
+    "atIteration": 7,
+    "detail": "Capture the remaining header field (payment due date) from the draft invoice card, completing the read-back of reference and header fields."
+  },
+  "finalUrl": "http://localhost:8080/compta/facture/card.php?facid=[redacted-record-id]",
+  "rejectedProposals": []
+}

@@ -1,0 +1,32 @@
+{
+  "profile": "dolibarr",
+  "versionObserved": "23.0.3",
+  "watchers": [
+    {
+      "name": "session_expired",
+      "classify": "hard_failure"
+    },
+    {
+      "name": "login_page_reached",
+      "classify": "hard_failure"
+    },
+    {
+      "name": "permission_denied",
+      "classify": "business_outcome",
+      "outcomeCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "transient_server_error",
+      "classify": "recoverable"
+    },
+    {
+      "name": "no_matching_record",
+      "classify": "business_outcome",
+      "outcomeCode": "NOT_FOUND"
+    }
+  ],
+  "injectedInto": [
+    "dolibarr.get_customer_summary",
+    "dolibarr.create_draft_invoice"
+  ]
+}

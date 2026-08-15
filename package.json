@@ -1,0 +1,29 @@
+{
+  "name": "interface-takehome",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "Domain core for capability discovery + replay. Hexagonal; src/domain is I/O-free.",
+  "scripts": {
+    "lint": "depcruise src test tools --config .dependency-cruiser.cjs",
+    "lint:graph": "depcruise src --config .dependency-cruiser.cjs --output-type dot",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.adapters.json",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "dependency-cruiser": "^16.3.10",
+    "playwright": "^1.62.1",
+    "tsx": "^4.23.12",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  }
+}

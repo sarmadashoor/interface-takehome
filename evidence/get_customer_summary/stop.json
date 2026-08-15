@@ -1,0 +1,5 @@
+{
+  "reason": "goal_met",
+  "atIteration": 7,
+  "detail": "Extract the third-party's nature/name identifying cell to complete the set of identifying fields read from the card."
+}

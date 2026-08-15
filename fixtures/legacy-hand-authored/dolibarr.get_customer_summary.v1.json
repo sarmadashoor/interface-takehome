@@ -1,0 +1,525 @@
+{
+  "schema": "capability/v1",
+  "id": "dolibarr.get_customer_summary",
+  "version": 1,
+  "title": "Get customer summary",
+  "description": "Look up a customer (third party) by its reference and return the registered name, town, the number of open customer invoices, and the total outstanding amount excluding tax. Returns outcome NOT_FOUND when no third party matches the reference, and PERMISSION_DENIED when the calling account may not read third parties.",
+  "app": {
+    "product": "dolibarr",
+    "versionObserved": "23.0.3",
+    "entryPath": "/societe/list.php"
+  },
+  "contract": {
+    "inputs": {
+      "customerRef": {
+        "type": "string",
+        "required": true,
+        "description": "Third-party reference or name fragment to search for, e.g. \"aaa\".",
+        "sensitivity": "internal",
+        "pattern": "^[\\w .,'&-]{1,64}$"
+      }
+    },
+    "outputs": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "description": "Registered third-party name as shown on the customer card.",
+        "sensitivity": "internal"
+      },
+      "town": {
+        "type": "string",
+        "required": false,
+        "description": "Town from the third-party address block.",
+        "sensitivity": "internal"
+      },
+      "openInvoiceCount": {
+        "type": "integer",
+        "required": true,
+        "description": "Number of customer invoices not fully paid.",
+        "sensitivity": "internal",
+        "minimum": 0
+      },
+      "outstandingHT": {
+        "type": "number",
+        "required": true,
+        "description": "Total outstanding amount excluding tax, in the company currency.",
+        "sensitivity": "internal",
+        "minimum": 0
+      }
+    },
+    "outcomes": [
+      {
+        "code": "NOT_FOUND",
+        "description": "No third party matches the supplied reference. The caller should confirm the reference rather than retry."
+      },
+      {
+        "code": "PERMISSION_DENIED",
+        "description": "The account may not read third parties. The caller should escalate to a supervisor to obtain access; this is not a defect."
+      }
+    ],
+    "risk": "read"
+  },
+  "steps": [
+    {
+      "index": 0,
+      "intent": "Open the third-party list",
+      "action": {
+        "kind": "navigate",
+        "path": "/societe/list.php"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/list.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500
+      }
+    },
+    {
+      "index": 1,
+      "intent": "Type the customer reference into the name filter",
+      "action": {
+        "kind": "fill",
+        "value": {
+          "from": "input",
+          "name": "customerRef"
+        }
+      },
+      "target": {
+        "description": "the Name filter input in the third-party list header row",
+        "candidates": [
+          {
+            "id": "dom_name_1",
+            "family": "dom_name",
+            "value": "search_nom",
+            "confidence": 0.95,
+            "stability": "stable",
+            "note": "Server-rendered filter name from PHP source; stable across rows, sessions and restarts (spike-ax §4.5: zero generated identifiers observed)."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Name",
+            "confidence": 0.55,
+            "stability": "stable",
+            "note": "Column header text; unique within the filter row but repeated elsewhere on the page."
+          },
+          {
+            "id": "coordinates_1",
+            "family": "coordinates",
+            "x": 300,
+            "y": 214,
+            "confidence": 0.8,
+            "stability": "positional",
+            "note": "Last-resort only. Downweighted hard: any column reorder or theme change invalidates it."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/list.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 2,
+      "intent": "Submit the filter",
+      "action": {
+        "kind": "click"
+      },
+      "target": {
+        "description": "the search/refresh button in the list filter row",
+        "candidates": [
+          {
+            "id": "dom_name_1",
+            "family": "dom_name",
+            "value": "button_search",
+            "confidence": 0.93,
+            "stability": "stable",
+            "note": "Hand-written submit name in PHP source."
+          },
+          {
+            "id": "ax_role_name_1",
+            "family": "ax_role_name",
+            "role": "button",
+            "name": "Search",
+            "confidence": 0.6,
+            "stability": "stable",
+            "note": "AX name resolves from the value attribute here, so it is label-derived rather than value-derived."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/list.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 750
+      }
+    },
+    {
+      "index": 3,
+      "intent": "Open the matching third-party card",
+      "action": {
+        "kind": "click"
+      },
+      "target": {
+        "description": "the third-party name link in the first result row",
+        "candidates": [
+          {
+            "id": "structural_path_1",
+            "family": "structural_path",
+            "path": "table.liste > tr.oddeven:nth-of-type(1) > td:nth-of-type(2) > a",
+            "confidence": 0.7,
+            "stability": "positional",
+            "note": "Row position is the only structural handle; downweighted because any sort or filter change moves it."
+          },
+          {
+            "id": "ax_role_name_1",
+            "family": "ax_role_name",
+            "role": "link",
+            "name": "aaa",
+            "confidence": 0.6,
+            "stability": "value_derived",
+            "note": "spike-ax §4.2: list link names are the row's own data and are truncated with an ellipsis (15 such names on this page); 'Open' appears 23x and 'C' 23x. Name-keyed targeting here is ambiguous by construction."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Name",
+            "confidence": 0.4,
+            "stability": "stable",
+            "note": "Column association only; cannot disambiguate between rows."
+          }
+        ],
+        "resolution": "require_consensus",
+        "minConfidence": 0.55
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/card.php?socid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 4,
+      "intent": "Read the registered name",
+      "action": {
+        "kind": "extract",
+        "into": "name",
+        "coerce": "string"
+      },
+      "target": {
+        "description": "the third-party name in the card header",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "thirdpartyname",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Server-rendered id on the card header."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Name",
+            "confidence": 0.6,
+            "stability": "stable",
+            "note": "Sibling-cell label from the legacy <td>Label</td><td>value</td> layout (spike-ax §4.3)."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/card.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 5,
+      "intent": "Read the town",
+      "action": {
+        "kind": "extract",
+        "into": "town",
+        "coerce": "string"
+      },
+      "target": {
+        "description": "the Town value in the address block",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "town",
+            "confidence": 0.88,
+            "stability": "stable",
+            "note": "Server-rendered id."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Town",
+            "confidence": 0.65,
+            "stability": "stable",
+            "note": "Sibling-cell label; the AX tree supplies no name here (spike-ax §4.3)."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/card.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 6,
+      "intent": "Read the count of unpaid customer invoices",
+      "action": {
+        "kind": "extract",
+        "into": "openInvoiceCount",
+        "coerce": "integer"
+      },
+      "target": {
+        "description": "the unpaid-invoice count in the customer summary box",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "customer_open_invoices_count",
+            "confidence": 0.85,
+            "stability": "stable",
+            "note": "Server-rendered id in the summary widget."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Unpaid customer invoices",
+            "confidence": 0.7,
+            "stability": "stable",
+            "note": "Label text in the summary block."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/card.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 7,
+      "intent": "Read the outstanding amount excluding tax",
+      "action": {
+        "kind": "extract",
+        "into": "outstandingHT",
+        "coerce": "number",
+        "locale": "dot_decimal"
+      },
+      "target": {
+        "description": "the outstanding amount (excl. tax) in the customer summary box",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "customer_outstanding_ht",
+            "confidence": 0.85,
+            "stability": "stable",
+            "note": "Server-rendered id in the summary widget."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Outstanding amount",
+            "confidence": 0.7,
+            "stability": "stable",
+            "note": "Label text in the summary block."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "societe/card.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    }
+  ],
+  "checkpoint": [
+    {
+      "kind": "path_matches",
+      "pattern": "societe/card.php?socid=:id"
+    },
+    {
+      "kind": "element_present",
+      "target": {
+        "description": "the third-party card header, confirming a record is open",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "thirdpartyname",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Present only on a loaded third-party card."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      }
+    }
+  ],
+  "watchers": [
+    {
+      "name": "no_matching_third_party",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the empty-result row in the third-party list",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "list_empty_row",
+              "confidence": 0.85,
+              "stability": "stable",
+              "note": "Server-rendered empty-state row."
+            },
+            {
+              "id": "label_proximity_1",
+              "family": "label_proximity",
+              "labelText": "No record found",
+              "confidence": 0.7,
+              "stability": "stable",
+              "note": "Dolibarr empty-state string."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.6
+        },
+        "pattern": "No record found"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "NOT_FOUND"
+    },
+    {
+      "name": "permission_denied",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the Dolibarr access-forbidden error box",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "errordiv",
+              "confidence": 0.85,
+              "stability": "stable",
+              "note": "Dolibarr renders errors into a stable container id."
+            },
+            {
+              "id": "ax_role_name_1",
+              "family": "ax_role_name",
+              "role": "alert",
+              "name": "Error",
+              "confidence": 0.6,
+              "stability": "stable",
+              "note": "Role/name from the error banner."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.6
+        },
+        "pattern": "(Access denied|You do not have permission|ErrorForbidden)"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "transient_server_error",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "a 5xx / gateway error page body",
+          "candidates": [
+            {
+              "id": "structural_path_1",
+              "family": "structural_path",
+              "path": "body > h1",
+              "confidence": 0.75,
+              "stability": "positional",
+              "note": "Error pages are not Dolibarr-rendered, so no stable id exists; positional is all there is. Downweighted accordingly."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.1
+        },
+        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out)"
+      },
+      "classify": "recoverable",
+      "recovery": {
+        "action": {
+          "kind": "navigate",
+          "path": "/societe/list.php"
+        },
+        "maxAttempts": 3,
+        "onExhausted": "escalate"
+      }
+    },
+    {
+      "name": "session_expired",
+      "detect": {
+        "kind": "path_matches",
+        "pattern": "index.php?mainmenu=login"
+      },
+      "classify": "hard_failure",
+      "escalate": true
+    }
+  ],
+  "provenance": {
+    "discoveredAt": "2026-08-14T18:00:00.000Z",
+    "runId": "hand-authored-fixture-001",
+    "model": "none (hand-authored)",
+    "compilerVersion": "0.0.0-fixture",
+    "humanEdited": true
+  },
+  "approval": "approved"
+}

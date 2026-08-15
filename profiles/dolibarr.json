@@ -1,0 +1,168 @@
+{
+  "schema": "app-profile/v1",
+  "product": "dolibarr",
+  "versionObserved": "23.0.3",
+  "watchers": [
+    {
+      "name": "session_expired",
+      "detect": {
+        "kind": "element_present",
+        "target": {
+          "description": "the login username field, present whenever the session has lapsed",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "username",
+              "confidence": 0.95,
+              "stability": "stable",
+              "note": "OBSERVED LIVE. The decisive correction to the hand-authored fixture: on Dolibarr the URL does NOT change when a session expires — a request to /societe/list.php while logged out still shows that URL and silently renders the login form. A path-based session detector therefore never fires. The presence of the login form is the only reliable signal."
+            },
+            {
+              "id": "dom_name_1",
+              "family": "dom_name",
+              "value": "username",
+              "confidence": 0.9,
+              "stability": "stable",
+              "note": "OBSERVED LIVE alongside the id; corroborates without adding a second failure mode."
+            },
+            {
+              "id": "ax_role_name_1",
+              "family": "ax_role_name",
+              "role": "textbox",
+              "name": "Login",
+              "confidence": 0.6,
+              "stability": "stable",
+              "note": "OBSERVED LIVE. The login form is one of the few places Dolibarr supplies a real accessible name (spike-ax: 16 of 23 form inputs have none), so ax is usable here specifically."
+            }
+          ],
+          "resolution": "require_consensus",
+          "minConfidence": 0.6
+        }
+      },
+      "classify": "hard_failure",
+      "escalate": true
+    },
+    {
+      "name": "login_page_reached",
+      "detect": {
+        "kind": "path_matches",
+        "pattern": "index.php?mainmenu=login"
+      },
+      "classify": "hard_failure",
+      "escalate": true
+    },
+    {
+      "name": "permission_denied",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the page body, used to scan for Dolibarr's access-denied text",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "mainbody",
+              "confidence": 0.9,
+              "stability": "stable",
+              "note": "OBSERVED LIVE: Dolibarr wraps every rendered page in body#mainbody, so this resolves on any authenticated page and lets the text pattern do the discrimination."
+            },
+            {
+              "id": "structural_path_1",
+              "family": "structural_path",
+              "path": "body",
+              "confidence": 0.5,
+              "stability": "positional",
+              "note": "Fallback for a non-Dolibarr-rendered error page, which has no #mainbody. Positional, so downweighted; present only so the watcher is evaluable off the happy path."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.3
+        },
+        "pattern": "(Access denied|You do not have permission|ErrorForbidden|Forbidden)"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "transient_server_error",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the page body, used to scan for a gateway or 5xx error",
+          "candidates": [
+            {
+              "id": "structural_path_1",
+              "family": "structural_path",
+              "path": "body",
+              "confidence": 0.6,
+              "stability": "positional",
+              "note": "A 5xx page is served by Apache, not Dolibarr, so it carries no #mainbody and no server-rendered ids at all. 'body' is the only handle that exists; the adapter's ADDRESSABLE selector includes body specifically so this watcher is evaluable."
+            },
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "mainbody",
+              "confidence": 0.7,
+              "stability": "stable",
+              "note": "Covers the case where Dolibarr itself renders a 500 inside its own chrome."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.1
+        },
+        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out|Internal Server Error)"
+      },
+      "classify": "recoverable",
+      "recovery": {
+        "action": {
+          "kind": "waitFor"
+        },
+        "maxAttempts": 3,
+        "onExhausted": "escalate"
+      }
+    },
+    {
+      "name": "no_matching_record",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the empty-result row Dolibarr renders in a filtered list",
+          "candidates": [
+            {
+              "id": "structural_path_1",
+              "family": "structural_path",
+              "path": "div.div-table-responsive:nth-of-type(2) > table.tagtable > tbody > tr:nth-of-type(3)",
+              "confidence": 0.7,
+              "stability": "positional",
+              "note": "OBSERVED LIVE by filtering the third-party list to a nonsense name. Dolibarr gives the empty-state row no id and no class of its own, so a positional path is the only handle — downweighted accordingly, and the reason minConfidence sits low. This is the weakest watcher in the profile and the first one that will break on a layout change."
+            },
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "mainbody",
+              "confidence": 0.6,
+              "stability": "stable",
+              "note": "Broader fallback: scan the whole page body for the empty-state string. Less precise but survives a table-layout change."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.1
+        },
+        "pattern": "No record found"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "NOT_FOUND"
+    }
+  ],
+  "outcomes": [
+    {
+      "code": "NOT_FOUND",
+      "description": "No record matches the supplied reference. The caller should confirm the reference rather than retry."
+    },
+    {
+      "code": "PERMISSION_DENIED",
+      "description": "The account lacks the right for this operation. The caller should escalate to a supervisor to obtain access; this is not a defect."
+    }
+  ]
+}

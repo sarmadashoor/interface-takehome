@@ -1,0 +1,41 @@
+{
+  "goal": "create_draft_invoice",
+  "discovery": {
+    "model": "claude-opus-5",
+    "rateTableCapturedAt": "2026-08-14",
+    "rateKnown": true,
+    "usage": {
+      "requests": 8,
+      "inputTokens": 107375,
+      "outputTokens": 3296,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0
+    },
+    "usd": {
+      "input": 0.536875,
+      "output": 0.0824,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "total": 0.619275
+    }
+  },
+  "replay": {
+    "model": "(none — replay makes no model calls)",
+    "rateTableCapturedAt": "2026-08-14",
+    "rateKnown": true,
+    "usage": {
+      "requests": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0
+    },
+    "usd": {
+      "input": 0,
+      "output": 0,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "total": 0
+    }
+  }
+}

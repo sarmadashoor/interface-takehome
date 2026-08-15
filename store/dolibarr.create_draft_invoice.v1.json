@@ -1,0 +1,479 @@
+{
+  "schema": "capability/v1",
+  "id": "dolibarr.create_draft_invoice",
+  "version": 1,
+  "title": "Create draft customer invoice",
+  "description": "Create a DRAFT customer invoice for a third party and read back its reference and header fields. The invoice is left in draft and is not validated, so nothing is posted to accounting.",
+  "app": {
+    "product": "dolibarr",
+    "versionObserved": "23.0.3",
+    "entryPath": "/compta/facture/card.php?action=create"
+  },
+  "contract": {
+    "inputs": {
+      "customerRef": {
+        "type": "string",
+        "required": true,
+        "description": "Third-party to invoice.",
+        "sensitivity": "internal"
+      }
+    },
+    "outputs": {
+      "invoiceRef": {
+        "type": "string",
+        "required": true,
+        "description": "Provisional invoice reference assigned while the invoice is a draft.",
+        "sensitivity": "internal"
+      },
+      "invoiceType": {
+        "type": "string",
+        "required": true,
+        "description": "Invoice type as displayed.",
+        "sensitivity": "public"
+      },
+      "invoiceDate": {
+        "type": "string",
+        "required": true,
+        "description": "Invoice date as displayed.",
+        "sensitivity": "public"
+      }
+    },
+    "outcomes": [
+      {
+        "code": "NOT_FOUND",
+        "description": "The customer could not be resolved."
+      },
+      {
+        "code": "PERMISSION_DENIED",
+        "description": "The account may not create invoices; escalate to a supervisor."
+      }
+    ],
+    "risk": "reversible_write"
+  },
+  "steps": [
+    {
+      "index": 0,
+      "intent": "Select the third party to invoice in the required Customer field.",
+      "action": {
+        "kind": "select",
+        "value": {
+          "from": "input",
+          "name": "customerRef"
+        }
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/card.php"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "target": {
+        "description": "the \"Customer\" field or value",
+        "candidates": [
+          {
+            "family": "dom_id",
+            "value": "socid",
+            "id": "dom_id_1",
+            "confidence": 0.95,
+            "stability": "stable",
+            "note": "Server-rendered id. spike-ax measured 0 of ~400 interactive elements carrying a generated or positional identifier on this product, so an id present here is hand-written in PHP and stable across rows, sessions, restarts and value changes. Stability=stable: server-rendered identifier or static label text. Confidence 0.95 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "dom_name",
+            "value": "socid",
+            "id": "dom_name_1",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Server-rendered form field name, same provenance and stability as the id. Slightly lower prior only because a name is shared across a radio group by design, so it identifies a group more often than an element. Stability=stable: server-rendered identifier or static label text. Confidence 0.9 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "label_proximity",
+            "labelText": "Customer",
+            "id": "label_proximity_1",
+            "confidence": 0.65,
+            "stability": "stable",
+            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "structural_path",
+            "path": "select#socid",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.57
+      }
+    },
+    {
+      "index": 1,
+      "intent": "Submit the create-invoice form to save the draft invoice.",
+      "action": {
+        "kind": "click"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/card.php?facid=:value"
+        }
+      ],
+      "idempotent": false,
+      "onFail": "fail",
+      "target": {
+        "description": "the form field named \"save\"",
+        "candidates": [
+          {
+            "family": "dom_name",
+            "value": "save",
+            "id": "dom_name_1",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Server-rendered form field name, same provenance and stability as the id. Slightly lower prior only because a name is shared across a radio group by design, so it identifies a group more often than an element. Stability=stable: server-rendered identifier or static label text. Confidence 0.9 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "structural_path",
+            "path": "form#formtocreate > div.center:nth-of-type(2) > input.button:nth-of-type(1)",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "ax_role_name",
+            "role": "button",
+            "name": "Create draft",
+            "id": "ax_role_name_1",
+            "confidence": 0.5,
+            "stability": "stable",
+            "note": "Accessibility role and name. Downweighted on this product: spike-ax found only ~32% of real nodes carry a usable name, 90% of those are ambiguous on list pages, and select2 names comboboxes by their CURRENT VALUE rather than their label. Stability=stable: accessible name differs from the element's rendered value, so it reads as a label. Confidence 0.5 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.54
+      }
+    },
+    {
+      "index": 2,
+      "intent": "Read the invoice date header field from the saved draft invoice card.",
+      "action": {
+        "kind": "extract",
+        "into": "invoiceDate",
+        "coerce": "string"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/card.php?facid=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "target": {
+        "description": "the \"Invoice date\" field or value",
+        "candidates": [
+          {
+            "family": "label_proximity",
+            "labelText": "Invoice date",
+            "id": "label_proximity_1",
+            "confidence": 0.65,
+            "stability": "stable",
+            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "structural_path",
+            "path": "table.border > tbody > tr:nth-of-type(4) > td:nth-of-type(2)",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "require_consensus",
+        "minConfidence": 0.39
+      }
+    },
+    {
+      "index": 3,
+      "intent": "Read the invoice Type header field from the draft invoice card while looking for the reference element.",
+      "action": {
+        "kind": "extract",
+        "into": "invoiceType",
+        "coerce": "string"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/card.php?facid=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "target": {
+        "description": "the \"Type\" field or value",
+        "candidates": [
+          {
+            "family": "label_proximity",
+            "labelText": "Type",
+            "id": "label_proximity_1",
+            "confidence": 0.65,
+            "stability": "stable",
+            "note": "Visible label taken from the sibling cell of the enclosing row — Dolibarr's legacy <td>Label</td><td>value</td> layout. On this product this beats the accessibility tree, which supplies no name for 16 of 23 form inputs. Stability=stable: sibling-cell label text differs from the element's value, so it reads as a field label. Confidence 0.65 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          },
+          {
+            "family": "structural_path",
+            "path": "table.border > tbody > tr:nth-of-type(1) > td.valuefield:nth-of-type(2)",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "require_consensus",
+        "minConfidence": 0.39
+      }
+    },
+    {
+      "index": 4,
+      "intent": "The invoice reference isn't exposed on the card observation, so open the invoice list sorted newest-first to read the new draft's reference.",
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/list.php?sortfield=f.rowid&sortorder=desc"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/list.php?sortfield=:value&sortorder=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500
+      }
+    },
+    {
+      "index": 5,
+      "intent": "The first row of the newest-first invoice list is the just-created draft, so its Ref link gives the invoice reference.",
+      "action": {
+        "kind": "extract",
+        "into": "invoiceRef",
+        "coerce": "string"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/list.php?sortfield=:value&sortorder=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "target": {
+        "description": "the element acted on at step 5",
+        "candidates": [
+          {
+            "family": "structural_path",
+            "path": "tbody > tr.nocellnopadd > td.nobordernopadding > a.classforajaxtooltip",
+            "id": "structural_path_1",
+            "confidence": 0.55,
+            "stability": "positional",
+            "note": "Positional path. The only handle available for elements the server gives no identifier, notably list rows and display cells. Breaks on any sort, filter, or column change. Stability=positional: a structural path encodes sibling order, so any reordering invalidates it. Confidence 0.55 is the family prior; the resolver applies the stability and adapter-family weights on top."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.33
+      }
+    },
+    {
+      "index": 6,
+      "intent": "Return to the draft invoice card to read the remaining header field (third party/customer) for the created invoice.",
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/card.php?facid=471"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "/compta/facture/card.php?facid=:value"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500
+      }
+    }
+  ],
+  "checkpoint": [
+    {
+      "kind": "path_matches",
+      "pattern": "/compta/facture/card.php?facid=:value"
+    }
+  ],
+  "watchers": [
+    {
+      "name": "session_expired",
+      "detect": {
+        "kind": "element_present",
+        "target": {
+          "description": "the login username field, present whenever the session has lapsed",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "confidence": 0.95,
+              "stability": "stable",
+              "note": "OBSERVED LIVE. The decisive correction to the hand-authored fixture: on Dolibarr the URL does NOT change when a session expires — a request to /societe/list.php while logged out still shows that URL and silently renders the login form. A path-based session detector therefore never fires. The presence of the login form is the only reliable signal.",
+              "family": "dom_id",
+              "value": "username"
+            },
+            {
+              "id": "dom_name_1",
+              "confidence": 0.9,
+              "stability": "stable",
+              "note": "OBSERVED LIVE alongside the id; corroborates without adding a second failure mode.",
+              "family": "dom_name",
+              "value": "username"
+            },
+            {
+              "id": "ax_role_name_1",
+              "confidence": 0.6,
+              "stability": "stable",
+              "note": "OBSERVED LIVE. The login form is one of the few places Dolibarr supplies a real accessible name (spike-ax: 16 of 23 form inputs have none), so ax is usable here specifically.",
+              "family": "ax_role_name",
+              "role": "textbox",
+              "name": "Login"
+            }
+          ],
+          "resolution": "require_consensus",
+          "minConfidence": 0.6
+        }
+      },
+      "classify": "hard_failure",
+      "escalate": true
+    },
+    {
+      "name": "login_page_reached",
+      "detect": {
+        "kind": "path_matches",
+        "pattern": "index.php?mainmenu=login"
+      },
+      "classify": "hard_failure",
+      "escalate": true
+    },
+    {
+      "name": "permission_denied",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the page body, used to scan for Dolibarr's access-denied text",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "confidence": 0.9,
+              "stability": "stable",
+              "note": "OBSERVED LIVE: Dolibarr wraps every rendered page in body#mainbody, so this resolves on any authenticated page and lets the text pattern do the discrimination.",
+              "family": "dom_id",
+              "value": "mainbody"
+            },
+            {
+              "id": "structural_path_1",
+              "confidence": 0.5,
+              "stability": "positional",
+              "note": "Fallback for a non-Dolibarr-rendered error page, which has no #mainbody. Positional, so downweighted; present only so the watcher is evaluable off the happy path.",
+              "family": "structural_path",
+              "path": "body"
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.3
+        },
+        "pattern": "(Access denied|You do not have permission|ErrorForbidden|Forbidden)"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "transient_server_error",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the page body, used to scan for a gateway or 5xx error",
+          "candidates": [
+            {
+              "id": "structural_path_1",
+              "confidence": 0.6,
+              "stability": "positional",
+              "note": "A 5xx page is served by Apache, not Dolibarr, so it carries no #mainbody and no server-rendered ids at all. 'body' is the only handle that exists; the adapter's ADDRESSABLE selector includes body specifically so this watcher is evaluable.",
+              "family": "structural_path",
+              "path": "body"
+            },
+            {
+              "id": "dom_id_1",
+              "confidence": 0.7,
+              "stability": "stable",
+              "note": "Covers the case where Dolibarr itself renders a 500 inside its own chrome.",
+              "family": "dom_id",
+              "value": "mainbody"
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.1
+        },
+        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out|Internal Server Error)"
+      },
+      "classify": "recoverable",
+      "recovery": {
+        "action": {
+          "kind": "waitFor"
+        },
+        "maxAttempts": 3,
+        "onExhausted": "escalate"
+      }
+    },
+    {
+      "name": "no_matching_record",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the empty-result row Dolibarr renders in a filtered list",
+          "candidates": [
+            {
+              "id": "structural_path_1",
+              "confidence": 0.7,
+              "stability": "positional",
+              "note": "OBSERVED LIVE by filtering the third-party list to a nonsense name. Dolibarr gives the empty-state row no id and no class of its own, so a positional path is the only handle — downweighted accordingly, and the reason minConfidence sits low. This is the weakest watcher in the profile and the first one that will break on a layout change.",
+              "family": "structural_path",
+              "path": "div.div-table-responsive:nth-of-type(2) > table.tagtable > tbody > tr:nth-of-type(3)"
+            },
+            {
+              "id": "dom_id_1",
+              "confidence": 0.6,
+              "stability": "stable",
+              "note": "Broader fallback: scan the whole page body for the empty-state string. Less precise but survives a table-layout change.",
+              "family": "dom_id",
+              "value": "mainbody"
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.1
+        },
+        "pattern": "No record found"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "NOT_FOUND"
+    }
+  ],
+  "provenance": {
+    "discoveredAt": "2026-08-15T19:54:36.829Z",
+    "runId": "create_draft_invoice",
+    "model": "anthropic:claude-opus-5",
+    "compilerVersion": "flow-compiler/0.1.0",
+    "humanEdited": false
+  },
+  "approval": "draft"
+}

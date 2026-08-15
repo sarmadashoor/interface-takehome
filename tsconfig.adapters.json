@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // DOM types are needed for page.evaluate callbacks, which run in the
+    // browser. They are scoped to THIS project deliberately: the base tsconfig
+    // has no DOM lib, so src/domain cannot so much as name `document`. That is
+    // a second, independent guard alongside the dependency-cruiser import rule.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["src/adapters/**/*.ts", "tools/**/*.ts", "src/domain/**/*.ts"]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "goal": "create_draft_invoice",
+    "mode": "unattended",
+    "iteration": 0,
+    "actionKind": "navigate",
+    "kind": "policy",
+    "reason": "risk \"reversible_write\" requires approval === \"approved\" for unattended operation (is \"draft\")"
+  }
+]

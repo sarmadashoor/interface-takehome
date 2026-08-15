@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.log
+
+# Credentials. Nothing in this repo reads a .env — the tools take
+# DOLIBARR_USER / DOLIBARR_PASS and ANTHROPIC_API_KEY from the environment, and
+# the key lives in ~/.anthropic-env (mode 600) outside the tree. These patterns
+# are here so that a future convenience file cannot be committed by accident.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+*credentials*.json
+.anthropic-env
+
+# Scratch. probe-*.tmp.ts were throwaway measurement scripts for the perception
+# work; they imported playwright from the repo root and are not part of it.
+*.tmp.ts

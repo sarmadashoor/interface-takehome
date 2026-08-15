@@ -1,0 +1,673 @@
+{
+  "schema": "capability/v1",
+  "id": "dolibarr.create_draft_invoice",
+  "version": 1,
+  "title": "Create draft customer invoice",
+  "description": "Create a DRAFT customer invoice for a third party with a single product line of the given quantity, and return its reference, id, status, total excluding tax, and line count. The invoice is left in draft; it is NOT validated, so nothing is posted to accounting. Returns NOT_FOUND when the customer or product cannot be resolved, and PERMISSION_DENIED when the account may not create invoices.",
+  "app": {
+    "product": "dolibarr",
+    "versionObserved": "23.0.3",
+    "entryPath": "/compta/facture/card.php?action=create"
+  },
+  "contract": {
+    "inputs": {
+      "customerRef": {
+        "type": "string",
+        "required": true,
+        "description": "Third-party reference or name fragment to invoice.",
+        "sensitivity": "internal",
+        "pattern": "^[\\w .,'&-]{1,64}$"
+      },
+      "productRef": {
+        "type": "string",
+        "required": true,
+        "description": "Product or service reference to place on the single invoice line.",
+        "sensitivity": "internal",
+        "pattern": "^[\\w .,'&-]{1,64}$"
+      },
+      "qty": {
+        "type": "number",
+        "required": true,
+        "description": "Quantity for the invoice line.",
+        "sensitivity": "public",
+        "minimum": 0.0001,
+        "maximum": 1000000
+      }
+    },
+    "outputs": {
+      "invoiceRef": {
+        "type": "string",
+        "required": true,
+        "description": "Provisional invoice reference, e.g. \"(PROV460)\" while the invoice is a draft.",
+        "sensitivity": "internal"
+      },
+      "invoiceId": {
+        "type": "integer",
+        "required": true,
+        "description": "Numeric invoice id from the card URL (facid).",
+        "sensitivity": "internal",
+        "minimum": 1
+      },
+      "status": {
+        "type": "string",
+        "required": true,
+        "description": "Invoice status as displayed; expected to read Draft for this capability.",
+        "sensitivity": "public"
+      },
+      "totalHT": {
+        "type": "number",
+        "required": true,
+        "description": "Invoice total excluding tax.",
+        "sensitivity": "internal",
+        "minimum": 0
+      },
+      "lineCount": {
+        "type": "integer",
+        "required": true,
+        "description": "Number of lines on the invoice. Must be at least 1; a zero-line draft is a real reachable state and is treated as failure.",
+        "sensitivity": "public",
+        "minimum": 0
+      }
+    },
+    "outcomes": [
+      {
+        "code": "NOT_FOUND",
+        "description": "The customer or the product could not be resolved. The caller should confirm the references rather than retry."
+      },
+      {
+        "code": "PERMISSION_DENIED",
+        "description": "The account may not create customer invoices. The caller should escalate to a supervisor to obtain the right; this is not a defect."
+      }
+    ],
+    "risk": "reversible_write"
+  },
+  "steps": [
+    {
+      "index": 0,
+      "intent": "Open the new-invoice form",
+      "action": {
+        "kind": "navigate",
+        "path": "/compta/facture/card.php?action=create"
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?action=create"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail",
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500
+      }
+    },
+    {
+      "index": 1,
+      "intent": "Choose the customer",
+      "action": {
+        "kind": "select",
+        "value": {
+          "from": "input",
+          "name": "customerRef"
+        }
+      },
+      "target": {
+        "description": "the Customer third-party select on the new-invoice form",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "socid",
+            "confidence": 0.95,
+            "stability": "stable",
+            "note": "Hand-written server-rendered id. spike-ax §4.5: this is the ONLY reliable handle here — the native select is select2-hidden and carries no accessible name."
+          },
+          {
+            "id": "dom_name_1",
+            "family": "dom_name",
+            "value": "socid",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Same server-rendered identifier as the form field name."
+          },
+          {
+            "id": "ax_role_name_1",
+            "family": "ax_role_name",
+            "role": "combobox",
+            "name": "Select a third party",
+            "confidence": 0.5,
+            "stability": "value_derived",
+            "note": "spike-ax §4.3: select2 names this combobox from its aria-labelledby, which points at the RENDERED SELECTION span. The name is the placeholder now and becomes the chosen customer after fill, so a name-keyed locator self-invalidates on the very action it is used for."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?action=create"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 2,
+      "intent": "Submit the form to create the draft",
+      "action": {
+        "kind": "click"
+      },
+      "target": {
+        "description": "the Create draft submit button",
+        "candidates": [
+          {
+            "id": "dom_name_1",
+            "family": "dom_name",
+            "value": "save",
+            "confidence": 0.95,
+            "stability": "stable",
+            "note": "Server-rendered submit name."
+          },
+          {
+            "id": "ax_role_name_1",
+            "family": "ax_role_name",
+            "role": "button",
+            "name": "Create draft",
+            "confidence": 0.8,
+            "stability": "stable",
+            "note": "spike-ax §5: submit buttons ARE correctly named, from the value attribute. Label-derived, not value-derived — it does not change as the form is filled."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": false,
+      "onFail": "fail"
+    },
+    {
+      "index": 3,
+      "intent": "Type the product reference into the predefined-product picker",
+      "action": {
+        "kind": "select",
+        "value": {
+          "from": "input",
+          "name": "productRef"
+        }
+      },
+      "target": {
+        "description": "the predefined product/service picker in the Add new line row",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "search_idprod",
+            "confidence": 0.92,
+            "stability": "stable",
+            "note": "Server-rendered id on the add-line product picker."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Predefined products/services",
+            "confidence": 0.6,
+            "stability": "stable",
+            "note": "Placeholder text acting as the visible label."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 4,
+      "intent": "Set the line quantity",
+      "action": {
+        "kind": "fill",
+        "value": {
+          "from": "input",
+          "name": "qty"
+        }
+      },
+      "target": {
+        "description": "the Qty input in the Add new line row",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "qty",
+            "confidence": 0.93,
+            "stability": "stable",
+            "note": "Server-rendered id."
+          },
+          {
+            "id": "dom_name_1",
+            "family": "dom_name",
+            "value": "qty",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Server-rendered form field name."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Qty",
+            "confidence": 0.6,
+            "stability": "stable",
+            "note": "Column header above the input."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 5,
+      "intent": "Add the line to the invoice",
+      "action": {
+        "kind": "click"
+      },
+      "target": {
+        "description": "the ADD button that commits the new invoice line",
+        "candidates": [
+          {
+            "id": "dom_name_1",
+            "family": "dom_name",
+            "value": "addline",
+            "confidence": 0.94,
+            "stability": "stable",
+            "note": "Server-rendered submit name for the add-line form."
+          },
+          {
+            "id": "ax_role_name_1",
+            "family": "ax_role_name",
+            "role": "button",
+            "name": "Add",
+            "confidence": 0.7,
+            "stability": "stable",
+            "note": "Named from the value attribute."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.7
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        },
+        {
+          "kind": "count_equals",
+          "target": {
+            "description": "committed invoice line rows in the lines table",
+            "candidates": [
+              {
+                "id": "structural_path_1",
+                "family": "structural_path",
+                "path": "table#tablelines > tr.oddeven",
+                "confidence": 0.8,
+                "stability": "positional",
+                "note": "Line rows have no per-row stable id; positional is the only structural handle and is downweighted, so minConfidence is set low deliberately for a counting assertion."
+              }
+            ],
+            "resolution": "highest_score",
+            "minConfidence": 0.15
+          },
+          "n": 1
+        }
+      ],
+      "idempotent": false,
+      "onFail": "fail"
+    },
+    {
+      "index": 6,
+      "intent": "Read the provisional invoice reference",
+      "action": {
+        "kind": "extract",
+        "into": "invoiceRef",
+        "coerce": "string"
+      },
+      "target": {
+        "description": "the invoice reference in the card header",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "invoiceref",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Server-rendered id on the card header ref."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 7,
+      "intent": "Read the numeric invoice id",
+      "action": {
+        "kind": "extract",
+        "into": "invoiceId",
+        "coerce": "integer"
+      },
+      "target": {
+        "description": "the hidden facid field carrying the numeric invoice id",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "facid",
+            "confidence": 0.9,
+            "stability": "stable",
+            "note": "Server-rendered hidden input mirroring the URL facid."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 8,
+      "intent": "Read the invoice status",
+      "action": {
+        "kind": "extract",
+        "into": "status",
+        "coerce": "string"
+      },
+      "target": {
+        "description": "the status badge in the card header",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "invoicestatus",
+            "confidence": 0.88,
+            "stability": "stable",
+            "note": "Server-rendered id on the status badge."
+          },
+          {
+            "id": "ax_role_name_1",
+            "family": "ax_role_name",
+            "role": "status",
+            "name": "Draft (needs to be validated)",
+            "confidence": 0.55,
+            "stability": "value_derived",
+            "note": "The accessible name here IS the status text, so it changes the moment the invoice is validated. Usable for assertion, not for identification."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 9,
+      "intent": "Read the total excluding tax",
+      "action": {
+        "kind": "extract",
+        "into": "totalHT",
+        "coerce": "number",
+        "locale": "dot_decimal"
+      },
+      "target": {
+        "description": "the Amount (excl. tax) figure in the totals panel",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "total_ht",
+            "confidence": 0.88,
+            "stability": "stable",
+            "note": "Server-rendered id in the totals panel."
+          },
+          {
+            "id": "label_proximity_1",
+            "family": "label_proximity",
+            "labelText": "Amount (excl. tax)",
+            "confidence": 0.65,
+            "stability": "stable",
+            "note": "Sibling-cell label. spike-ax §4.2 warning: the rendered value '0.00' appears 24x on this page, so a text-keyed locator would be hopelessly ambiguous."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    },
+    {
+      "index": 10,
+      "intent": "Read the number of committed invoice lines",
+      "action": {
+        "kind": "extract",
+        "into": "lineCount",
+        "coerce": "integer"
+      },
+      "target": {
+        "description": "the line-count indicator for the invoice lines table",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "linecount",
+            "confidence": 0.85,
+            "stability": "stable",
+            "note": "Server-rendered count in the lines table footer."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "postcondition": [
+        {
+          "kind": "path_matches",
+          "pattern": "card.php?facid=:id"
+        }
+      ],
+      "idempotent": true,
+      "onFail": "fail"
+    }
+  ],
+  "checkpoint": [
+    {
+      "kind": "path_matches",
+      "pattern": "card.php?facid=:id"
+    },
+    {
+      "kind": "text_matches",
+      "target": {
+        "description": "the invoice status badge in the card header",
+        "candidates": [
+          {
+            "id": "dom_id_1",
+            "family": "dom_id",
+            "value": "invoicestatus",
+            "confidence": 0.88,
+            "stability": "stable",
+            "note": "Server-rendered id on the status badge."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.6
+      },
+      "pattern": "Draft"
+    },
+    {
+      "kind": "count_equals",
+      "target": {
+        "description": "committed invoice line rows",
+        "candidates": [
+          {
+            "id": "structural_path_1",
+            "family": "structural_path",
+            "path": "table#tablelines > tr.oddeven",
+            "confidence": 0.8,
+            "stability": "positional",
+            "note": "spike-ax confirmed a zero-line draft is a REAL reachable state: no Validate control renders without a line. count_EQUALS, not at_least: this capability creates exactly one line, and at_least(1) is satisfied by two lines as happily as by one — so a duplicated submit would have sailed straight past the very checkpoint meant to catch it."
+          }
+        ],
+        "resolution": "highest_score",
+        "minConfidence": 0.15
+      },
+      "n": 1
+    }
+  ],
+  "watchers": [
+    {
+      "name": "reference_not_found",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the empty-result state of a picker or search",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "select2-results",
+              "confidence": 0.8,
+              "stability": "stable",
+              "note": "select2 renders its results container with a stable id."
+            },
+            {
+              "id": "label_proximity_1",
+              "family": "label_proximity",
+              "labelText": "No results found",
+              "confidence": 0.7,
+              "stability": "stable",
+              "note": "select2 empty-state string."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.6
+        },
+        "pattern": "(No results found|No record found)"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "NOT_FOUND"
+    },
+    {
+      "name": "permission_denied",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "the Dolibarr access-forbidden error box",
+          "candidates": [
+            {
+              "id": "dom_id_1",
+              "family": "dom_id",
+              "value": "errordiv",
+              "confidence": 0.85,
+              "stability": "stable",
+              "note": "Dolibarr renders errors into a stable container id."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.6
+        },
+        "pattern": "(Access denied|You do not have permission|ErrorForbidden)"
+      },
+      "classify": "business_outcome",
+      "outcomeCode": "PERMISSION_DENIED"
+    },
+    {
+      "name": "transient_server_error",
+      "detect": {
+        "kind": "text_matches",
+        "target": {
+          "description": "a 5xx / gateway error page body",
+          "candidates": [
+            {
+              "id": "structural_path_1",
+              "family": "structural_path",
+              "path": "body > h1",
+              "confidence": 0.75,
+              "stability": "positional",
+              "note": "Error pages are not Dolibarr-rendered; no stable id exists."
+            }
+          ],
+          "resolution": "highest_score",
+          "minConfidence": 0.1
+        },
+        "pattern": "(50[0-9] |Service Unavailable|Gateway Time-out)"
+      },
+      "classify": "recoverable",
+      "recovery": {
+        "action": {
+          "kind": "waitFor"
+        },
+        "maxAttempts": 3,
+        "onExhausted": "escalate"
+      }
+    },
+    {
+      "name": "session_expired",
+      "detect": {
+        "kind": "path_matches",
+        "pattern": "index.php?mainmenu=login"
+      },
+      "classify": "hard_failure",
+      "escalate": true
+    }
+  ],
+  "provenance": {
+    "discoveredAt": "2026-08-14T18:00:00.000Z",
+    "runId": "hand-authored-fixture-002",
+    "model": "none (hand-authored)",
+    "compilerVersion": "0.0.0-fixture",
+    "humanEdited": true
+  },
+  "approval": "approved"
+}
