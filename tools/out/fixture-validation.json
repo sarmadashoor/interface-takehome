@@ -29,8 +29,8 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_name:\"button_search\" -> \"searchselectcombo\", \"search_category_customer_list_multiselect\", \"search_category_customer_list[]\", \"search_category_customer_operator\"",
-        "ax_role_name:\"button/Search\" -> \"combobox/Search\", \"searchbox/Cust./Prosp. tags/categories\", \"searchbox/Vendors tags/categories\", \"searchbox/Sales representatives\""
+        "dom_name:\"button_search\" -> \"searchselectcombo\", \"search_category_customer_list[]\", \"search_category_supplier_list[]\", \"search_sale[]\"",
+        "ax_role_name:\"button/Search\" -> \"textbox/For searching inside text fields, you can use the characters ^ or $ to make a 'start or end with' search or use the ! to make a 'does not contain' test. You can use the | between two strings instead of a space for a 'OR' condition instead of 'AND'. For numeric values, you can use the operator <, >, <=, >= or != before the value, to filter using a mathematical comparison\", \"searchbox/Cust./Prosp. tags/categories\", \"searchbox/Vendors tags/categories\", \"searchbox/Sales representatives\""
       ]
     },
     {
@@ -44,8 +44,8 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "structural_path:\"table.liste > tr.oddeven:nth-of-type(1) > td:nth-of-type(2) > a\" -> \"li#mainmenutd_menu > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_home > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_members > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_companies > div.tmenucenter > a.tmenuimage:nth-of-type(1)\"",
-        "ax_role_name:\"link/aaa\" -> \"link/\", \"link/Home\", \"link/\", \"link/Members\"",
+        "structural_path:\"table.liste > tr.oddeven:nth-of-type(1) > td:nth-of-type(2) > a\" -> \"body#mainbody > div.ui-dialog:nth-of-type(49) > div.ui-dialog-titlebar:nth-of-type(1) > button.ui-button\", \"body#mainbody > div.ui-dialog:nth-of-type(50) > div.ui-dialog-titlebar:nth-of-type(1) > button.ui-button\", \"div.ui-dialog:nth-of-type(50) > div.ui-dialog-buttonpane:nth-of-type(3) > div.ui-dialog-buttonset > button.ui-button:nth-of-type(1)\", \"div.ui-dialog:nth-of-type(50) > div.ui-dialog-buttonpane:nth-of-type(3) > div.ui-dialog-buttonset > button.ui-button:nth-of-type(2)\"",
+        "ax_role_name:\"link/aaa\" -> \"link/P\", \"link/C\", \"link/ VIP\", \"link/ Region South\"",
         "label_proximity:\"Name\" -> (nothing similar on page)"
       ]
     },
@@ -60,7 +60,7 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"thirdpartyname\" -> \"partnerships\", \"clone_name\"",
+        "dom_id:\"thirdpartyname\" -> \"clone_name\", \"partnerships\"",
         "label_proximity:\"Name\" -> (nothing similar on page)"
       ]
     },
@@ -90,8 +90,8 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"customer_open_invoices_count\" -> \"mainmenutd_accountancy\", \"mainmenua_accountancy\", \"customer\"",
-        "label_proximity:\"Unpaid customer invoices\" -> \"Customer Code\", \"Customers tags/categories\""
+        "dom_id:\"customer_open_invoices_count\" -> \"customer\"",
+        "label_proximity:\"Unpaid customer invoices\" -> \"Customers tags/categories\", \"Customer Code\""
       ]
     },
     {
@@ -120,7 +120,7 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"thirdpartyname\" -> \"partnerships\", \"clone_name\""
+        "dom_id:\"thirdpartyname\" -> \"clone_name\", \"partnerships\""
       ]
     },
     {
@@ -134,7 +134,7 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"list_empty_row\" -> \"dropdown-bookmarks-list\"",
+        "dom_id:\"list_empty_row\" -> (nothing similar on page)",
         "label_proximity:\"No record found\" -> (nothing similar on page)"
       ]
     },
@@ -149,7 +149,7 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"errordiv\" -> \"idfordialogpublicvirtualcardmenu\"",
+        "dom_id:\"errordiv\" -> (nothing similar on page)",
         "ax_role_name:\"alert/Error\" -> (nothing similar on page)"
       ]
     },
@@ -164,7 +164,7 @@
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "structural_path:\"body > h1\" -> \"body#mainbody\", \"li#mainmenutd_accountancy > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"div.dropdown-menu > div.quickadd-body > div.dropdown-quickadd-list > a.dropdown-item:nth-of-type(1)\", \"div.dropdown-menu > div.quickadd-body > div.dropdown-quickadd-list > a.dropdown-item:nth-of-type(2)\""
+        "structural_path:\"body > h1\" -> \"body#mainbody\", \"body#mainbody > div.ui-dialog:nth-of-type(49) > div.ui-dialog-titlebar:nth-of-type(1) > button.ui-button\", \"body#mainbody > div.ui-dialog:nth-of-type(50) > div.ui-dialog-titlebar:nth-of-type(1) > button.ui-button\", \"body#mainbody > div.ui-dialog:nth-of-type(51) > div.ui-dialog-titlebar:nth-of-type(1) > button.ui-button\""
       ]
     },
     {
@@ -210,95 +210,81 @@
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 3 action:select",
       "description": "the predefined product/service picker in the Add new line row",
-      "page": "/compta/facture/card.php?facid=460",
-      "resolved": true,
-      "score": 0.92,
-      "reason": "resolved",
-      "matchedFamilies": [
-        "dom_id"
-      ],
-      "offered": [
-        "dom_id",
-        "dom_name",
-        "ax_role_name",
-        "structural_path",
-        "coordinates"
+      "page": "/compta/facture/card.php?facid=2",
+      "resolved": false,
+      "score": null,
+      "reason": "no_candidates_matched",
+      "matchedFamilies": [],
+      "offered": [],
+      "nearest": [
+        "dom_id:\"search_idprod\" -> \"searchselectcombo\", \"blockvmenusearch\", \"select2-searchselectcombo-container\"",
+        "label_proximity:\"Predefined products/services\" -> \"Margin / Products\", \"Margin / Services\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 4 action:fill",
       "description": "the Qty input in the Add new line row",
-      "page": "/compta/facture/card.php?facid=460",
-      "resolved": true,
-      "score": 0.93,
-      "reason": "resolved",
-      "matchedFamilies": [
-        "dom_id",
-        "dom_name"
-      ],
-      "offered": [
-        "dom_id",
-        "dom_name",
-        "label_proximity",
-        "structural_path",
-        "coordinates"
+      "page": "/compta/facture/card.php?facid=2",
+      "resolved": false,
+      "score": null,
+      "reason": "no_candidates_matched",
+      "matchedFamilies": [],
+      "offered": [],
+      "nearest": [
+        "dom_id:\"qty\" -> (nothing similar on page)",
+        "dom_name:\"qty\" -> (nothing similar on page)",
+        "label_proximity:\"Qty\" -> (nothing similar on page)"
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 5 action:click",
       "description": "the ADD button that commits the new invoice line",
-      "page": "/compta/facture/card.php?facid=460",
-      "resolved": true,
-      "score": 0.893,
-      "reason": "resolved",
-      "matchedFamilies": [
-        "dom_name",
-        "ax_role_name"
-      ],
-      "offered": [
-        "dom_id",
-        "dom_name",
-        "ax_role_name",
-        "label_proximity",
-        "structural_path",
-        "coordinates"
+      "page": "/compta/facture/card.php?facid=2",
+      "resolved": false,
+      "score": null,
+      "reason": "no_candidates_matched",
+      "matchedFamilies": [],
+      "offered": [],
+      "nearest": [
+        "dom_name:\"addline\" -> \"addlink\"",
+        "ax_role_name:\"button/Add\" -> \"button/Generate\", \"link/Contacts/Addresses\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 5 postcondition[1] count_equals",
       "description": "committed invoice line rows in the lines table",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "structural_path:\"table#tablelines > tr.oddeven\" -> \"li#mainmenutd_members > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_companies > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_products > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_tools > div.tmenucenter > a.tmenuimage:nth-of-type(1)\""
+        "structural_path:\"table#tablelines > tr.oddeven\" -> \"tbody > tr.liste_titre > td.center > input:nth-of-type(1)\", \"input#onlinepaymenturl\", \"tbody > tr.liste_titre > td.center > input.button:nth-of-type(3)\", \"tbody > tr.liste_titre > td.center > input.button:nth-of-type(2)\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 6 action:extract",
       "description": "the invoice reference in the card header",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"invoiceref\" -> \"invoice_templatelist\", \"invoice_supplierlist\""
+        "dom_id:\"invoiceref\" -> \"invoice_supplier_18\", \"invoice_supplier_19\", \"invoice_templatelist\", \"invoice_supplierlist\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 7 action:extract",
       "description": "the hidden facid field carrying the numeric invoice id",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
@@ -312,22 +298,22 @@
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 8 action:extract",
       "description": "the status badge in the card header",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"invoicestatus\" -> \"invoice_templatelist\", \"invoice_supplierlist\"",
-        "ax_role_name:\"status/Draft (needs to be validated)\" -> \"link/Back to list\", \"combobox/English (United States)\""
+        "dom_id:\"invoicestatus\" -> \"invoice_supplier_18\", \"invoice_supplier_19\", \"invoice_templatelist\", \"invoice_supplierlist\"",
+        "ax_role_name:\"status/Draft (needs to be validated)\" -> \"link/Invoice FA1007-0002 changed to paid in Dolibarr\", \"link/Invoice FA1007-0002 validated in Dolibarr\", \"cell/Date\", \"cell/Status\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 9 action:extract",
       "description": "the Amount (excl. tax) figure in the totals panel",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": 0.39,
       "reason": "below_min_confidence",
@@ -335,6 +321,7 @@
         "label_proximity"
       ],
       "offered": [
+        "ax_role_name",
         "label_proximity",
         "structural_path",
         "coordinates"
@@ -348,56 +335,56 @@
       "capability": "dolibarr.create_draft_invoice",
       "where": "step 10 action:extract",
       "description": "the line-count indicator for the invoice lines table",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"linecount\" -> \"mainmenutd_accountancy\", \"mainmenua_accountancy\", \"tablelines\", \"addline\""
+        "dom_id:\"linecount\" -> \"onlinepaymenturl\", \"tablelines\", \"line_3\", \"line_4\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "checkpoint[1] text_matches",
       "description": "the invoice status badge in the card header",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"invoicestatus\" -> \"invoice_templatelist\", \"invoice_supplierlist\""
+        "dom_id:\"invoicestatus\" -> \"invoice_supplier_18\", \"invoice_supplier_19\", \"invoice_templatelist\", \"invoice_supplierlist\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "checkpoint[2] count_equals",
       "description": "committed invoice line rows",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "structural_path:\"table#tablelines > tr.oddeven\" -> \"li#mainmenutd_members > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_companies > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_products > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"li#mainmenutd_tools > div.tmenucenter > a.tmenuimage:nth-of-type(1)\""
+        "structural_path:\"table#tablelines > tr.oddeven\" -> \"tbody > tr.liste_titre > td.center > input:nth-of-type(1)\", \"input#onlinepaymenturl\", \"tbody > tr.liste_titre > td.center > input.button:nth-of-type(3)\", \"tbody > tr.liste_titre > td.center > input.button:nth-of-type(2)\""
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "watcher reference_not_found detect",
       "description": "the empty-result state of a picker or search",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"select2-results\" -> \"searchselectcombo\", \"select2-searchselectcombo-container\", \"select_type\", \"select2-units-container\"",
+        "dom_id:\"select2-results\" -> \"searchselectcombo\", \"select2-searchselectcombo-container\", \"select2-model-container\", \"select2-lang_id-container\"",
         "label_proximity:\"No results found\" -> (nothing similar on page)"
       ]
     },
@@ -405,40 +392,40 @@
       "capability": "dolibarr.create_draft_invoice",
       "where": "watcher permission_denied detect",
       "description": "the Dolibarr access-forbidden error box",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "dom_id:\"errordiv\" -> \"idfordialogpublicvirtualcardmenu\""
+        "dom_id:\"errordiv\" -> (nothing similar on page)"
       ]
     },
     {
       "capability": "dolibarr.create_draft_invoice",
       "where": "watcher transient_server_error detect",
       "description": "a 5xx / gateway error page body",
-      "page": "/compta/facture/card.php?facid=460",
+      "page": "/compta/facture/card.php?facid=2",
       "resolved": false,
       "score": null,
       "reason": "no_candidates_matched",
       "matchedFamilies": [],
       "offered": [],
       "nearest": [
-        "structural_path:\"body > h1\" -> \"body#mainbody\", \"li#mainmenutd_accountancy > div.tmenucenter > a.tmenuimage:nth-of-type(1)\", \"div.dropdown-menu > div.quickadd-body > div.dropdown-quickadd-list > a.dropdown-item:nth-of-type(1)\", \"div.dropdown-menu > div.quickadd-body > div.dropdown-quickadd-list > a.dropdown-item:nth-of-type(2)\""
+        "structural_path:\"body > h1\" -> \"body#mainbody\", \"tbody > tr.liste_titre > td.center > input:nth-of-type(1)\", \"tbody > tr.liste_titre > td.center > input.button:nth-of-type(3)\", \"tbody > tr.liste_titre > td.center > input.button:nth-of-type(2)\""
       ]
     }
   ],
   "familyCoverage": {
-    "dom_id": 725,
-    "structural_path": 1566,
-    "coordinates": 1007,
-    "ax_role_name": 460,
-    "dom_name": 241,
-    "label_proximity": 407
+    "dom_id": 263,
+    "structural_path": 1530,
+    "coordinates": 1128,
+    "dom_name": 222,
+    "ax_role_name": 582,
+    "label_proximity": 551
   },
-  "totalElements": 1566,
+  "totalElements": 1530,
   "socid": "32",
-  "facid": "460"
+  "facid": "2"
 }

@@ -7,7 +7,7 @@
  * Emits exactly the files listed in evidence/MANIFEST.md.
  */
 import { chromium } from "playwright";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { PlaywrightSurface } from "../src/adapters/playwright/PlaywrightSurface";
 import { ScriptedPlanner, type ScriptStep } from "../src/adapters/planner/ScriptedPlanner";
 import { AnthropicPlanner } from "../src/adapters/anthropic/AnthropicPlanner";
@@ -186,29 +186,10 @@ async function main() {
     throw new Error("PLANNER=anthropic requires ANTHROPIC_API_KEY");
   }
 
-  const browser = await chromium.launch({ headless: true });
-  const { surface, context } = await PlaywrightSurface.create(browser, { baseUrl: BASE });
-  const page = surface.page;
-
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  await page.fill('input[name="username"]', USER);
-  await page.fill('input[name="password"]', PASS);
-  await page.click('input[type="submit"], button[type="submit"]');
-  await page.waitForLoadState("domcontentloaded");
-  console.log("logged in ->", page.url());
-
-  // Ownership is AUTOMATION throughout this run; the guard is still asserted on
-  // every action. See policy-refusals.json for what the guard actually refused.
-  const ownership = (): OwnershipState => "AUTOMATION";
-  const policyRefusals: unknown[] = [];
-  // PERCEPTION REPORT. One row per (goal, url) the run actually observed, with
-  // the count BEFORE chrome exclusion and AFTER, plus the planner's cap so a
-  // reviewer can see at a glance whether the observation was still truncated.
-  // Recording "still over the cap" is the point; the cap is not raised to hide it.
-  const perceptionRows: unknown[] = [];
-  mkdirSync("evidence", { recursive: true });
-  mkdirSync("store", { recursive: true });
-
+  // The run list and the clobber check happen BEFORE the browser launches.
+  // Refusing after logging in would still be correct and would still waste a
+  // browser, a login, and the reviewer's attention on an error that was
+  // knowable from the filesystem alone.
   const allRuns: { goal: DiscoveryGoal; script: ScriptStep[]; mode: "unattended" | "attended" }[] = [
     // READ-ONLY FIRST. Proves the loop end to end without writing anything.
     { goal: GOAL_SUMMARY, script: SCRIPT_SUMMARY, mode: "unattended" },
@@ -256,6 +237,19 @@ async function main() {
     for (const r of allRuns) r.goal.entryPath = entryOverride;
   }
 
+  const force = argv.includes("--force");
+  /**
+   * Where this run writes its `store/` and `evidence/`. Defaults to the
+   * repository root, because that IS how the committed artifacts were produced.
+   *
+   * `--out runs/scripted` gives a reviewer a full discover -> compile -> artifact
+   * run that touches nothing shipped, which is what makes the free scripted
+   * demo safe to run before they have read anything.
+   */
+  const outRoot = argOf("--out") ?? ".";
+  const storeDir = `${outRoot}/store`;
+  const evidenceDir = `${outRoot}/evidence`;
+
   const only = (argOf("--goal") ?? process.env["GOALS"] ?? "")
     .split(",")
     .map((g) => g.trim())
@@ -265,13 +259,68 @@ async function main() {
   const partial = runs.length !== allRuns.length;
   if (partial) console.log(`(partial run: ${runs.map((r) => r.goal.id).join(", ")} — other goals' evidence is preserved)`);
 
+  // ---- REFUSE TO CLOBBER SHIPPED ARTIFACTS ----------------------------
+  //
+  // `store/` and `evidence/` are the DELIVERABLE. REPORT.md cites specific
+  // numbers out of them, and the README asks a reviewer to replay them. Without
+  // this check, the first thing a reviewer who runs discovery does — before
+  // replaying anything — is spend real money to destroy the artifacts the
+  // write-up is about, irreversibly, with no prompt.
+  //
+  // Refusing by default is the only safe direction here: re-running discovery
+  // is always available behind a flag, whereas the overwritten artifact is gone
+  // and cannot be regenerated identically (the planner is not deterministic).
+  const wouldClobber = runs.flatMap(({ goal }) => {
+    const paths = [`${storeDir}/${goal.capabilityId}.v1.json`, `${evidenceDir}/${goal.id}`];
+    return paths.filter((p) => existsSync(p)).map((p) => ({ goal: goal.id, path: p }));
+  });
+  if (wouldClobber.length > 0 && !force) {
+    const list = wouldClobber.map((w) => `  ${w.path}`).join("\n");
+    throw new Error(
+      `discovery would overwrite artifacts that are already committed:\n${list}\n\n` +
+        `These are the deliverable — REPORT.md cites them and the README asks you to replay them.\n` +
+        `Write somewhere else instead:  --out runs/scripted\n` +
+        `Replay needs no API key and costs nothing:\n` +
+        `  npx tsx tools/replay.ts ${runs[0]!.goal.capabilityId} customerRef=aaa\n\n` +
+        `To re-discover anyway (this calls the model and costs roughly $0.70 per goal):\n` +
+        `  ... --force`,
+    );
+  }
+  if (wouldClobber.length > 0) {
+    console.log(`(--force: overwriting ${wouldClobber.length} existing artifact/evidence path(s))`);
+  }
+
+
+  const browser = await chromium.launch({ headless: true });
+  const { surface, context } = await PlaywrightSurface.create(browser, { baseUrl: BASE });
+  const page = surface.page;
+
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await page.fill('input[name="username"]', USER);
+  await page.fill('input[name="password"]', PASS);
+  await page.click('input[type="submit"], button[type="submit"]');
+  await page.waitForLoadState("domcontentloaded");
+  console.log("logged in ->", page.url());
+
+  // Ownership is AUTOMATION throughout this run; the guard is still asserted on
+  // every action. See policy-refusals.json for what the guard actually refused.
+  const ownership = (): OwnershipState => "AUTOMATION";
+  const policyRefusals: unknown[] = [];
+  // PERCEPTION REPORT. One row per (goal, url) the run actually observed, with
+  // the count BEFORE chrome exclusion and AFTER, plus the planner's cap so a
+  // reviewer can see at a glance whether the observation was still truncated.
+  // Recording "still over the cap" is the point; the cap is not raised to hide it.
+  const perceptionRows: unknown[] = [];
+  mkdirSync(evidenceDir, { recursive: true });
+  mkdirSync(storeDir, { recursive: true });
+
   const summary: string[] = ["# Discovery run summary", ""];
   summary.push(`Planner: **${usingAnthropic ? "anthropic (live)" : "scripted (deterministic)"}**`);
   summary.push(`App: dolibarr 23.0.3 @ ${BASE}`, "");
 
   for (const { goal, script, mode } of runs) {
     console.log(`\n=== ${goal.id} (risk=${goal.risk}, mode=${mode}) ===`);
-    const dir = `evidence/${goal.id}`;
+    const dir = `${evidenceDir}/${goal.id}`;
     mkdirSync(dir, { recursive: true });
 
     // The outbound policy is derived from the goal's own parameters: the
@@ -430,7 +479,7 @@ async function main() {
     );
     writeFileSync(`${dir}/steps.md`, renderSteps(transcript));
 
-    const artifactPath = `store/${capability.id}.v${capability.version}.json`;
+    const artifactPath = `${storeDir}/${capability.id}.v${capability.version}.json`;
     writeFileSync(artifactPath, JSON.stringify(capability, null, 2) + "\n");
 
     summary.push(`## ${goal.id}`);
@@ -458,17 +507,17 @@ async function main() {
   }
 
   const ranIds = new Set(runs.map((r) => r.goal.id));
-  writeFileSync("evidence/policy-refusals.json", JSON.stringify(mergeRows("evidence/policy-refusals.json", policyRefusals, ranIds), null, 2));
-  writeFileSync("evidence/perception-report.json", JSON.stringify(mergeRows("evidence/perception-report.json", perceptionRows, ranIds), null, 2));
+  writeFileSync(`${evidenceDir}/policy-refusals.json`, JSON.stringify(mergeRows(`${evidenceDir}/policy-refusals.json`, policyRefusals, ranIds), null, 2));
+  writeFileSync(`${evidenceDir}/perception-report.json`, JSON.stringify(mergeRows(`${evidenceDir}/perception-report.json`, perceptionRows, ranIds), null, 2));
   writeFileSync(
-    "evidence/app-profile-injection.json",
+    `${evidenceDir}/app-profile-injection.json`,
     JSON.stringify(
       { profile: profile.product, versionObserved: profile.versionObserved, watchers: profile.watchers.map((w) => ({ name: w.name, classify: w.classify, outcomeCode: w.outcomeCode })), injectedInto: allRuns.map((r) => r.goal.capabilityId) },
       null,
       2,
     ),
   );
-  writeFileSync("evidence/run-summary.md", mergeSummary("evidence/run-summary.md", summary, ranIds, partial));
+  writeFileSync(`${evidenceDir}/run-summary.md`, mergeSummary(`${evidenceDir}/run-summary.md`, summary, ranIds, partial));
 
   await context.close();
   await browser.close();

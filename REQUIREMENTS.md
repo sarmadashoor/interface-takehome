@@ -168,15 +168,23 @@ exist to prevent.
 ### D1 — `README.md` · `DONE`
 
 Rewritten. The three staleness items are fixed: it no longer claims "no
-Playwright, no LLM calls" (both exist, and four discovery runs are in
-`/evidence/`), the test count is **301** rather than 183, and `DOLIBARR_USER` /
-`DOLIBARR_PASS` are documented as required environment variables.
+Playwright, no LLM calls" (both exist), the test count is **301** rather than
+183, and `DOLIBARR_USER` / `DOLIBARR_PASS` are documented **with their actual
+values**, stated plainly as demo credentials for the throwaway container defined
+in this repo's `docker-compose.yml` so they do not read as a leaked secret.
 
-Added: a four-step demo path with exact commands — discover a goal (including
-`--goal-file`, a goal the repository has never seen), replay the artifact, replay
-both error cases, and run the live handoff. Every documented flag was checked
-against the tools, and the replay commands were run with `ANTHROPIC_API_KEY`
-unset to confirm they work as written.
+The demo path is ordered by cost, cheapest first: **(1)** replay the shipped
+artifacts — no key, no cost, the thesis; **(2)** all four result arms plus the
+live handoff; **(3)** scripted discovery, free, which also answers "how do I run
+this without paying"; **(4)** LLM discovery last, with its ~$0.70/goal price and
+the `--force` requirement stated.
+
+Also documents `--label`, `--out`, `--handback-timeout`, `overlay/v1`, and the
+corrected fixture number (`3/27`, with why it varies).
+
+**Verified from scratch**: the stack was torn down with `docker compose down -v`
+and rebuilt from the committed `docker-compose.yml`, then every documented
+command was run verbatim with `ANTHROPIC_API_KEY` unset. All reproduce.
 
 It states the thesis where a reader will hit it first: **discovery pays once,
 replay pays nothing** — checkable in one line, because replay needs no API key,
@@ -233,8 +241,10 @@ Not requirements — standing facts a row can rely on without re-verifying.
 | Architecture guards | verified by deliberately breaking each and confirming exit code 1 — NOTES.md §5 |
 | Version control | tree clean, **no remote** |
 | Credentials | none in the tree; swept pre-commit — NOTES.md §16 |
-| Live app | Dolibarr 23.0.3, `localhost:8080`, arm64-native containers |
+| Live app | `docker compose up -d` — Dolibarr 23.0.3 + MariaDB 11.4.4, pinned, arm64-native, committed at the repo root. Verified from scratch after `down -v`. |
+| Run output | `runs/` (gitignored). `evidence/` and `store/` are deliverables and are never written by a default run |
 | Replay | `npx tsx tools/replay.ts <capability-id> [key=value ...] [--allowlist path] [--mode ...]` |
 | Allowlist | `config/allowlist.json`; `config/allowlist-restricted.json` demonstrates a refusal |
 | Handoff demo | `npx tsx tools/human.ts &` then `npx tsx tools/replay.ts <id> --mode attended --fault session-expiry@4` |
+| Overwrite guard | discovery refuses to replace a committed artifact or evidence dir without `--force`; `--out <dir>` writes elsewhere instead |
 | Planner | `anthropic:claude-opus-5`, `effort: medium`, `max_tokens: 16000` |

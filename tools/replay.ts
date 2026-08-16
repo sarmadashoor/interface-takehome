@@ -117,7 +117,25 @@ function parseArgs(argv: string[]) {
   let allowlistPath = "config/allowlist.json";
   let label: string | undefined;
   let fault: string | undefined;
-  let handoffDir = "evidence/handoff";
+  /**
+   * WHERE THIS RUN WRITES. Defaults to `runs/`, NOT `evidence/`.
+   *
+   * `evidence/` is a deliverable: REPORT.md cites it and the README asks a
+   * reviewer to read it. Before this, a plain replay appended to
+   * `evidence/handoff/human-actions.jsonl` and dropped a new directory under
+   * `evidence/replay/`, so the shipped record mutated the first time anyone
+   * touched it — and the reviewer had no way to tell which parts they had
+   * changed. Scratch output goes somewhere gitignored; `--out evidence` is how
+   * the committed evidence was produced.
+   */
+  /**
+   * How long to wait for a human before giving up. Exposed so the ESCALATED arm
+   * is demonstrable in seconds rather than the two-minute production default —
+   * and giving up is reported AS A TIMEOUT, never as consent to resume.
+   */
+  let handbackTimeoutMs: number | undefined;
+  let outDir = "runs";
+  let handoffDir: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -127,6 +145,8 @@ function parseArgs(argv: string[]) {
     else if (a === "--label") label = argv[++i];
     else if (a === "--fault") fault = argv[++i];
     else if (a === "--handoff-dir") handoffDir = argv[++i]!;
+    else if (a === "--out") outDir = argv[++i]!;
+    else if (a === "--handback-timeout") handbackTimeoutMs = Number(argv[++i]);
     else if (a.includes("=")) {
       const idx = a.indexOf("=");
       inputs[a.slice(0, idx)] = a.slice(idx + 1);
@@ -136,7 +156,8 @@ function parseArgs(argv: string[]) {
   if (capabilityId === undefined) {
     throw new Error(
       "usage: npx tsx tools/replay.ts <capability-id> [--version N] [--mode attended|unattended] " +
-        "[--allowlist path] [--label name] [key=value ...]",
+        "[--allowlist path] [--label name] [--out dir] [--fault session-expiry@N] " +
+        "[--handback-timeout ms] [key=value ...]",
     );
   }
   // `--fault session-expiry@3` arms a real fault before the Nth surface action.
@@ -146,7 +167,18 @@ function parseArgs(argv: string[]) {
     if (kind !== "session-expiry") throw new Error(`unknown fault "${kind}" (known: session-expiry)`);
     armed = { kind: "session-expiry", beforeAction: Number(at ?? 3) };
   }
-  return { capabilityId, version, inputs, mode, allowlistPath, label: label ?? capabilityId, armed, handoffDir };
+  return {
+    capabilityId,
+    version,
+    inputs,
+    mode,
+    allowlistPath,
+    label: label ?? capabilityId,
+    armed,
+    outDir,
+    handoffDir: handoffDir ?? `${outDir}/handoff`,
+    handbackTimeoutMs,
+  };
 }
 
 async function main() {
@@ -176,6 +208,7 @@ async function main() {
       ` from this process; module scan: ${integrity.moduleScan}`,
   );
   console.log(`  allowlist: hosts=${allowlist.hosts.join(",")} routes=${allowlist.routePrefixes.join(",")}`);
+  console.log(`  writing to: ${args.outDir}/  (shipped evidence in evidence/ is not touched)`);
   console.log(`  inputs: ${Object.keys(args.inputs).join(", ") || "(none)"}`);
 
   // Remote debugging is exposed so a SECOND, independent client — the human —
@@ -191,6 +224,7 @@ async function main() {
     dir: args.handoffDir,
     now: () => new Date().toISOString(),
     onLog: (line) => console.log(`  [operator] ${line}`),
+    ...(args.handbackTimeoutMs === undefined ? {} : { handbackTimeoutMs: args.handbackTimeoutMs }),
   });
 
   const { surface: pwSurface, context } = await PlaywrightSurface.create(browser, {
@@ -207,9 +241,9 @@ async function main() {
   await page.click('input[type="submit"], button[type="submit"]');
   await page.waitForLoadState("domcontentloaded");
 
-  mkdirSync("evidence/replay", { recursive: true });
+  mkdirSync(`${args.outDir}/replay`, { recursive: true });
   const evidence = new PlaywrightEvidence({
-    root: "evidence/replay",
+    root: `${args.outDir}/replay`,
     page,
     now: () => new Date().toISOString(),
   });
@@ -284,7 +318,7 @@ async function main() {
   // The OUTPUT VALUES are not written to evidence — only their names. The
   // extracted value is the customer's data; that it was read is the finding.
   writeFileSync(
-    `evidence/replay/${runId}/result.json`,
+    `${args.outDir}/replay/${runId}/result.json`,
     JSON.stringify(
       {
         capabilityId: capability.id,

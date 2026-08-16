@@ -1,0 +1,77 @@
+# The application this project automates.
+#
+# Dolibarr 23.0.3 — a real, unmodified, legacy-ish PHP ERP. Nothing here is
+# tuned to make automation easier: no injected ids, no test hooks, no seeded
+# fixtures beyond Dolibarr's own demo data. Every finding in NOTES.md and
+# REPORT.md is about this application as it ships.
+#
+#   docker compose up -d          # first run pulls ~1GB and seeds the demo data
+#   curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/   # -> 200
+#
+# First boot takes 1-3 minutes: DOLI_INIT_DEMO=1 installs the schema and loads
+# the demo dataset, and until that finishes the port answers 500. Wait for 200
+# rather than assuming a failure.
+#
+# TAGS ARE PINNED, not `latest`. Every measurement in this repository is against
+# Dolibarr 23.0.3 specifically — the 120-element header, the select2 comboboxes
+# named by their current value, "No record found" at offset ~4200. A floating
+# tag would silently invalidate the evidence rather than the code.
+#
+# arm64-native on Apple silicon; both images publish arm64 manifests, so nothing
+# runs under emulation.
+services:
+  mariadb:
+    image: mariadb:11.4.4
+    container_name: spike-ax-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: dolibarr
+      MARIADB_USER: dolibarr
+      MARIADB_PASSWORD: dolibarrpass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  dolibarr:
+    image: dolibarr/dolibarr:23.0.3
+    container_name: spike-ax-dolibarr
+    depends_on:
+      mariadb:
+        # service_healthy, not service_started. Dolibarr's entrypoint runs its
+        # installer immediately and does not retry: started-but-not-accepting
+        # -connections leaves a half-installed instance that looks up but has no
+        # schema, which is a considerably more confusing failure than waiting.
+        condition: service_healthy
+    environment:
+      DOLI_DB_TYPE: mysqli
+      DOLI_DB_HOST: mariadb
+      DOLI_DB_PORT: 3306
+      DOLI_DB_NAME: dolibarr
+      DOLI_DB_USER: dolibarr
+      DOLI_DB_PASSWORD: dolibarrpass
+      # DEMO-ONLY CREDENTIALS for a local throwaway instance. See README.
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: adminpass123
+      DOLI_URL_ROOT: http://localhost:8080
+      # Seeds the demo dataset, including the third party "aaa" that the shipped
+      # capabilities take as their `customerRef` input. Without it the replay
+      # commands in the README return NOT_FOUND, correctly and unhelpfully.
+      DOLI_INIT_DEMO: 1
+      DOLI_CRON: 0
+      PHP_INI_DATE_TIMEZONE: UTC
+      WWW_USER_ID: 1000
+      WWW_GROUP_ID: 1000
+    ports:
+      - "8080:80"
+    volumes:
+      - doli_docs:/var/www/documents
+      - doli_html:/var/www/html
+
+volumes:
+  db_data:
+  doli_docs:
+  doli_html:

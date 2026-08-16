@@ -1,7 +1,7 @@
 /**
  * THE HUMAN.
  *
- *   npx tsx tools/human.ts [--handoff-dir handoff] [--cdp http://localhost:9222]
+ *   npx tsx tools/human.ts [--handoff-dir runs/handoff] [--cdp http://localhost:9222]
  *
  * A separate OS process holding its own independent CDP connection to the SAME
  * live browser the automation is driving. It waits for an intervention, reads
@@ -46,7 +46,7 @@ const arg = (flag: string, fallback: string): string => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  const dir = arg("--handoff-dir", "evidence/handoff");
+  const dir = arg("--handoff-dir", "runs/handoff");
   const cdp = arg("--cdp", "http://localhost:9222");
   const waitMs = Number(arg("--wait", "120000"));
   mkdirSync(dir, { recursive: true });

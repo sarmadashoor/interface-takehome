@@ -360,7 +360,15 @@ conflict as unresolved.
 
 ## 9. Playwright adapter + the live fixture validation
 
-### 9.1 The headline: 6 of 27 hand-authored targets resolve
+### 9.1 The headline: a minority of hand-authored targets resolve
+
+> **Number corrected, 2026-08-15.** This section was written as "6 of 27". On a
+> freshly seeded database the same command prints **3/27**. The tool navigates
+> to `.first()` invoice link on the list page, and a *validated* invoice's card
+> carries a different element set than a *draft*'s — so the count moves with
+> whatever the database happens to contain. The finding survives the variance
+> and is the point; the specific number does not, and quoting it as though it
+> were stable was wrong. The analysis below is unchanged.
 
 Both fixtures were written blind from spike-ax notes. Resolved against the
 running Dolibarr 23.0.3, using the adapter's declared weights:
@@ -2050,3 +2058,79 @@ already made for the architecture rules, which are enforced by
 `.dependency-cruiser.cjs` rather than by my remembering to check the imports.
 Seven-for-seven leaks found by grepping output (REPORT.md §6) understates it:
 those were found by grepping output *when I remembered to grep*.
+
+---
+
+## 20. Reviewer-path fixes
+
+An audit of the repository as a stranger would meet it. Nothing here changes what
+the system does; all of it changes whether someone can get to it.
+
+### 20.1 The application was not in the repository
+
+`docker-compose.yml` lived only in `~/spike-ax`. Every command in the README
+assumed a Dolibarr at `localhost:8080` that a reviewer had no way to start. Now
+committed, with tags **pinned** — `dolibarr/dolibarr:23.0.3`, `mariadb:11.4.4` —
+because every measurement here is against 23.0.3 specifically: the 120-element
+header, select2 naming comboboxes by their current value, "No record found" at
+offset ~4200. A floating tag would silently invalidate the evidence rather than
+the code, which is the worse of the two failures.
+
+`DOLI_INIT_DEMO=1` is load-bearing and now says so: the third party `aaa` that
+every documented command takes as input comes from Dolibarr's demo dataset, and
+without it the README's replays return `NOT_FOUND` — correctly, and unhelpfully.
+The `service_healthy` condition is likewise deliberate: Dolibarr's entrypoint
+runs its installer immediately and does not retry, so a started-but-not-listening
+MariaDB yields a half-installed instance that answers on the port and has no
+schema.
+
+**Verified from scratch**, which is the only verification worth anything here:
+`docker compose down -v` on the old stack, `docker compose up -d` from the
+committed file, wait for HTTP 200, and then **every documented command run
+verbatim**. All reproduce — including both `SUCCESS` replays, `NOT_FOUND`, the
+allowlist `FAILURE`, `ESCALATED`, and the full handoff. That the shipped
+artifacts still replay against a rebuilt database is a stronger result than I
+expected, given one of their targets is positional.
+
+### 20.2 The two overwrite hazards, which are the same bug twice
+
+**Discovery overwrote the deliverable with no check.** A reviewer following the
+old README's step 1 would spend roughly $0.70 to destroy the artifacts REPORT.md
+cites — before replaying them, and irreversibly, since the planner is not
+deterministic. Discovery now refuses when `store/<id>.v1.json` or
+`evidence/<goal>/` exists, unless `--force`; the refusal names the paths, points
+at the free replay command, and offers `--out`. The check runs **before the
+browser launches**, because refusing after logging in still wastes a browser, a
+login, and the reader's attention on something knowable from the filesystem.
+
+**Replay appended to shipped evidence.** A plain replay wrote a new directory
+under `evidence/replay/` and appended to `evidence/handoff/human-actions.jsonl`,
+so the committed record mutated on first touch with no way to tell which parts
+were the reviewer's. Output now defaults to `runs/` (gitignored); `--out
+evidence` is how the committed evidence was produced.
+
+The shared lesson: **a deliverable and a scratch space had the same path.** No
+amount of care in the tools fixes that; separating the paths does.
+
+### 20.3 A number that was not stable, quoted as though it were
+
+§9.1 said "6 of 27 hand-authored targets resolve". On a freshly seeded database
+the same command prints **3/27**, because the tool navigates to `.first()`
+invoice link and a validated invoice's card carries a different element set than
+a draft's. The finding — most hand-authored targets do not resolve, so targets
+must be recorded from a live page rather than reasoned about — survives
+completely. The number does not, and presenting a run-dependent figure as a fixed
+one is the same class of error as any other unverified claim. Corrected in place,
+with the variance explained rather than the number quietly swapped.
+
+### 20.4 Smaller things
+
+`ESCALATED` was the only `ReplayResult` arm not demonstrable from the README, and
+it needed no new code — just the fault with no human attached. `--handback-timeout`
+was added so it resolves in seconds rather than the two-minute production
+default, and the run prints
+`no human activity for 5000ms -> HUMAN_IDLE (NOT a handback)` on the way, which
+is the "idle is not done" rule demonstrating itself. Also: `--label` and `--out`
+documented, the `create_draft_invoice` output order corrected to the order it
+actually prints, and one line on `overlay/v1` — the README previously contained
+zero occurrences of "overlay" or "tenant" despite REPORT.md §4 being about them.
