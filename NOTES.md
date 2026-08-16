@@ -1,5 +1,11 @@
 # NOTES
 
+> **The engineering log kept during the build.** `REPORT.md` is the deliverable;
+> this is the reasoning trail behind it — every ambiguity, every defect found and
+> what it cost, every decision reversed. It is the largest file in the repo and
+> it is deliberately unpolished. Read it as working notes, not as final thinking.
+
+
 Domain core for the interface.ai computer-use take-home, plus the adapters and
 the discovery slice built on top of it. §§1–8 were written when the scope was
 domain-only (no Playwright, no LLM calls); §9 onward extends past that line and

@@ -234,6 +234,11 @@ the planner could not find the invoice reference on the card, so it read the new
 row of a sorted list. Correct reasoning, fragile result — and the artifact says so
 rather than shipping a confident locator.
 
+**Cold-read audit.** Running the README verbatim in a clean container found two
+blockers a familiar machine cannot — a missing browser-install step, and a demo
+ordering that left stale handoff state so the documented handoff silently
+escalated. Both fixed.
+
 **Not built:** the overlay applier, a desktop adapter, a real operator console.
 **Next:** a `minConfidence` relative to each target's achievable maximum (§4);
 observation paging as a port operation; ownership state tagged onto each captured

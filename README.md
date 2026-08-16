@@ -9,12 +9,17 @@ Built and run against a live **Dolibarr 23.0.3**.
 ## Reading order
 
 1. **This file** — what it is, how to run it, in that order.
-2. **`REPORT.md`** — the design argument. ~1,800 words, seven headings.
+2. **`REPORT.md`** — the design argument. ~1,870 words, seven headings.
 3. **`REQUIREMENTS.md`** — scope status, requirement by requirement, with the
    evidence path for each.
 4. Everything else is supporting evidence: `/evidence/` (what the runs produced),
    `/spikes/` (the measurements the design rests on), `NOTES.md` (the full working
    record, including every defect found and what it cost).
+
+**Built with AI assistance (Claude Code).** Every design decision here is mine —
+the schema, the refusal semantics, the ownership model, what to cut. `NOTES.md`
+and `spikes/` are the reasoning trail, including the decisions I got wrong and
+reversed.
 
 ```bash
 npm install
