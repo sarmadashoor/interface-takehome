@@ -78,6 +78,12 @@ Five live replays cover all four result arms — including `NOT_FOUND` as a busi
 **outcome** rather than a failure, and a write that created its **own** new invoice
 (476 → 477 in the database, where discovery had recorded 475).
 
+Defence in depth where it costs most: `idempotent` is decided per step by one of
+seven named rules recorded in the compile report, never inferred from action kind,
+and the schema then **refuses** `retry` on a non-idempotent step — an integrity
+error, not a lint. Had prevention failed, the invoice fixture's `count_equals`
+postcondition would have caught the duplicate.
+
 **The executor had 44 passing unit tests against a fake surface. Running it once
 against the real application found five defects none of them could see.**
 
@@ -196,6 +202,11 @@ a write: **20 real draft invoices** accumulated, because every attempt reaching 
 commit control committed, including runs that then failed. Production needs a
 disposable tenant or a declared compensating action. Not added, because **a
 rollback path never executed is a claim, not a capability.**
+
+**Recompile-without-rerun.** Capture-time redaction drops `observedText`, which is
+exactly what the stability classifier compares against — so an artifact cannot be
+recompiled from its own evidence and a compiler fix needs a live re-run. A real
+cost of the safety posture, found rather than predicted.
 
 **`NO_STABLE_SIGNAL` targets.** One extract resolves on a positional path alone —
 the planner could not find the invoice reference on the card, so it read the newest
