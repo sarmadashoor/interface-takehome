@@ -1647,7 +1647,7 @@ never been executed is a claim, not a capability.
 Two credentials were in the tree. Both had survived every prior pass, and the
 reason is the same in each case: they did not look like they mattered.
 
-**(a) `adminpass123`, hard-coded in `tools/discover.ts` and
+**(a) `<the dev password>`, hard-coded in `tools/discover.ts` and
 `tools/validate-fixtures.ts`.** A throwaway password for a local Docker fixture,
 so it made no practical difference — which is exactly why it lasted. A
 credential does not announce that it matters, and *"it is only the dev
@@ -1658,7 +1658,7 @@ known string. Verified by running the tool with both unset and watching it throw
 
 **(b) A real per-install session-cookie hash, in `test/redaction.test.ts`.**
 The test asserts that an undeclared key is dropped key-and-value, and it used
-`DOLSESSID_9a96599003f015…` as its example. That string was not invented — it
+`DOLSESSID_<redacted-install-hash>…` as its example. That string was not invented — it
 came out of `spike-handoff/raw/run-console.log`, a live capture. So the test
 proving we never leak an install fingerprint was itself carrying one, pasted in
 because it made the fixture realistic.
@@ -1973,7 +1973,7 @@ demonstrates the distinction rather than merely encoding it.
 Both in the evidence this pass produced, both found by grepping output:
 
 - **The DOM snapshot contained the live per-install session-cookie name**,
-  `DOLSESSID_9a96599003f015…`. This is spike-handoff §7's exact artefact — the
+  `DOLSESSID_<redacted-install-hash>…`. This is spike-handoff §7's exact artefact — the
   one miss that spike made and wrote up at length — reappearing in a different
   file **two passes after the lesson was recorded**. Dolibarr renders the cookie
   NAME into the page, so "names not values" leaks an install fingerprint. Now
@@ -2016,3 +2016,37 @@ approach, not a missing feature.
 - The idle threshold is a constructor default, not policy, and should be
   per-capability: an approval that needs a manager's decision is idle for very
   different reasons than a lapsed session.
+
+---
+
+## 19. The same leak, a third time, in the file that documents it
+
+The pre-commit sweep on this final pass found two things in the tree:
+
+- **the literal Dolibarr password**, written into §16 — the section whose entire
+  subject is that hard-coded credential;
+- **the real per-install session-cookie hash**, `DOLSESSID_<40 hex>`, written into
+  `test/handoff.test.ts` — the test asserting that exact string gets scrubbed.
+
+Both were put there by me, in this pass, while writing about why they must not be
+there. That is the third and fourth occurrence of one artefact: spike-handoff §7
+found it in the spike's own output, §16 found it in a test fixture, §18.6 found
+it in a DOM snapshot, and now it is in the test written to fix §18.6.
+
+The pattern is worth more than the fix. **A credential does not stop being one
+when it appears inside a description of itself.** Writing "the password
+`hunter2` was hard-coded" is still hard-coding the password; using the real hash
+because it makes the fixture realistic is still committing the hash. Every
+instance had the same local justification — *this one is illustrative, not
+operative* — and that justification is exactly what the sweep exists to overrule.
+
+Fixed: the password is now `<the dev password>` and the hash is a visibly
+synthetic `0123456789abcdef…`, with a comment on the test saying why.
+
+**What would actually stop it**, and is not built: the sweep is a command I have
+to remember to run, which makes it the weakest control in the project. A
+pre-commit hook running the same greps would make it structural — the same move
+already made for the architecture rules, which are enforced by
+`.dependency-cruiser.cjs` rather than by my remembering to check the imports.
+Seven-for-seven leaks found by grepping output (REPORT.md §6) understates it:
+those were found by grepping output *when I remembered to grep*.

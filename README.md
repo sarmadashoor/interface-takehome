@@ -1,38 +1,111 @@
-# interface-takehome — domain core
+# interface-takehome
 
-Capability discovery + deterministic replay for legacy web apps. **This repo is
-the domain core only**: artifact schema, port types, result contract, runtime
-validators, hand-authored fixtures, and tests against a fake surface. No
-Playwright, no LLM calls, no CLI, no operator UI.
+Capability discovery and deterministic replay for legacy web apps. An LLM drives
+a real browser once to discover a flow; the flow compiles to a reviewable,
+typed artifact; replay executes that artifact with **no model in the loop**.
+
+Built and run against a live **Dolibarr 23.0.3**. Start with `REPORT.md` for the
+design, `REQUIREMENTS.md` for scope status, `NOTES.md` for the full working
+record, and `/evidence/` for what the runs actually produced.
 
 ```bash
 npm install
-npm run check     # lint + typecheck + test
+npm run check     # lint + typecheck + 301 tests — no browser, no network, no API key
 ```
 
-Schema is at **v1.1**. `npm run check` runs **183 tests** with no browser, no
-network, and no API key.
+## Discovery pays once. Replay pays nothing.
+
+That is the thesis, and it is checkable in one line: **replay needs no
+`ANTHROPIC_API_KEY`.** Not by convention — `.dependency-cruiser.cjs` forbids
+`src/domain/replay/**` from importing the Planner port, so the replay path cannot
+reach a model and `npm run lint` fails if that ever changes. `tools/replay.ts`
+additionally deletes `ANTHROPIC_API_KEY` from its own process before it starts.
+
+Measured: discovery cost **$0.72** and **$0.68** per capability (9 and 10 model
+requests). Replay's recorded cost is $0.00, and it is a structural zero rather
+than an observed one.
+
+## Prerequisites
 
 ```bash
-npx tsx tools/discover.ts          # discovery -> compile -> store/ + evidence/
-npx tsx tools/validate-fixtures.ts # resolve the legacy fixtures against live Dolibarr
+export DOLIBARR_USER=admin          # credentials come from the environment,
+export DOLIBARR_PASS=...            # never from source (see NOTES.md §16)
+export ANTHROPIC_API_KEY=sk-...     # DISCOVERY ONLY — replay never reads it
+```
+
+A Dolibarr 23.0.3 must be reachable at `http://localhost:8080`.
+
+## The demo path
+
+**1. Discover a capability.** A goal and its entry point are input, not source:
+
+```bash
+# a registered goal
+PLANNER=anthropic npx tsx tools/discover.ts --goal get_customer_summary
+
+# or one this repo has never seen
+PLANNER=anthropic npx tsx tools/discover.ts --goal-file ./my-goal.json --entry /societe/list.php
+```
+
+Writes the artifact to `store/<capability-id>.v<N>.json` and evidence to
+`evidence/<goal-id>/` — transcript, raw proposals, per-step compiler reasoning,
+token cost, and what perception filtered away.
+
+**2. Replay it — no API key needed.**
+
+```bash
+npx tsx tools/replay.ts dolibarr.get_customer_summary customerRef=aaa
+# -> SUCCESS   outputs: customerCode
+```
+
+**3. Replay the error cases.**
+
+```bash
+# a business OUTCOME, not a failure: the customer does not exist
+npx tsx tools/replay.ts dolibarr.get_customer_summary customerRef=zzz-nobody
+# -> OUTCOME   NOT_FOUND
+
+# a hard FAILURE: the capability's routes are outside the configured allowlist.
+# Captures a screenshot + DOM snapshot, which happens only on failure.
+npx tsx tools/replay.ts dolibarr.get_customer_summary customerRef=aaa \
+  --allowlist config/allowlist-restricted.json
+# -> FAILURE   step -1, expected/observed populated, 2 blobs captured
+
+# a write, creating its OWN new invoice rather than the one discovery recorded
+npx tsx tools/replay.ts dolibarr.create_draft_invoice customerRef=aaa --mode attended
+# -> SUCCESS   outputs: invoiceRef, invoiceType, invoiceDate
+```
+
+**4. Human-in-the-loop handoff on the same live session.** A fault proxy expires
+the session mid-run; the run escalates and pauses; a second process logs back in
+on that same session and hands back; the run resumes and completes.
+
+```bash
+npx tsx tools/human.ts &                       # the operator, in another process
+npx tsx tools/replay.ts dolibarr.get_customer_summary customerRef=aaa \
+  --mode attended --fault session-expiry@4
+# -> SUCCESS, after ceding control and being handed it back
+```
+
+The trail is in `evidence/replay/replay-e-handoff/events.jsonl` and
+`evidence/handoff/`, including the automation actions **refused** while the human
+held the session.
+
+```bash
+npx tsx tools/validate-fixtures.ts   # resolve the legacy fixtures against live Dolibarr
 ```
 
 `store/` holds the compiled artifacts and is the source of truth. The
 hand-authored files under `fixtures/legacy-hand-authored/` were scaffolding for
-designing the schema; validated against the live app they resolved 6 of 27
-targets, and they are kept as evidence for that finding.
-
-A Playwright adapter lives under `src/adapters/playwright/` — the only place
-permitted to import playwright. `npx tsx tools/validate-fixtures.ts` resolves
-every fixture Target against a live Dolibarr; see NOTES.md §9 for the results
-(6 of 27 hand-authored targets resolve, and why).
+designing the schema; validated against the live app only 6 of 27 targets
+resolved, and they are kept as evidence for that finding (NOTES.md §9).
 
 ## Layout
 
 ```
 src/domain/
   schema.ts            the authoritative artifact schema, verbatim
+  chokepoint.ts        the ONE guard: ownership + allowlist + policy
   schema.zod.ts        zod mirror + compile-time drift guard
   integrity.ts         consistency rules the shape cannot express
   ports.ts             Surface, Store, Operator, Evidence   (types only)
@@ -42,12 +115,21 @@ src/domain/
   resolver.ts          scored multi-signal target resolution
   assertions.ts        assertion evaluation (pass | fail | inconclusive)
   policy.ts            risk/approval → may this replay unattended
-  replay/executor.ts   the replay loop; single ownership+policy chokepoint
-fixtures/              two capabilities + one overlay, hand-authored JSON
+  replay/executor.ts   the replay loop
+  discovery/runner.ts  the observe -> decide -> act loop
+  compile/             transcript -> Capability, with its reasoning
+src/adapters/
+  playwright/          Surface, Evidence, fault proxy — the only place
+                       permitted to import playwright
+  anthropic/           the Planner. Reachable from discovery ONLY.
+  operator/            file-based control transfer
+tools/                 discover.ts · replay.ts · human.ts · validate-fixtures.ts
+config/                allowlist.json — deployment config, not artifact content
+fixtures/              hand-authored JSON, kept as evidence for a finding
 test/                  vitest; fakes in test/fakes/
 ```
 
-## The three rules that are enforced, not promised
+## The rules that are enforced, not promised
 
 **1. The domain does no I/O.** `src/domain/**` may not import a node builtin, an
 adapter, or any npm package except zod. `npm run lint` fails otherwise.
@@ -60,7 +142,12 @@ rather than a convention.
 assertions checked by `tsc`. Adding a field to one side and not the other fails
 `npm run typecheck`.
 
-All three were verified by deliberately breaking them; see NOTES.md §5.
+**4. Nothing acts without passing one guard.** `checkDispatchAllowed` is called by
+both replay and discovery, so ownership, the host/route/action allowlist and risk
+policy cannot be bypassed by adding a caller.
+
+All were verified by deliberately breaking them and confirming exit code 1; see
+NOTES.md §5.
 
 ## Design decisions worth knowing
 
@@ -97,11 +184,21 @@ All three were verified by deliberately breaking them; see NOTES.md §5.
   created a record is the failure this prevents; `create_draft_invoice` marks its
   submit and add-line steps non-idempotent.
 
+## A note on what the runs cost, and what they left behind
+
+Discovering a write capability **is** a write. Every attempt that reached the
+commit control committed, including the ones that then failed, so the demo
+database has accumulated 20 real draft invoices. Nothing is validated, so nothing
+is posted to accounting — but it is a real property of the system, not an
+accident of testing, and it is why `REPORT.md` §7 argues for a declared
+compensating action before this goes anywhere near a production tenant.
+
 ## Read NOTES.md
 
-It records every ambiguity and what was chosen, what schema v1.1 changed and which
-of the original friction items are now dead, the **new friction the fixes
-created** (notably: `SignalBase.id` is meaningless on the perception side, and
-three required additions make v1.1 non-additive against its own stated evolution
-rule), and §7 **deliberate cuts** — watcher step-scoping and patch addressing into
-checkpoints/watchers — with the reasoning and what would change the decision.
+It records every ambiguity and what was chosen, the two throwaway spikes that set
+the design constraints (§9 and §5), and — the part most worth reading — the
+harness defects that surfaced in the evidence as *model* failures: a truncated
+token budget, a 120-element observation window, a JSON Schema that disagreed with
+its own validator, and a `minConfidence` compared against the wrong scale so a
+target could refuse the element it was recorded from. §7 records the deliberate
+cuts with what would change each decision.

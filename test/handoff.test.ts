@@ -348,9 +348,12 @@ describe("what a handoff writes down", () => {
     // DOLSESSID_<40-hex per-install hash> and renders that name into the page,
     // so "names not values" leaks an install fingerprint. It leaked again into
     // a DOM snapshot two passes after the lesson was recorded.
-    const html = '<script>var c="DOLSESSID_9a96599003f015a153d9d6a89c2a7f2276f5f83f";</script>';
+    // Synthetic hash. The FIRST version of this test used the real one, copied
+    // out of the spike capture while writing the very fix it tests — see
+    // NOTES.md §19.
+    const html = '<script>var c="DOLSESSID_0123456789abcdef0123456789abcdef01234567";</script>';
     const out = scrubSecrets(html);
-    expect(out).not.toContain("9a96599003f015");
+    expect(out).not.toContain("0123456789abcdef");
     expect(out).toContain("DOLSESSID_[redacted-token]");
   });
 });

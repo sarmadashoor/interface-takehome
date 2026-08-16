@@ -28,20 +28,25 @@ Status key: `DONE` · `PARTIAL` · `NOT STARTED`
 | 3.4 | Safety & policy guardrails | **`DONE`** |
 | 3.5 | Evidence / observability | **`DONE`** |
 | 3.6 | Human-in-the-loop escalation & handoff | **`DONE`** |
-| 3.7 | Design for heterogeneity & scale | **`NOT STARTED`** |
-| D1 | `README.md` | **`PARTIAL`** |
-| D2 | `REPORT.md` | **`NOT STARTED`** |
+| 3.7 | Design for heterogeneity & scale | **`DONE`** |
+| D1 | `README.md` | **`DONE`** |
+| D2 | `REPORT.md` | **`DONE`** |
 | D3 | `/evidence/` | **`DONE`** |
 
-Seven rows closed so far. The three findings that had been holding down most
+**All ten rows are closed.** The three findings that had been holding down most
 of the ledger are resolved: replay now runs against the live application, the
 allowlist exists and is enforced at the single chokepoint, and a richer signal is
 captured on failure.
 
-**What remains is entirely the write-up:**
+Every requirement is demonstrated against a live Dolibarr 23.0.3, not asserted:
+two capabilities discovered by `claude-opus-5`, five replay runs covering all
+four result arms, and a control transfer where a human fixed a lapsed session on
+the same live session and the run resumed and completed.
 
-1. **3.7 and D2 are the same missing file.** `REPORT.md` does not exist.
-2. **D1** — `README.md` is stale.
+What is **not** built is recorded rather than implied, in `REPORT.md` §7 and
+NOTES.md: the overlay applier, a desktop or legacy-frameset adapter, a real
+operator console, `compensate?: Step[]`, and multi-tenant beyond the fixture.
+3.7 is design-only by the brief's own wording and is written up as such.
 
 ---
 
@@ -138,60 +143,64 @@ cannot attribute, so only the ownership window separates them.
 
 ---
 
-## 3.7 Design for heterogeneity & scale · `NOT STARTED`
+## 3.7 Design for heterogeneity & scale · `DONE`
 
-Explicitly a **write-up** requirement, and `REPORT.md` does not exist. The
-material is largely in place, which is why this is `NOT STARTED` rather than
-blocked:
+Explicitly a **write-up** requirement — "design, not necessarily build".
+`REPORT.md` §4, and it is deliberately the shortest section rather than padded to
+match the ones with implementations behind them.
 
-| sub-requirement | material that exists |
-|---|---|
-| Surface abstraction — extending from web to legacy-web / desktop | `Surface` port is six methods over opaque handles; the domain never sees CSS, XPath or an AX node id. `SurfaceProfile` makes each adapter declare its own `familyWeights` **and** the families it cannot obtain at all |
-| The seam between "how we perceive/act" and "the recorded flow" | This is the sharpest available answer: **adapter-declared family weights × resolver-applied stability weights.** The adapter reports what it can see and how much its families are worth *on this surface*; the compiler judges stability from live evidence; the resolver multiplies them. A desktop adapter changes the first term only. `src/adapters/playwright/weights.ts`, `src/domain/resolver.ts`, `test/weighting.test.ts` |
-| Multi-tenant reuse without re-recording | `CapabilityOverlay` (`overlay/v1`) — a per-tenant patch keyed on `signalId`, e.g. the shipped Dolibarr-21 overlay swapping `search_nom` for `sall`: *"same field role, different server-rendered name — a signal swap, not a different capability"* |
-| Per-tenant / version drift detection | Refusal triage: `no_candidates_matched` → `drift` → **failure**, deliberately *not* escalation, because a human taking over cannot fix a changed UI and re-recording can. `AppIdentity.versionObserved` is recorded per run. NOTES.md §2 |
+| sub-requirement | where | grounding |
+|---|---|---|
+| Surface abstraction — web → legacy web / desktop | REPORT §4 | `Surface` is six methods over opaque handles; the domain never sees a CSS selector, an XPath or an AX node id |
+| **The seam** between perceive/act and the recorded flow | REPORT §4 | adapter-declared `familyWeights` × resolver-applied `STABILITY_WEIGHT`. A desktop adapter changes only the first term. `src/adapters/playwright/weights.ts`, `src/domain/resolver.ts`, `test/weighting.test.ts` |
+| …grounded in measurement rather than assertion | REPORT §4 | 0 of ~400 interactive elements carried a generated identifier; AX names present on ~32% of real nodes and ~90% of those ambiguous on a list page. **Every extract target the model independently chose resolved on `label_proximity`, with the AX tree contributing nothing** — the compiler re-derived the spike's conclusion from live evidence |
+| Multi-tenant reuse without re-recording | REPORT §4 | `overlay/v1`, patches keyed on `signalId`; the shipped Dolibarr-21 overlay swaps `search_nom` → `sall`. Applier **not built** — stated |
+| Per-tenant / version drift detection and management | REPORT §4 | `no_candidates_matched` → drift → failure (not escalation: a human cannot fix a changed UI, re-recording can). `AppIdentity.versionObserved` recorded per run. Drift shows as a growing patch list — a threshold, not a judgement call |
 
-Known weaknesses to state rather than hide: overlays can patch step signals but
-**not** signals inside checkpoints or watchers (NOTES.md §7.2), and watchers
-cannot be scoped to individual steps (§7.1).
-
-**To close:** write REPORT.md §4.
+Known limits stated rather than hidden: patches reach `steps[i].target` only, so
+a tenant whose error banner differs must fork — which is exactly what overlays
+exist to prevent.
 
 ---
 
 ## Deliverables
 
-### D1 — `README.md` · `PARTIAL`
+### D1 — `README.md` · `DONE`
 
-Exists and its architecture section is accurate and useful (the three enforced
-rules, the layout map, the commands). **Stale in four material ways, all of which
-understate the project:**
+Rewritten. The three staleness items are fixed: it no longer claims "no
+Playwright, no LLM calls" (both exist, and four discovery runs are in
+`/evidence/`), the test count is **301** rather than 183, and `DOLIBARR_USER` /
+`DOLIBARR_PASS` are documented as required environment variables.
 
-| location | says | actually |
-|---|---|---|
-| lines 4–6 | *"this repo is the domain core only … **No Playwright, no LLM calls**"* | there is a Playwright adapter and a live Anthropic planner; four live runs are in `evidence/` |
-| line 13 | *"`npm run check` runs **183 tests**"* | **257 tests**, 13 files |
-| — | no mention of `DOLIBARR_USER` / `DOLIBARR_PASS` | required since credentials were externalised (NOTES.md §16); the tools now throw without them |
-| — | no pointer to the live-run results | `evidence/run-summary.md` |
+Added: a four-step demo path with exact commands — discover a goal (including
+`--goal-file`, a goal the repository has never seen), replay the artifact, replay
+both error cases, and run the live handoff. Every documented flag was checked
+against the tools, and the replay commands were run with `ANTHROPIC_API_KEY`
+unset to confirm they work as written.
 
-A reader following it today would conclude the discovery half does not exist, and
-would fail to run the tools.
+It states the thesis where a reader will hit it first: **discovery pays once,
+replay pays nothing** — checkable in one line, because replay needs no API key,
+and structurally, because dependency-cruiser forbids the replay path from
+importing the Planner port.
 
-### D2 — `REPORT.md` · `NOT STARTED`
+### D2 — `REPORT.md` · `DONE`
 
-Does not exist. **Required headings, exactly and in order:**
+Exactly the seven required headings in the required order, **2,434 words**
+(308–369 per section). §4 is the shortest by design: it is the only section with
+no implementation behind it, and padding it to match would misrepresent what was
+built.
 
-| # | heading | source material | readiness |
-|---|---|---|---|
-| 1 | Architecture | `REPORT-notes.md` §1 | SOLID |
-| 2 | Artifact schema | §2 | SOLID |
-| 3 | Determinism & error handling | §3 | SOLID design, **must state replay never ran live** |
-| 4 | Heterogeneity & multi-tenant | §4 | SOLID |
-| 5 | Escalation & handoff | §5 | SOLID design, unexercised |
-| 6 | Safety | §6 | SOLID on two of three bullets, **must state the allowlist is absent** |
-| 7 | Cuts | §7 | SOLID — the richest section |
+Selection favoured what was measured or what failed over what was designed. The
+material that made the cut and would not have on a "here is the design" pass:
+the five defects 44 passing unit tests on a fake surface could not see; the
+`minConfidence` scale error that made a target refuse the element it was recorded
+from *and present a compiler arithmetic bug to an operator as "please take
+over"*; the 200-character text window that hid a false-positive alternation until
+it was widened; and seven-for-seven leaks found by grepping output rather than by
+design — stated as the guardrail model's limit, not as a success.
 
-`REPORT-notes.md` is re-keyed to exactly these seven headings.
+`REPORT-notes.md` is retained as the source it was assembled from; it holds
+roughly four times as much material.
 
 ### D3 — `/evidence/` · `DONE`
 
