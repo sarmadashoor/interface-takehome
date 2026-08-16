@@ -2219,3 +2219,106 @@ created, which is a worse failure than refusing. Removed; Compose now derives
 (it strips the `libc` fields), leaving the tree dirty after the reviewer's first
 command. Harmless, and not worth pinning a package manager over. Noted in the
 README prerequisites as "npm 11 recommended" and left alone.
+
+---
+
+## 22. Three demonstrations, and what they cost the argument
+
+Each of these existed as a claim in REPORT.md. Turning them into measurements
+cost the report two claims and gained it three.
+
+### 22.1 Locator ablation — the critique is half right, and the other half is worse
+
+The sharpest critique of this project: Dolibarr hand-writes a server-rendered
+`id` on most interactive elements, so the scored multi-signal resolver may be
+winning on tier one every time while the fallback families never do any work.
+`--ablate dom_id,dom_name` zeroes those two in the adapter's declared weights —
+the exact term REPORT §4 claims is adapter-local — and replays both capabilities.
+
+**Both fail.** `get_customer_summary` at step 2 (best 0.175 against a stored bar
+of 0.513); `create_draft_invoice` at step 0 (0.390 against 0.57).
+
+But the baseline tells the other half. Recording successful resolutions (a new
+`resolver_resolved` event — "which family carried this step" was **not**
+reconstructable from the artifact, because the artifact records what was *stored*,
+not what the live page offered) shows **4 of 9 resolutions already carried by
+fallback tiers**: every `extract` on `label_proximity`, and opening a record from
+a list row on `structural_path` **alone**, at 0.055. The fallback tiers were doing
+the entire reading half of both flows. The critique holds for control steps and
+not for reads.
+
+**The failure mode is the finding.** Neither ablated run failed for lack of a
+matching signal — one matched in both cases. They failed because
+**`minConfidence` was unreachable**. The compiler sets the bar at 60% of the best
+*effective* score available at compile time, and that score included `dom_id` at
+weight 1.0. Remove the family and the bar stays where the absent signal put it.
+
+So **the artifact is not adapter-portable, and REPORT §4 overstated it.** The
+claim was that a different adapter "changes only the first term, leaving artifacts
+unchanged". It does not: `minConfidence` is computed *from* the adapter's family
+weights, so it silently encodes them. An artifact recorded on a surface with
+server-rendered ids carries thresholds a surface without them cannot clear, even
+where a correct fallback is present.
+
+The honest fix is not a lower threshold — it is storing the bar **relative to the
+target's own achievable maximum**, so it re-scales with whatever weights the
+executing adapter declares. That is a schema change; filed, not made. §4 now
+states the limit instead of the overstatement.
+
+Worth noting the arm: both ablated runs **escalated** rather than failed, because
+`below_min_confidence` routes to ambiguity. That is right — the element was on the
+page and the resolver declined to commit.
+
+### 22.2 Truncation-aware resolution — where the window actually bites
+
+`no_candidates_matched` is classified as drift, which fails and tells a reviewer
+the application changed. That is only true if the element was genuinely absent.
+Perception **filters the observation before matching**, so a target inside a
+filtered region produces the identical refusal on a page that has not changed —
+the system blaming the application for its own window, which is NOTES §15.1 one
+layer up.
+
+Establishing *where* it bites mattered more than the fix. In **replay** there is
+no cap: the executor sees every element the surface kept. What reaches replay is
+**chrome exclusion — exactly 120 elements per page on this application**. The
+`stillExceedsCap` flag in `perception-report.json` is a discovery-side concern
+(the planner's 120-element budget) and does not apply to the replay path. Saying
+"the cap" without that distinction would have been imprecise about our own system.
+
+A filtered miss now emits `window_suspect` and reports a failure detail naming
+what was dropped and that the target may lie outside the window rather than off
+the page. Same arm — the run still cannot proceed — but the next person looks at
+us instead of at the application. Three tests pin the distinction, including the
+case where perception filtered *nothing* and plain drift is still reported, and
+the case where the adapter supplies no perception summary at all (claiming
+truncation without evidence would be the same overreach in the other direction).
+
+**Not demonstrated live, and the reason is structural rather than laziness:**
+chrome exclusion runs at perception time, so the compiler can never mint a target
+inside a chrome region. A live truncated miss therefore requires the application
+to *move* a control into a nav region after recording — which cannot be contrived
+cheaply without hand-editing an artifact, and a hand-edited artifact would be
+demonstrating the test, not the system.
+
+### 22.3 Multi-run stability — and why a perfect score is not the whole story
+
+20 consecutive replays of the read-only capability: **20/20 pass**, identical
+outputs, **one** distinct event-sequence shape, and **zero variance** in every
+resolution score — 0.855, 0.855, 0.055, 0.390, bit-identical run to run, with the
+same families matching each time. Wall clock 1,964–2,023 ms, a 59 ms spread.
+
+No flake was observed, which is worth stating precisely: 20 runs catches a coarse
+flake and would miss a 1-in-50 one.
+
+The caveat that matters more is in the numbers themselves. Step 4 resolves at
+**0.055 on `structural_path` alone** — perfectly stable across 20 runs of an
+unchanged page, and the first thing to break when a column is added or the list
+re-sorted. **A static application is exactly where a fragile positional locator
+also scores perfectly.** Determinism against an unchanging surface is a weaker
+claim than it looks, and `NO_STABLE_SIGNAL` shipping in the artifact is the
+counterweight.
+
+The write capability was deliberately **not** run 20 times — that would be 20 real
+invoices to prove what the read-only flow proves. It ran **once**, as the ablation
+baseline, adding exactly **1** draft invoice, counted in the database before and
+after rather than estimated.

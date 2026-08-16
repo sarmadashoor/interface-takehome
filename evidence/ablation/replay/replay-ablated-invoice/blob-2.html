@@ -1,0 +1,1418 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Dolibarr Development Team">
+<meta name="anti-csrf-newtoken" content="695308598c561651e9ac2d8dd4b23f10">
+<meta name="anti-csrf-currenttoken" content="695308598c561651e9ac2d8dd4b23f10">
+<meta name="MAIN_FEATURES_LEVEL" content="1">
+<link rel="shortcut icon" type="image/x-icon" href="/theme/dolibarr_256x256_color.png">
+<link rel="apple-touch-icon" href="/theme/apple-touch-icon.png">
+<link rel="manifest" href="/theme/eldy/manifest.json.php">
+<meta name="theme-color" content="rgb(0,0,0)">
+<title>New invoice</title>
+<!-- Includes CSS for JQuery (Ajax library) -->
+<link rel="stylesheet" type="text/css" href="/includes/jquery/css/base/jquery-ui.css?layout=classic&amp;version=23.0.3">
+<link rel="stylesheet" type="text/css" href="/includes/jquery/plugins/jnotify/jquery.jnotify-alt.min.css?layout=classic&amp;version=23.0.3">
+<link rel="stylesheet" type="text/css" href="/includes/jquery/plugins/select2/dist/css/select2.css?layout=classic&amp;version=23.0.3">
+<!-- Includes CSS for font awesome -->
+<link rel="stylesheet" type="text/css" href="/theme/common/fontawesome-5/css/all.min.css?layout=classic&amp;version=23.0.3">
+<!-- Includes CSS for Dolibarr theme -->
+<link rel="stylesheet" type="text/css" href="/theme/eldy/style.css.php?lang=en_US&amp;theme=eldy&amp;userid=12&amp;entity=1&amp;layout=classic&amp;version=23.0.3&amp;revision=698">
+<!-- Includes CSS added by module helloasso -->
+<link rel="stylesheet" type="text/css" href="/helloasso/css/helloasso.css.php?lang=en_US&amp;theme=eldy&amp;userid=12&amp;entity=1&amp;layout=classic&amp;version=23.0.3&amp;revision=698">
+<!-- Includes JS for JQuery -->
+<script nonce="" src="/includes/jquery/js/jquery.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/js/jquery-ui.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/jnotify/jquery.jnotify.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/tablednd/jquery.tablednd.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/nnnick/chartjs/dist/chart.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/select2/dist/js/select2.full.min.js?layout=classic&amp;version=23.0.3"></script>
+<script nonce="" src="/includes/jquery/plugins/multiselect/jquery.multi-select.js?layout=classic&amp;version=23.0.3"></script>
+<!-- Includes JS for CKEditor -->
+<script nonce="">/* enable ckeditor by main.inc.php */var CKEDITOR_BASEPATH = '/includes/ckeditor/ckeditor/';
+var ckeditorConfig = '/theme/eldy/ckeditor/config.js?layout=classic&version=23.0.3';
+var ckeditorFilebrowserBrowseUrl = '/core/filemanagerdol/browser/default/browser.php?Connector=/core/filemanagerdol/connectors/php/connector.php';
+var ckeditorFilebrowserImageBrowseUrl = '/core/filemanagerdol/browser/default/browser.php?Type=Image&Connector=/core/filemanagerdol/connectors/php/connector.php';
+</script>
+<script src="/includes/ckeditor/ckeditor/ckeditor.js?layout=classic&amp;version=23.0.3"></script><style>.cke{visibility:hidden;}</style>
+<script>CKEDITOR.disableAutoInline = true;
+</script>
+<!-- Includes JS of Dolibarr -->
+<script nonce="" src="/core/js/lib_head.js.php?lang=en_US&amp;layout=classic&amp;version=23.0.3"></script>
+<script type="text/javascript" src="/theme/eldy/ckeditor/config.js?layout=classic&amp;version=23.0.3&amp;t=N5UC"></script><link rel="stylesheet" type="text/css" href="http://localhost:8080/includes/ckeditor/ckeditor/skins/moono-lisa/editor.css?t=N5UC"><script type="text/javascript" src="http://localhost:8080/includes/ckeditor/ckeditor/lang/en.js?t=N5UC"></script><script type="text/javascript" src="http://localhost:8080/includes/ckeditor/ckeditor/styles.js?t=N5UC"></script><link rel="stylesheet" type="text/css" href="http://localhost:8080/includes/ckeditor/ckeditor/plugins/tableselection/styles/tableselection.css?t=N5UC"><link rel="stylesheet" type="text/css" href="http://localhost:8080/includes/ckeditor/ckeditor/plugins/dialog/styles/dialog.css?t=N5UC"><link rel="stylesheet" type="text/css" href="http://localhost:8080/includes/ckeditor/ckeditor/plugins/copyformatting/styles/copyformatting.css?t=N5UC"></head>
+
+<body id="mainbody" class="sidebar-collapse" data-ph="g1-0">
+
+<!-- Start top horizontal -->
+<header id="id-top" class="side-nav-vert"><div id="tmenu_tooltip" class="tmenu">
+<div class="tmenudiv"><ul role="navigation" class="tmenu"><li class="tmenu menuhider nohover" id="mainmenutd_menu"><div class="tmenucenter"><a class="tmenuimage tmenu menuhider nohover" tabindex="-1" href="#" title=""><div class="mainmenu menu topmenuimage"><span class="fas fa-bars size12x"></span></div></a><a class="tmenulabel tmenu menuhider nohover" id="mainmenua_menu" href="#" title=""><span class="mainmenuaspan"></span></a></div></li>
+<li class="tmenusel" id="mainmenutd_home"><div class="tmenucenter"><a class="tmenuimage tmenusel" tabindex="-1" href="/index.php?mainmenu=home&amp;leftmenu=home" title="Home"><div class="mainmenu home topmenuimage"><span class="fas fa-home fa-fw"></span></div></a><a class="tmenulabel tmenusel" id="mainmenua_home" href="/index.php?mainmenu=home&amp;leftmenu=home" title="Home"><span class="mainmenuaspan">Home</span></a></div></li>
+<li class="tmenu" id="mainmenutd_members"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/adherents/index.php?mainmenu=members&amp;leftmenu=" title="Members"><div class="mainmenu members topmenuimage"><span class="fas fa-user-alt  em092 infobox-adherent fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_members" href="/adherents/index.php?mainmenu=members&amp;leftmenu=" title="Members"><span class="mainmenuaspan">Members</span></a></div></li>
+<li class="tmenu" id="mainmenutd_companies"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/societe/index.php?mainmenu=companies&amp;leftmenu=" title="Third parties"><div class="mainmenu companies topmenuimage"><span class="fas fa-building fa-fw pictofixedwidth" style=" color: #6c6aa8;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_companies" href="/societe/index.php?mainmenu=companies&amp;leftmenu=" title="Third parties"><span class="mainmenuaspan">Third parties</span></a></div></li>
+<li class="tmenu" id="mainmenutd_products"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/product/index.php?mainmenu=products&amp;leftmenu=" title="Products | Services"><div class="mainmenu products topmenuimage"><span class="fas fa-cube fa-fw pictofixedwidth" style=" color: #a69944;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_products" href="/product/index.php?mainmenu=products&amp;leftmenu=" title="Products | Services"><span class="mainmenuaspan">Products | Services</span></a></div></li>
+<li class="tmenu" id="mainmenutd_mrp"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/mrp/index.php?mainmenu=mrp&amp;leftmenu=" title="MRP"><div class="mainmenu mrp topmenuimage"><span class="fas fa-cubes fa-fw pictofixedwidth" style=" color: #a69944;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_mrp" href="/mrp/index.php?mainmenu=mrp&amp;leftmenu=" title="MRP"><span class="mainmenuaspan">MRP</span></a></div></li>
+<li class="tmenu" id="mainmenutd_project"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/projet/index.php?mainmenu=project&amp;leftmenu=" title="Projects"><div class="mainmenu project topmenuimage"><span class="fas fa-project-diagram  em088 infobox-project fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_project" href="/projet/index.php?mainmenu=project&amp;leftmenu=" title="Projects"><span class="mainmenuaspan">Projects</span></a></div></li>
+<li class="tmenu" id="mainmenutd_commercial"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/comm/index.php?mainmenu=commercial&amp;leftmenu=" title="Commerce"><div class="mainmenu commercial topmenuimage"><span class="fas fa-suitcase  em092 infobox-contrat fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_commercial" href="/comm/index.php?mainmenu=commercial&amp;leftmenu=" title="Commerce"><span class="mainmenuaspan">Commerce</span></a></div></li>
+<li class="tmenu" id="mainmenutd_billing"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/compta/index.php?mainmenu=billing&amp;leftmenu=" title="Billing | Payment"><div class="mainmenu billing topmenuimage"><span class="fas fa-file-invoice-dollar infobox-commande fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_billing" href="/compta/index.php?mainmenu=billing&amp;leftmenu=" title="Billing | Payment"><span class="mainmenuaspan">Billing | Payment</span></a></div></li>
+<li class="tmenu" id="mainmenutd_bank"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/compta/bank/list.php?mainmenu=bank&amp;leftmenu=&amp;search_status=opened" title="Banks | Cash"><div class="mainmenu bank topmenuimage"><span class="fas fa-university infobox-bank_account fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_bank" href="/compta/bank/list.php?mainmenu=bank&amp;leftmenu=&amp;search_status=opened" title="Banks | Cash"><span class="mainmenuaspan">Banks | Cash</span></a></div></li>
+<li class="tmenu" id="mainmenutd_accountancy"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/accountancy/index.php?mainmenu=accountancy&amp;leftmenu=" title="Accounting"><div class="mainmenu accountancy topmenuimage"><span class="fas fa-search-dollar infobox-bank_account fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_accountancy" href="/accountancy/index.php?mainmenu=accountancy&amp;leftmenu=" title="Accounting"><span class="mainmenuaspan">Accounting</span></a></div></li>
+<li class="tmenu" id="mainmenutd_hrm"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/hrm/index.php?mainmenu=hrm&amp;leftmenu=" title="HRM"><div class="mainmenu hrm topmenuimage"><span class="fas fa-user-tie infobox-adherent fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_hrm" href="/hrm/index.php?mainmenu=hrm&amp;leftmenu=" title="HRM"><span class="mainmenuaspan">HRM</span></a></div></li>
+<li class="tmenu" id="mainmenutd_ecm"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/ecm/index.php?idmenu=237434&amp;mainmenu=ecm&amp;leftmenu=" title="Documents"><div class="mainmenu ecm topmenuimage"><span class="fas fa-folder-open pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_ecm" href="/ecm/index.php?idmenu=237434&amp;mainmenu=ecm&amp;leftmenu=" title="Documents"><span class="mainmenuaspan">Documents</span></a></div></li>
+<li class="tmenu" id="mainmenutd_agenda"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/comm/action/index.php?idmenu=237415&amp;mainmenu=agenda&amp;leftmenu=" title="Agenda"><div class="mainmenu agenda topmenuimage"><span class="fas fa-calendar-alt infobox-action pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_agenda" href="/comm/action/index.php?idmenu=237415&amp;mainmenu=agenda&amp;leftmenu=" title="Agenda"><span class="mainmenuaspan">Agenda</span></a></div></li>
+<li class="tmenu" id="mainmenutd_ticket"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/ticket/index.php?mainmenu=ticket&amp;leftmenu=" title="Tickets"><div class="mainmenu ticket topmenuimage"><span class="fas fa-ticket-alt infobox-contrat fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_ticket" href="/ticket/index.php?mainmenu=ticket&amp;leftmenu=" title="Tickets"><span class="mainmenuaspan">Tickets</span></a></div></li>
+<li class="tmenu" id="mainmenutd_tools"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/core/tools.php?mainmenu=tools&amp;leftmenu=" title="Tools"><div class="mainmenu tools topmenuimage"><span class="fas fa-tools fa-fw pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_tools" href="/core/tools.php?mainmenu=tools&amp;leftmenu=" title="Tools"><span class="mainmenuaspan">Tools</span></a></div></li>
+<li class="tmenu" id="mainmenutd_collab"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/collab/index.php?idmenu=206401&amp;mainmenu=collab&amp;leftmenu=" title="Collab"><div class="mainmenu collab topmenuimage"><span class="fas fa-people-arrows  em088 infobox-action paddingright pictofixedwidth em092" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_collab" href="/collab/index.php?idmenu=206401&amp;mainmenu=collab&amp;leftmenu=" title="Collab"><span class="mainmenuaspan">Collab</span></a></div></li>
+<li class="tmenu" id="mainmenutd_externalsite"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/externalsite/frames.php?idmenu=237389&amp;mainmenu=externalsite&amp;leftmenu=" title="Sssss"><div class="mainmenu externalsite topmenuimage"><span class="fas fa-globe-americas pictofixedwidth em092" style=" color: #304;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_externalsite" href="/externalsite/frames.php?idmenu=237389&amp;mainmenu=externalsite&amp;leftmenu=" title="Sssss"><span class="mainmenuaspan">Sssss</span></a></div></li>
+<li class="tmenu" id="mainmenutd_website"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/website/index.php?idmenu=237472&amp;mainmenu=website&amp;leftmenu=" title="Websites"><div class="mainmenu website topmenuimage"><span class="fas fa-globe-americas pictofixedwidth em092" style=" color: #304;"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_website" href="/website/index.php?idmenu=237472&amp;mainmenu=website&amp;leftmenu=" title="Websites"><span class="mainmenuaspan">Websites</span></a></div></li>
+<li class="tmenu" id="mainmenutd_sellyoursaas"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/sellyoursaas/backoffice/index.php?idmenu=237330&amp;mainmenu=sellyoursaas&amp;leftmenu=" title="SellYourSaas"><div class="mainmenu sellyoursaas topmenuimage"><span class="mainmenu tmenuimageforpng" id="mainmenuspan_sellyoursaas"></span></div></a><a class="tmenulabel tmenu" id="mainmenua_sellyoursaas" href="/sellyoursaas/backoffice/index.php?idmenu=237330&amp;mainmenu=sellyoursaas&amp;leftmenu=" title="SellYourSaas"><span class="mainmenuaspan">SellYourSaas</span></a></div></li>
+<li class="tmenu" id="mainmenutd_alumni"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/alumni/alumniindex.php?idmenu=168410&amp;mainmenu=alumni&amp;leftmenu=" title="ModuleAlumniName"><div class="mainmenu alumni topmenuimage"><span class="fas fa-graduation-cap pictofixedwidth valignmiddle" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_alumni" href="/alumni/alumniindex.php?idmenu=168410&amp;mainmenu=alumni&amp;leftmenu=" title="ModuleAlumniName"><span class="mainmenuaspan">ModuleAlumniName</span></a></div></li>
+<li class="tmenu" id="mainmenutd_aaa"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/aaa/aaaindex.php?idmenu=237192&amp;mainmenu=aaa&amp;leftmenu=" title="ModuleAaaName"><div class="mainmenu aaa topmenuimage"><span class="fas fa-file pictofixedwidth valignmiddle" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_aaa" href="/aaa/aaaindex.php?idmenu=237192&amp;mainmenu=aaa&amp;leftmenu=" title="ModuleAaaName"><span class="mainmenuaspan">ModuleAaaName</span></a></div></li>
+<li class="tmenu" id="mainmenutd_takepos"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/takepos/index.php?idmenu=237471&amp;mainmenu=takepos&amp;leftmenu=" target="takepos" title="POS"><div class="mainmenu takepos topmenuimage"><span class="fas fa-cash-register infobox-portal pictofixedwidth" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_takepos" href="/takepos/index.php?idmenu=237471&amp;mainmenu=takepos&amp;leftmenu=" target="takepos" title="POS"><span class="mainmenuaspan">POS</span></a></div></li>
+<li class="tmenu" id="mainmenutd_marketplace"><div class="tmenucenter"><a class="tmenuimage tmenu" tabindex="-1" href="/marketplace/marketplaceindex.php?idmenu=168659&amp;mainmenu=marketplace&amp;leftmenu=" title="ModuleMarketplaceName"><div class="mainmenu marketplace topmenuimage"><span class="fas fa-store pictofixedwidth valignmiddle" style=""></span></div></a><a class="tmenulabel tmenu" id="mainmenua_marketplace" href="/marketplace/marketplaceindex.php?idmenu=168659&amp;mainmenu=marketplace&amp;leftmenu=" title="ModuleMarketplaceName"><span class="mainmenuaspan">ModuleMarketplaceName</span></a></div></li>
+<li class="tmenuend" id="mainmenutd_"><div class="tmenucenter"></div></li>
+</ul></div>
+</div>
+<div class="login_block usedropdown">
+<div class="login_block_tools valignmiddle"><div class="inline-block nowrap" style="padding: 0px;"><!-- div for quick add link -->
+    <div id="topmenu-quickadd-dropdown" class="atoplogin dropdown inline-block">
+        <a accesskey="a" class="dropdown-toggle login-dropdown-a nofocusvisible" data-toggle="dropdown" href="#" title="Quick add (Keyboard shortcut CTRL + Option + a)"><i class="fa fa-plus-circle"></i></a>
+        <div class="dropdown-menu"><div class="quickadd-body dropdown-body"><div class="dropdown-quickadd-list">
+			<a class="dropdown-item quickadd-item" href="/adherents/card.php?action=create&amp;mainmenu=members" title="MenuNewMember">
+			<span class="fas fa-user-alt  em092 infobox-adherent" style=" width:18px;"></span> Adherent</a>
+		
+			<a class="dropdown-item quickadd-item" href="/societe/card.php?action=create&amp;mainmenu=companies" title="New Third Party">
+			<span class="fas fa-building" style=" color: #6c6aa8; width:18px;"></span> Third party</a>
+		
+			<a class="dropdown-item quickadd-item" href="/contact/card.php?action=create&amp;mainmenu=companies" title="New Contact/Address">
+			<span class="fas fa-address-book" style=" color: #6c6aa8; width:18px;"></span> Contact/Address</a>
+		
+			<a class="dropdown-item quickadd-item" href="/comm/propal/card.php?action=create&amp;mainmenu=commercial" title="New proposal">
+			<span class="fas fa-file-signature infobox-propal" style=" width:18px;"></span> Commercial proposal</a>
+		
+			<a class="dropdown-item quickadd-item" href="/commande/card.php?action=create&amp;mainmenu=commercial" title="New order">
+			<span class="fas fa-file-invoice infobox-commande" style=" width:18px;"></span> Order</a>
+		
+			<a class="dropdown-item quickadd-item" href="/compta/facture/card.php?action=create&amp;mainmenu=billing" title="New invoice">
+			<span class="fas fa-file-invoice-dollar infobox-commande" style=" width:18px;"></span> Invoice</a>
+		
+			<a class="dropdown-item quickadd-item" href="/contrat/card.php?action=create&amp;mainmenu=commercial" title="New contract or subscription">
+			<span class="fas fa-suitcase  em092 infobox-contrat" style=" width:18px;"></span> Contract</a>
+		
+			<a class="dropdown-item quickadd-item" href="/fourn/commande/card.php?action=create&amp;mainmenu=commercial" title="New order">
+			<span class="fas fa-dol-order_supplier infobox-order_supplier" style=" width:18px;"></span> Purchase order</a>
+		
+			<a class="dropdown-item quickadd-item" href="/fourn/facture/card.php?action=create&amp;mainmenu=billing" title="New invoice">
+			<span class="fas fa-file-invoice-dollar infobox-order_supplier" style=" width:18px;"></span> Vendor invoice</a>
+		
+			<a class="dropdown-item quickadd-item" href="/ticket/card.php?action=create&amp;mainmenu=ticket" title="New Ticket">
+			<span class="fas fa-ticket-alt infobox-contrat" style=" width:18px;"></span> Ticket</a>
+		
+			<a class="dropdown-item quickadd-item" href="/fichinter/card.php?action=create&amp;mainmenu=commercial" title="New intervention">
+			<span class="fas fa-ambulance  em080 infobox-contrat" style=" width:18px;"></span> Intervention</a>
+		
+			<a class="dropdown-item quickadd-item" href="/product/card.php?action=create&amp;type=0&amp;mainmenu=products" title="New product">
+			<span class="fas fa-cube" style=" color: #a69944; width:18px;"></span> Product</a>
+		
+			<a class="dropdown-item quickadd-item" href="/product/card.php?action=create&amp;type=1&amp;mainmenu=products" title="New service">
+			<span class="fas fa-concierge-bell" style=" color: #a69944; width:18px;"></span> Service</a>
+		
+			<a class="dropdown-item quickadd-item" href="/user/card.php?action=create&amp;type=1&amp;mainmenu=home" title="AddUser">
+			<span class="fas fa-user infobox-adherent" style=" width:18px;"></span> User</a>
+		</div></div></div>
+    </div>
+        <!-- Code to show/hide the user drop-down for the quick add -->
+        <script>
+        jQuery(document).ready(function() {
+            jQuery(document).on("click", function(event) {
+                if (!$(event.target).closest("#topmenu-quickadd-dropdown").length) {
+                    /* console.log("click close quick add - we click outside"); */
+					// Hide the menus.
+                    $("#topmenu-quickadd-dropdown").removeClass("open");
+                }
+            });
+            $("#topmenu-quickadd-dropdown .dropdown-toggle").on("click", function(event) {
+				console.log("Click on #topmenu-quickadd-dropdown .dropdown-toggle");
+                openQuickAddDropDown(event);
+            });
+
+            // Key map shortcut
+            $(document).keydown(function(event){
+				var ostype = 'macintosh';
+				if (ostype === "macintosh") {
+					if ( event.which === 65 && event.ctrlKey ) {
+						console.log('control + a : trigger open quick add dropdown');
+						openQuickAddDropDown(event);
+					}
+				} else {
+					if ( event.which === 65 && event.ctrlKey && event.shiftKey ) {
+						console.log('control + shift + a : trigger open quick add dropdown');
+						openQuickAddDropDown(event);
+					}
+				}
+            });
+
+            var openQuickAddDropDown = function(event) {
+                event.preventDefault();
+                $("#topmenu-quickadd-dropdown").toggleClass("open");
+            }
+        });
+        </script>
+        <!-- div for bookmark link -->
+	        <div id="topmenu-bookmark-dropdown" class="dropdown inline-block">
+	            <a accesskey="b" class="dropdown-toggle login-dropdown-a nofocusvisible" data-toggle="dropdown" href="#" title="Bookmarks (Keyboard shortcut CTRL + Option + b)"><i class="fa fa-star"></i></a>
+	            <div class="dropdown-menu">
+	                
+			<!-- search input -->
+			<div class="dropdown-header bookmark-header">
+				<!-- form with POST method by default, will be replaced with GET for external link by js -->
+<form id="top-menu-action-bookmark" name="actionbookmark" method="POST" action="" onsubmit="return false"><input type="hidden" name="token" value="[redacted-token]" style=""><input name="bookmark" id="top-bookmark-search-input" class="dropdown-search-input" placeholder="Bookmarks" data-search-tool-target="#dropdown-bookmarks-list .bookmark-item" data-counter-target="#top-bookmark-search-filter-count" data-no-item-target="#top-bookmark-search-nothing-found" autocomplete="off" style=""></form>
+			</div>
+			
+			<!-- Menu bookmark tools-->
+			<div class="bookmark-footer">
+					<a class="top-menu-dropdown-link" title="Add current page to bookmarks" href="/bookmarks/card.php?action=create&amp;url=%2Fcompta%2Ffacture%2Fcard.php%3Faction%3Dcreate"><span class="fas fa-plus-circle pictofixedwidth paddingright" style=""></span>Add current page to bookmarks</a><a class="top-menu-dropdown-link" title="Bookmarks" href="/bookmarks/list.php"><span class="fas fa-pencil-alt pictofixedwidth paddingright opacitymedium" style=" color: #444;"></span>List/edit bookmarks</a>
+				<div class="clearboth"></div>
+			</div>
+		
+				<!-- Menu Body bookmarks -->
+				<div class="bookmark-body dropdown-body"><div id="dropdown-bookmarks-list"><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-4" data-id="4" target="_blank" rel="noopener noreferrer" href="https://asso.dolibarr.org/index.php/Main_Page">The foundation</a><a class="dropdown-item bookmark-item" id="bookmark-item-9" data-id="9" href="/dolibarr_17.0/htdocs/index.php?mainmenu=home&amp;leftmenu=home">bbb</a><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-3" data-id="3" target="_blank" rel="noopener noreferrer" href="https://www.dolistore.com">DoliStore</a><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-5" data-id="5" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/dolibarr">Facebook page</a><a class="dropdown-item bookmark-item bookmark-item-external" id="bookmark-item-6" data-id="6" target="_blank" rel="noopener noreferrer" href="https://www.twitter.com/dolibarr">Twitter channel</a></div>
+				<span id="top-bookmark-search-nothing-found" class="hidden-search-result opacitymedium">No bookmark found</span>
+				</div>
+				
+	            </div>
+	        </div>
+	        <!-- Code to show/hide the bookmark drop-down -->
+	        <script>
+	        jQuery(document).ready(function() {
+	            jQuery(document).on("click", function(event) {
+	                if (!$(event.target).closest("#topmenu-bookmark-dropdown").length) {
+						/* console.log("close bookmark dropdown - we click outside"); */
+	                    // Hide the menus.
+	                    $("#topmenu-bookmark-dropdown").removeClass("open");
+	                }
+	            });
+
+	            jQuery("#topmenu-bookmark-dropdown .dropdown-toggle").on("click", function(event) {
+					console.log("Click on #topmenu-bookmark-dropdown .dropdown-toggle");
+					openBookMarkDropDown(event);
+	            });
+
+	            // Key map shortcut
+	            jQuery(document).keydown(function(event) {
+					var ostype = 'macintosh';
+					if (ostype === "macintosh") {
+						if ( event.which === 66 && event.ctrlKey ) {
+							console.log("Click on control + b : trigger open bookmark dropdown");
+							openBookMarkDropDown(event);
+						}
+					} else {
+						if ( event.which === 66 && event.ctrlKey && event.shiftKey ) {
+							console.log("Click on control + shift + b : trigger open bookmark dropdown");
+							openBookMarkDropDown(event);
+						}
+					}
+	            });
+
+	            var openBookMarkDropDown = function(event) {
+					console.log("toggle #topmenu-bookmark-dropdown and force focus");
+	                event.preventDefault();
+	                jQuery("#topmenu-bookmark-dropdown").toggleClass("open");
+	                jQuery("#top-bookmark-search-input").focus();
+	            }
+
+	        });
+	        </script>
+	        </div></div>
+<div class="login_block_other valignmiddle"><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Module and Application Builder"><a href="/modulebuilder/index.php?mainmenu=home&amp;leftmenu=admintools" target="modulebuilder"><span class="fa fa-bug atoplogin valignmiddle"></span></a></div></div><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Show page to print main content area"><a href="/compta/facture/card.php?action=create&amp;optioncss=print" target="_blank" rel="noopener noreferrer"><span class="fa fa-print atoplogin valignmiddle"></span></a></div></div><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Read online help (Internet access needed), &lt;br&gt;&lt;span class=&quot;fas fa-external-link-alt pictofixedwidth&quot; style=&quot;&quot;&gt;&lt;/span&gt;Wiki page &quot;Customers Invoices&quot; &lt;span class=&quot;opacitymedium&quot;&gt;(Dedicated help page related to your current screen)&lt;/span&gt;"><a class="help" target="_blank" rel="noopener noreferrer" href="http://wiki.dolibarr.org/index.php/Customers_Invoices"><span class="fa fa-question-circle atoplogin valignmiddle helppresent"></span><span class="fa fa-long-arrow-alt-up helppresentcircle"></span></a></div></div><div class="inline-block"><div class="classfortooltip inline-block login_block_elem inline-block" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Dolibarr 23.0.3&lt;br&gt;Level of features: 1"><span class="aversion"><span class="hideonsmartphone small">23.0.3</span></span></div></div></div><div class="login_block_user"><div class="inline-block login_block_elem login_block_elem_name nowrap centpercent" style="padding: 0px;"><!-- div for user link -->
+	    <div id="topmenu-login-dropdown" class="userimg atoplogin dropdown user user-menu inline-block">
+	        <a href="/user/card.php?id=12" class="dropdown-toggle login-dropdown-a valignmiddle" data-toggle="dropdown">
+	            <!-- Put link to gravatar --><img class="gravatar photouserphoto photouserphoto userphoto" alt="" title="Gravatar avatar - laurent@destailleur.fr" src="https://www.gravatar.com/avatar/48dd26da484f27f62cd06e13ea360f848647eebe605ccaa704989966cd5b7d0a?s=0&amp;d=identicon"><!-- no photo so show also the login --><span class="hidden-xs maxwidth200 atoploginusername hideonsmartphone paddingleft valignmiddle small">Alice</span>
+	        </a>
+	        <div class="dropdown-menu">
+	            <!-- User image -->
+	            <div class="user-header">
+	                <!-- Put link to gravatar --><img class="gravatar photouserphoto dropdown-user-image" alt="" title="Gravatar avatar - laurent@destailleur.fr" src="https://www.gravatar.com/avatar/48dd26da484f27f62cd06e13ea360f848647eebe605ccaa704989966cd5b7d0a?s=0&amp;d=identicon">
+	                <p>
+	                    <span class="fas fa-star opacitymedium" style="" title="System administrator"></span> Alice Adminson (admin)<br><small class="classfortooltip" title="Connected since : 08/15/2026 07:59 PM&lt;br&gt;Previous login : 08/15/2026 07:59 PM"><i class="fa fa-user-clock"></i> 08/15/2026 07:59 PM</small><br><small class="classfortooltip" title="Connected since : 08/15/2026 07:59 PM&lt;br&gt;Previous login : 08/15/2026 07:59 PM"><i class="fa fa-user-clock opacitymedium"></i> 08/15/2026 07:59 PM</small><br>
+	                </p>
+	            </div>
+
+	            <!-- Menu Body user-->
+	            <div class="user-body"><span id="topmenulogincompanyinfo-btn"><i class="fa fa-caret-right"></i> Show company infos</span><div id="topmenulogincompanyinfo"><br><b>Company</b>: <span>MyBigCompany</span><br><b>Prof Id 1 (SIREN)</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">123456</span><span class="clipboardCPValueToPrint">123456</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Prof Id 2 (SIRET)</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">ABC-DEF</span><span class="clipboardCPValueToPrint">ABC-DEF</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Prof Id 3 (NAF, old APE)</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">15E-45-8D</span><span class="clipboardCPValueToPrint">15E -45 -8D</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Prof Id 4 (RCS/RM)</b>: <span></span><br><b>Prof Id 5 (EORI number)</b>: <span></span><br><b>Prof Id 6 (RNA number)</b>: <span></span><br><b>VAT ID</b>: <span><span class="clipboardCP clipboardCPShowOnHover valignmiddle"><span class="clipboardCPValue hidewithsize">FR12345678</span><span class="clipboardCPValueToPrint">FR12345678</span><span class="clipboardCPButton far fa-clipboard opacitymedium paddingleft pictomodule" title="Click to copy to clipboard"></span><span class="fas fa-check clipboardCPTick hidden paddingleft pictomodule" style=" color: #282;"></span><span class="clipboardCPText"></span></span></span><br><b>Country</b>: <span>France <span class="flag-sprite us none" title="en_US"></span></span><br><b>Currency</b>: <span>EUR</span></div><br><span id="topmenuloginmoreinfo-btn"><i class="fa fa-caret-right"></i> Show More Infos</span><div id="topmenuloginmoreinfo"><br><b>System administrator</b>: Yes <span class="fas fa-star opacitymedium" style=""></span><br><b>Type:</b> Internal<br><b>Status</b>: Enabled<br><br><u>Session</u><br><b>IP address</b>: 172.18.0.1<br><b>Authentication mode:</b> dolibarr<br><b>Connected since:</b> 08/15/2026 07:59 PM<br><b>Previous login:</b> 08/15/2026 07:59 PM<br><b>Current theme:</b> eldy<br><b>Current menu manager:</b> eldy<br><b>Current language:</b> en_US <span class="flag-sprite us none" title="en_US"></span><br><b>Client Time Zone (user):</b> -8 <span class="opacitymedium">(America/Los_Angeles)</span><br><b>Browser:</b> Chrome 151.0.7922.34<span class="classfortooltiponclick valignmiddle" style="padding: 0px; padding: 0px; padding-right: 2px;" dolid="useragent"><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: pointer" title="Click to show tooltip help"></span></span><br><b>Layout:</b> classic<br><b>Screen:</b> 1600 x 1200</div></div>
+
+	            <!-- Menu Footer-->
+	            <div class="user-footer">
+	                <div class="pull-left">
+	                    <a accesskey="u" href="/user/card.php?id=12" class="button-top-menu-dropdown" title="Your user file (Keyboard shortcut CTRL + Option + u)"><i class="fa fa-user"></i>  Card</a>
+	                </div>
+	                <div class="pull-left">
+	                    <!-- a link for button to open url into a dialog popup --><a accesskey="v" class="cursorpointer reposition button_publicvirtualcardmenu button-top-menu-dropdown marginleftonly nohover" title="Virtual business card page URL - Alice Adminson (Keyboard shortcut CTRL + Option + v)" href="#" onclick="closeTopMenuLoginDropdown()"><span class="far fa-address-card" style="" title="Virtual business card page URL (Keyboard shortcut CTRL + Option + v)"></span></a><!-- code to open popup and variables to retrieve returned variables --><div id="idfordialogpublicvirtualcardmenu" class="hidden">div for dialog</div><!-- Add js code to open dialog popup on dialog --><script nonce="" type="text/javascript">
+					jQuery(document).ready(function () {
+						jQuery(".button_publicvirtualcardmenu").click(function () {
+							console.log('Open popup with jQuery(...).dialog() on URL /user/virtualcard.php?id=12&dol_hide_topmenu=1&dol_hide_leftmenu=1&dol_openinpopup=publicvirtualcardmenu');
+							var $tmpdialog = $('#idfordialogpublicvirtualcardmenu');
+							$tmpdialog.html('<iframe class="iframedialog" id="iframedialogpublicvirtualcardmenu" style="border: 0px;" src="/user/virtualcard.php?id=12&dol_hide_topmenu=1&dol_hide_leftmenu=1&dol_openinpopup=publicvirtualcardmenu" width="100%" height="98%"></iframe>');
+							$tmpdialog.dialog({
+								autoOpen: false,
+							 	modal: true,
+							 	height: (window.innerHeight - 150),
+							 	width: '80%',
+							 	title: 'Virtual business card page URL - Alice Adminson (Keyboard shortcut CTRL + Option + v)',
+								open: function (event, ui) {
+									console.log("open popup name=publicvirtualcardmenu");
+		   						},
+								close: function (event, ui) {
+									console.log("Popup is closed, run jsonclose = ");
+									
+								}
+							});
+
+							$tmpdialog.dialog('open');
+							return false;
+						});
+					});
+				</script>
+	                </div>
+	                <div class="pull-right">
+	                    <a accesskey="l" href="/user/logout.php?token=[redacted-token]" class="button-top-menu-dropdown" title="Logout (Keyboard shortcut CTRL + Option + l)"><i class="fa fa-sign-out-alt pictofixedwidth"></i><span class="hideonsmartphone">Logout</span></a>
+	                </div>
+	                <div class="clearboth"></div>
+	            </div>
+
+	        </div>
+	    </div>
+        <!-- Code to show/hide the user drop-down -->
+        <script>
+		function closeTopMenuLoginDropdown() {
+			console.log("close login dropdown");	// This is called at each click on page, so we disable the log
+			// Hide the menus.
+            jQuery("#topmenu-login-dropdown").removeClass("open");
+		}
+        jQuery(document).ready(function() {
+            jQuery(document).on("click", function(event) {
+				if (jQuery("#topmenu-login-dropdown").hasClass("open")) {
+	                if (!$(event.target).closest("#topmenu-login-dropdown").length) {
+						/* console.log("click close login - we click outside"); */
+						closeTopMenuLoginDropdown();
+	                }
+				}
+            });
+		
+	            jQuery("#topmenu-login-dropdown .dropdown-toggle").on("click", function(event) {
+					console.log("Click on #topmenu-login-dropdown .dropdown-toggle");
+					event.preventDefault();
+	                jQuery("#topmenu-login-dropdown").toggleClass("open");
+	            });
+
+	            jQuery("#topmenulogincompanyinfo-btn").on("click", function() {
+					console.log("Click on #topmenulogincompanyinfo-btn");
+					if (!jQuery("#topmenuloginmoreinfo").is(':hidden')) {
+	                	jQuery("#topmenuloginmoreinfo").slideToggle();
+					}
+	                jQuery("#topmenulogincompanyinfo").slideToggle();
+	            });
+
+	            jQuery("#topmenuloginmoreinfo-btn").on("click", function() {
+					console.log("Click on #topmenuloginmoreinfo-btn");
+					if (!jQuery("#topmenulogincompanyinfo").is(':hidden')) {
+		                jQuery("#topmenulogincompanyinfo").slideToggle();
+					}
+	                jQuery("#topmenuloginmoreinfo").slideToggle();
+	            });
+        });
+        </script>
+        </div></div>
+</div>
+</header><div style="clear: both;"></div><!-- End top horizontal menu -->
+
+<!-- Begin div id-container --><div id="id-container" class="id-container" data-ph="g1-1">
+<!-- Begin side-nav id-left -->
+<div class="side-nav"><div id="id-left" data-ph="g1-2">
+
+<!-- Begin left menu -->
+<div class="vmenu">
+
+
+<!-- Begin SearchForm -->
+<div id="blockvmenusearch" class="blockvmenusearch" data-ph="g1-3">
+<select type="text" title="Keyboard shortcut CTRL + Option + s" id="searchselectcombo" class="searchselectcombo vmenusearchselectcombo select2-hidden-accessible" accesskey="s" name="searchselectcombo" data-select2-id="searchselectcombo" tabindex="-1" aria-hidden="true" data-ph="g1-4"><option data-select2-id="21"></option><option value="searchintomember" data-select2-id="22">&lt;span class="fas fa-user-alt  em092 infobox-adherent pictofixedwidth" style=""&gt;&lt;/span&gt; Members</option><option value="searchintothirdparty" data-select2-id="23">&lt;span class="fas fa-building pictofixedwidth" style=" color: #6c6aa8;"&gt;&lt;/span&gt; Third parties</option><option value="searchintocontact" data-select2-id="24">&lt;span class="fas fa-address-book pictofixedwidth" style=" color: #6c6aa8;"&gt;&lt;/span&gt; Contacts</option><option value="searchintoproduct" data-select2-id="25">&lt;span class="fas fa-cube pictofixedwidth" style=" color: #a69944;"&gt;&lt;/span&gt; Products or services</option><option value="searchintobatch" data-select2-id="26">&lt;span class="fas fa-barcode pictofixedwidth" style=" color: #a69944;"&gt;&lt;/span&gt; Lots / Serials</option><option value="searchintomo" data-select2-id="27">&lt;span class="fas fa-cubes pictofixedwidth" style=" color: #a69944;"&gt;&lt;/span&gt; Manufacturing Orders</option><option value="searchintoprojects" data-select2-id="28">&lt;span class="fas fa-project-diagram  em088 infobox-project pictofixedwidth" style=""&gt;&lt;/span&gt; Projects</option><option value="searchintotasks" data-select2-id="29">&lt;span class="fas fa-tasks infobox-project pictofixedwidth" style=""&gt;&lt;/span&gt; Tasks</option><option value="searchintopropal" data-select2-id="30">&lt;span class="fas fa-file-signature infobox-propal pictofixedwidth" style=""&gt;&lt;/span&gt; Commercial proposals</option><option value="searchintoorder" data-select2-id="31">&lt;span class="fas fa-file-invoice infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Sales orders</option><option value="searchintoshipment" data-select2-id="32">&lt;span class="fas fa-dolly  em092 infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Customer shipments</option><option value="searchintoinvoice" data-select2-id="33">&lt;span class="fas fa-file-invoice-dollar infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Customer invoices</option><option value="searchintoinvoicerec" data-select2-id="34">&lt;span class="fas fa-file-invoice-dollar infobox-commande pictofixedwidth" style=""&gt;&lt;/span&gt; Template invoices</option><option value="searchintosupplierpropal" data-select2-id="35">&lt;span class="fas fa-file-signature infobox-supplier_proposal pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor proposals</option><option value="searchintosupplierorder" data-select2-id="36">&lt;span class="fas fa-dol-order_supplier infobox-order_supplier pictofixedwidth" style=""&gt;&lt;/span&gt; Purchase orders</option><option value="searchintoreception" data-select2-id="37">&lt;span class="fas fa-dolly  em092 flip infobox-order_supplier pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor receptions</option><option value="searchintosupplierinvoice" data-select2-id="38">&lt;span class="fas fa-file-invoice-dollar infobox-order_supplier pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor invoices</option><option value="searchintocontract" data-select2-id="39">&lt;span class="fas fa-suitcase  em092 infobox-contrat pictofixedwidth" style=""&gt;&lt;/span&gt; Contracts</option><option value="searchintointervention" data-select2-id="40">&lt;span class="fas fa-ambulance  em080 infobox-contrat pictofixedwidth" style=""&gt;&lt;/span&gt; Interventions</option><option value="searchintoknowledgemanagement" data-select2-id="41">&lt;span class="fas fa-ticket-alt infobox-contrat rotate90 pictofixedwidth" style=""&gt;&lt;/span&gt; Knowledge base</option><option value="searchintotickets" data-select2-id="42">&lt;span class="fas fa-ticket-alt infobox-contrat pictofixedwidth" style=""&gt;&lt;/span&gt; Tickets</option><option value="searchintocustomerpayments" data-select2-id="43">&lt;span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""&gt;&lt;/span&gt; Customer payments</option><option value="searchintovendorpayments" data-select2-id="44">&lt;span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""&gt;&lt;/span&gt; Vendor payments</option><option value="searchintomiscpayments" data-select2-id="45">&lt;span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""&gt;&lt;/span&gt; Miscellaneous payments</option><option value="searchintouser" data-select2-id="46">&lt;span class="fas fa-user infobox-adherent pictofixedwidth" style=""&gt;&lt;/span&gt; Users</option><option value="searchintoexpensereport" data-select2-id="47">&lt;span class="fas fa-wallet infobox-expensereport pictofixedwidth" style=""&gt;&lt;/span&gt; Expense reports</option><option value="searchintoleaves" data-select2-id="48">&lt;span class="fas fa-umbrella-beach  em088 infobox-holiday pictofixedwidth" style=""&gt;&lt;/span&gt; Leave</option><option value="searchintoresourcess" data-select2-id="49">&lt;span class="fas fa-laptop-house  em092 infobox-action pictofixedwidth" style=""&gt;&lt;/span&gt; Resources</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="20" style="width: 238px;"><span class="selection"><span class="select2-selection select2-selection--single searchselectcombo vmenusearchselectcombo" role="combobox" aria-haspopup="true" aria-expanded="false" title="Keyboard shortcut CTRL + Option + s" tabindex="0" aria-disabled="false" aria-labelledby="select2-searchselectcombo-container" data-ph="g1-5"><span class="select2-selection__rendered" id="select2-searchselectcombo-container" role="textbox" aria-readonly="true" data-ph="g1-6"><span class="select2-selection__placeholder"><span class="fa fa-search paddingright pictofixedwidth"></span>Search</span></span><span class="select2-selection__arrow" role="presentation" data-ph="g1-7"><b role="presentation" data-ph="g1-8"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span><script>
+				jQuery(document).keydown(function(e){
+					if( e.which === 70 && e.ctrlKey && e.shiftKey ){
+						console.log('control + shift + f : trigger open global-search dropdown');
+		                openGlobalSearchDropDown();
+		            }
+		            if( (e.which === 83 || e.which === 115) && e.altKey ){
+		                console.log('alt + s : trigger open global-search dropdown');
+		                openGlobalSearchDropDown();
+		            }
+		        });
+
+		        var openGlobalSearchDropDown = function() {
+		            jQuery("#searchselectcombo").select2('open');
+		        }
+			</script></div>
+<!-- End SearchForm -->
+<div class="blockvmenu blockvmenupair blockvmenufirst">
+<!-- Process menu entry with mainmenu=home, leftmenu=home, level=0 enabled=1, position=0 positionfull=0.1 -->
+<div class="menu_titre"><a class="vmenu" title="My Dashboard" href="/index.php?mainmenu=home&amp;leftmenu=home" data-ph="g1-9"><i class="fas fa-chart-bar fa-fw paddingright pictofixedwidth"></i>My Dashboard</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenu blockvmenuimpair">
+<!-- Process menu entry with mainmenu=home, leftmenu=setup, level=0 enabled=1, position=0 positionfull=0.2 -->
+<div class="menu_titre"><a class="vmenu" title="Setup" href="/admin/index.php?mainmenu=home&amp;leftmenu=setup" data-ph="g1-10"><i class="fa fa-tools fa-fw paddingright pictofixedwidth"></i>Setup</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenu blockvmenupair">
+<!-- Process menu entry with mainmenu=home, leftmenu=admintools, level=0 enabled=1, position=0 positionfull=0.3 -->
+<div class="menu_titre"><a class="vmenu" title="Admin Tools" href="/admin/tools/index.php?mainmenu=home&amp;leftmenu=admintools" data-ph="g1-11"><i class="fa fa-server fa-fw paddingright pictofixedwidth"></i>Admin Tools</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenu blockvmenuimpair blockvmenulast">
+<!-- Process menu entry with mainmenu=home, leftmenu=users, level=0 enabled=1, position=0 positionfull=0.4 -->
+<div class="menu_titre"><a class="vmenu" title="Users &amp; Groups" href="/user/home.php?leftmenu=users" data-ph="g1-12"><span class="fas fa-user infobox-adherent paddingright pictofixedwidth" style=""></span>Users &amp; Groups</a></div>
+<div class="menu_top"></div>
+<div class="menu_end"></div>
+</div>
+<div class="blockvmenuend"></div></div>
+<!-- End left menu -->
+
+</div></div> <!-- End side-nav id-left -->
+<!-- Begin right area -->
+<div id="id-right" data-ph="g1-13">
+<!-- Begin div class="fiche" -->
+<div class="fiche">
+
+<table class="centpercent notopnoleftnoright table-fiche-title"><tbody><tr class="toptitle" data-ph="g1-14"><td class="nobordernopadding widthpictotitle valignmiddle col-picto" data-ph="g1-15"><span class="fas fa-file-invoice-dollar infobox-commande valignmiddle pictotitle widthpictotitle" style=""></span></td><td class="nobordernopadding valignmiddle col-title" data-ph="g1-16"><div class="titre inline-block"><span class="inline-block valignmiddle">New invoice</span></div></td></tr></tbody></table>
+
+<!-- JS CODE TO ENABLE select2 for id = fac_replacement -->
+<script>
+$(document).ready(function () {
+		$('#fac_replacement').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+
+<!-- JS CODE TO ENABLE select2 for id = fac_avoir -->
+<script>
+$(document).ready(function () {
+		$('#fac_avoir').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+
+<!-- JS CODE TO ENABLE select2 for id = situations -->
+<script>
+$(document).ready(function () {
+		$('#situations').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+<form name="add" action="/compta/facture/card.php" method="POST" id="formtocreate" data-ph="g1-17"><input type="hidden" name="token" value="[redacted-token]" data-ph="g1-18" style=""><input type="hidden" name="action" id="formtocreateaction" value="add" data-ph="g1-19" style=""><input type="hidden" name="changecompany" value="0" data-ph="g1-20" style=""><input type="hidden" name="backtopage" value="/compta/facture/card.php?id=__ID__" data-ph="g1-21" style=""><input name="ref" type="hidden" value="provisoire" data-ph="g1-22" style=""><input name="ref_client" type="hidden" value="" data-ph="g1-23" style=""><input name="force_cond_reglement_id" type="hidden" value="0" data-ph="g1-24" style=""><input name="force_mode_reglement_id" type="hidden" value="0" data-ph="g1-25" style=""><input name="force_fk_account" type="hidden" value="0" data-ph="g1-26" style=""><input type="hidden" name="origin" value="" data-ph="g1-27" style=""><input type="hidden" name="originid" value="0" data-ph="g1-28" style=""><input type="hidden" name="originentity" value="0" data-ph="g1-29" style="">
+<!-- dol_fiche_head - dol_get_fiche_head -->
+<div id="dragDropAreaTabBar" class="tabBar tabBarWithBottom" data-ph="g1-30">
+<table class="border centpercent"><tbody><tr data-ph="g1-31"><td class="fieldrequired titlefieldcreate" data-ph="g1-32">Ref.</td><td colspan="2" data-ph="g1-33">Draft</td></tr>
+<tr data-ph="g1-34"><td class="fieldrequired" data-ph="g1-35">Customer</td><td colspan="2" data-ph="g1-36"><span class="fas fa-building pictofixedwidth" style=" color: #6c6aa8;"></span><select id="socid" class="flat minwidth300 widthcentpercentminusxx maxwidth500 select2-hidden-accessible" name="socid" data-select2-id="socid" tabindex="-1" aria-hidden="true" data-ph="g1-37">
+<option value="-1" data-html="&lt;span class=&quot;opacitymedium&quot;&gt;Select a third party&lt;/span&gt;" data-select2-id="2">Select a third party</option>
+<option value="32" data-html="aaa &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">aaa (Customer, Prospect)</option><option value="58" data-html="aaa &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">aaa (Customer)</option><option value="34" data-html="aaaincash &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">aaaincash (Customer, Prospect)</option><option value="33" data-html="aaainlux &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">aaainlux (Customer, Prospect)</option><option value="35" data-html="bbb &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">bbb (Customer, Prospect)</option><option value="36" data-html="bbb &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">bbb (Customer, Prospect)</option><option value="60" data-html="bbb &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">bbb (Customer)</option><option value="17" data-html="Book Keeping Company &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Book Keeping Company (Customer, Prospect, Vendor)</option><option value="26" data-html="Calculation Power &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Calculation Power (Customer, Prospect)</option><option value="61" data-html="ccc &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">ccc (Customer)</option>
+<option value="11" data-html="Company Corp 1 &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Company Corp 1 (Customer, Prospect)</option><option value="13" data-html="Company Corp 2 &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Company Corp 2 (Customer, Prospect, Vendor)</option><option value="62" data-html="ddd &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">ddd (Customer)</option><option value="12" data-html="Dupont Alain &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Dupont Alain (Customer)</option><option value="59" data-html="fff &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">fff (Customer)</option><option value="7" data-html="Generic customer &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Generic customer (Customer)</option><option value="1" data-html="Indian SAS &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Indian SAS (Customer, Vendor)</option><option value="30" data-html="Italo &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Italo (Customer, Prospect)</option><option value="19" data-html="Magic Food Store &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Magic Food Store (Customer)</option><option value="10" data-html="NLTechno (The OpenSource company) &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">NLTechno (The OpenSource company) (Customer, Vendor)</option>
+<option value="29" data-html="Patient &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Patient (Customer, Prospect)</option><option value="37" data-html="ppppp &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">ppppp (Customer, Prospect)</option><option value="25" data-html="Print Company &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Print Company (Customer, Vendor)</option><option value="4" data-html="Prospector Vaalen &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Prospector Vaalen (Customer, Prospect)</option><option value="3" data-html="Spanish Comp &lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Spanish Comp (Customer, Vendor)</option><option value="6" data-html="Swiss Touch &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Swiss Touch (Customer, Prospect, Vendor)</option><option value="2" data-html="Teclib &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;&lt;span class=&quot;vendor-back&quot; title=&quot;Vendor&quot;&gt;V&lt;/span&gt;">Teclib (Customer, Prospect, Vendor)</option><option value="39" data-html="Testldr1 &lt;span class=&quot;customer-back opacitymedium&quot; title=&quot;Prospect&quot;&gt;P&lt;/span&gt;&lt;span class=&quot;customer-back&quot; title=&quot;Customer&quot;&gt;C&lt;/span&gt;">Testldr1 (Customer, Prospect)</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="1" style="width: 500px;"><span class="selection"><span class="select2-selection select2-selection--single flat minwidth300 widthcentpercentminusxx maxwidth500" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-socid-container" data-ph="g1-38"><span class="select2-selection__rendered" id="select2-socid-container" role="textbox" aria-readonly="true" title="Select a third party" data-ph="g1-39"><span class="placeholder">Select a third party</span></span><span class="select2-selection__arrow" role="presentation" data-ph="g1-40"><b role="presentation" data-ph="g1-41"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+
+<!-- JS CODE TO ENABLE select2 for id = socid -->
+<script>
+$(document).ready(function () {
+		$('#socid').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+<script>
+				$(document).ready(function() {
+					$("#socid").change(function() {
+						/*
+						console.log("Submit page");
+						$('input[name="action"]').val('create');
+						$('input[name="force_cond_reglement_id"]').val('1');
+						$('input[name="force_mode_reglement_id"]').val('1');
+						$('input[name="force_fk_account"]').val('1');
+						$("#formtocreate").submit(); */
+
+						// For company change, we must submit page with action=create instead of action=add
+						console.log("We have changed the company - Resubmit page");
+						jQuery("input[name=changecompany]").val("1");
+						jQuery("#formtocreateaction").val("create");
+						jQuery("#formtocreate").submit();
+					});
+				});
+				</script> <a class="valignmiddle" href="/societe/card.php?action=create&amp;customer=3&amp;fournisseur=0&amp;backtopage=%2Fcompta%2Ffacture%2Fcard.php%3Faction%3Dcreate" data-ph="g1-42"><span class="fa fa-plus-circle valignmiddle paddingleft" title="Create third party"></span></a></td></tr>
+<tr data-ph="g1-43"><td class="tdtop fieldrequired titlefieldcreate" data-ph="g1-44">Type</td><td colspan="2" data-ph="g1-45"><div class="listofinvoicetypetable">
+<div class="listofinvoicetype"><div class=""><span class="nowraponall" style="padding: 0px; padding-right: 2px;"><input type="radio" id="radio_standard" name="type" value="0" checked="" data-ph="g1-46" style=""> <label for="radio_standard">Standard invoice</label></span><span class="classfortooltip nowraponall" style="padding: 0px; padding: 0px; padding-right: 2px;" title="This kind of invoice is the common invoice."><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span></div></div>
+<div class="listofinvoicetype"><div class=""><script type="text/javascript">
+				jQuery(document).ready(function() {
+					jQuery("#typestandardinvoice, #valuestandardinvoice").click(function() {
+						jQuery("#radio_standard").prop("checked", true);
+					});
+					jQuery("#typedeposit, #valuedeposit").click(function() {
+						jQuery("#radio_deposit").prop("checked", true);
+					});
+					jQuery("#typedeposit").change(function() {
+						console.log("We change type of down payment: "+jQuery("#typedeposit").val());
+
+						if (jQuery("#typedeposit").val() == "amount") {
+							jQuery("#valuedeposit").attr("placeholder", "€");
+							jQuery("#valuedeposit").val("");
+						} else {
+							jQuery("#valuedeposit").attr("placeholder", "50%");
+							jQuery("#valuedeposit").val("");
+						}
+
+						jQuery("#radio_deposit").prop("checked", true);
+						setRadioForTypeOfInvoice();
+					});
+					jQuery("#radio_standard, #radio_deposit, #radio_replacement, #radio_creditnote, #radio_template").change(function() {
+						setRadioForTypeOfInvoice();
+					});
+
+					function setRadioForTypeOfInvoice() {
+						console.log("Change radio for type of invoice");
+						if (jQuery("#radio_deposit").prop("checked") && (jQuery("#typedeposit").val() == 'amount' || jQuery("#typedeposit").val() == 'variable')) {
+							jQuery("#checkforselects").prop("disabled", true);
+							jQuery("#checkforselects").prop("checked", false);
+							jQuery(".checkforselect").prop("disabled", true);
+							jQuery(".checkforselect").prop("checked", false);
+						} else {
+							jQuery("#checkforselects").prop("disabled", false);
+							jQuery("#checkforselects").prop("checked", true);
+							jQuery(".checkforselect").prop("disabled", false);
+							jQuery(".checkforselect").prop("checked", true);
+						}
+					}
+				});
+				</script><span style="padding: 0px; padding-right: 2px;"><input type="radio" id="radio_deposit" name="type" value="3" data-ph="g1-47" style=""> <label for="radio_deposit">Down payment invoice</label></span><span class="classfortooltip" style="padding: 0px; padding: 0px; padding-right: 2px;" title="This kind of invoice is done when a down payment has been received."><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span></div></div>
+<div class="listofinvoicetype"><div class=""><span class="nowraponall" style="padding: 0px; padding-right: 2px;"><input type="radio" name="type" id="radio_situation" value="0" disabled="" data-ph="g1-48" style=""> <label class="opacitymedium">Invoice following the situation</label> </span><span class="classfortooltip nowraponall" style="padding: 0px; padding: 0px; padding-right: 2px;" title="The &lt;b&gt;situation invoices&lt;/b&gt; are tied to situations related to a progression, for example the progression of a construction. Each situation is tied to an invoice.&lt;br&gt;&lt;br&gt;This option is only available when creating an invoice from tab &quot;Customer&quot; of third party"><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span></div></div>
+<div class="listofinvoicetype"><div class=""><span class="nowraponall" style="padding: 0px; padding-right: 2px;"><input type="radio" name="type" id="radio_replacement" value="0" disabled="" data-ph="g1-49" style=""> <label for="radio_replacement" class="opacitymedium">Replacement invoice</label> </span><span class="classfortooltip nowraponall" style="padding: 0px; padding: 0px; padding-right: 2px;" title="&lt;b&gt;Replacement invoice&lt;/b&gt; is used to completely replace an invoice with no payment already received.&lt;br&gt;&lt;br&gt;Note: Only invoices with no payment on it can be replaced. If the invoice you replace is not yet closed, it will be automatically closed to 'abandoned'.&lt;br&gt;&lt;br&gt;This option is only available when creating an invoice from tab &quot;Customer&quot; of third party"><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span></div></div>
+<div class="listofinvoicetype"><div class=""><span style="padding: 0px; padding-right: 2px;"><input type="radio" name="type" id="radio_creditnote" value="0" disabled="" data-ph="g1-50" style=""> <label class="opacitymedium" for="radio_creditnote">Credit note</label> </span><span class="classfortooltip" style="padding: 0px; padding: 0px; padding-right: 2px;" title="The &lt;b&gt;credit note&lt;/b&gt; is a negative invoice used to correct the fact that an invoice shows an amount that differs from the amount actually paid (eg the customer paid too much by mistake, or will not pay the complete amount since some products were returned).&lt;br&gt;&lt;br&gt;This option is enabled only when validated invoice(s) exist for a customer or when constant INVOICE_CREDIT_NOTE_STANDALONE is used(useful for some countries)"><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span></div></div>
+<div class="listofinvoicetype"><div class=""><span style="padding: 0px; padding-right: 2px;"><input type="radio" name="type" id="radio_template" value="0" disabled="" data-ph="g1-51" style=""> <label class="opacitymedium" for="radio_template">Template invoice</label> </span><span class="classfortooltip" style="padding: 0px; padding: 0px; padding-right: 2px;" title="You have to create a standard invoice first and convert it to &quot;template&quot; to create a new template invoice"><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span></div></div>
+</div><br></td></tr><tr data-ph="g1-52"><td class="fieldrequired" data-ph="g1-53">Invoice date</td><td colspan="2" data-ph="g1-54"><span class="fas fa-calendar-alt infobox-action pictofixedwidth" style=""></span><!-- datepicker usecalendar=jquery --><script nonce="" type="text/javascript">$(function(){ $('#re').datepicker({
+							dateFormat: 'mm/dd/yy',
+							autoclose: true,
+							todayHighlight: true,
+							yearRange: '1926:2126',
+								showOn: 'button',	/* both has problem with autocompletion */
+								buttonImage: '/theme/eldy/img/object_calendarday.png',
+								buttonImageOnly: true
+							}) });</script><div class="nowraponall inline-block divfordateinput"><input id="re" name="re" type="text" class="maxwidthdate center hasDatepicker" maxlength="11" value="08/15/2026" onchange="dpChangeDay('re','MM/dd/yyyy'); " autocomplete="off" size="10" data-ph="g1-55" style=""><img class="ui-datepicker-trigger" src="/theme/eldy/img/object_calendarday.png" alt="..." title="..."></div><input type="hidden" id="reday" name="reday" value="15" data-ph="g1-56" style="">
+<input type="hidden" id="remonth" name="remonth" value="08" data-ph="g1-57" style="">
+<input type="hidden" id="reyear" name="reyear" value="2026" data-ph="g1-58" style="">
+ <button class="dpInvisibleButtons datenowlink" id="reButtonNow" type="button" name="_useless" value="now" onclick="jQuery('#re').val('08/15/2026');jQuery('#reday').val('15');jQuery('#remonth').val('08');jQuery('#reyear').val('2026');" data-ph="g1-59">Now</button> </td></tr><tr data-ph="g1-60"><td class="nowrap fieldrequired" data-ph="g1-61">Payment Terms</td><td colspan="2" data-ph="g1-62"><span class="fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth" style=""></span><select id="cond_reglement_id" class="flat selectpaymentterms maxwidth500 widthcentpercentminusx select2-hidden-accessible" name="cond_reglement_id" data-select2-id="cond_reglement_id" tabindex="-1" aria-hidden="true" data-ph="g1-63"><option value="0" data-select2-id="4">&nbsp;</option><option value="1" data-deposit_percent="">Due Upon Receipt</option><option value="2" data-deposit_percent="">30 days</option><option value="3" data-deposit_percent="">30 days of month-end</option><option value="4" data-deposit_percent="">60 days</option><option value="5" data-deposit_percent="">60 days of month-end</option><option value="6" data-deposit_percent="">Order</option><option value="7" data-deposit_percent="">Delivery</option><option value="8" data-deposit_percent="">50-50</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="3" style="width: 500px;"><span class="selection"><span class="select2-selection select2-selection--single flat selectpaymentterms maxwidth500 widthcentpercentminusx" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-cond_reglement_id-container" data-ph="g1-64"><span class="select2-selection__rendered" id="select2-cond_reglement_id-container" role="textbox" aria-readonly="true" title="&nbsp;" data-ph="g1-65">&nbsp;</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-66"><b role="presentation" data-ph="g1-67"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span><span class="fas fa-info-circle  em088 opacityhigh  hideonsmartphone" style="" title="You can change values for this list from menu Setup - Dictionaries"></span>
+<!-- JS CODE TO ENABLE select2 for id = cond_reglement_id -->
+<script>
+$(document).ready(function () {
+		$('#cond_reglement_id').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+</td></tr><tr data-ph="g1-68"><td data-ph="g1-69">Payment method</td><td colspan="2" data-ph="g1-70"><span class="fas fa-university pictofixedwidth" style=""></span><select id="selectmode_reglement_id" class="flat selectpaymenttypes maxwidth250 widthcentpercentminusx select2-hidden-accessible" name="mode_reglement_id" data-select2-id="selectmode_reglement_id" tabindex="-1" aria-hidden="true" data-ph="g1-71"><option value="" data-select2-id="6">&nbsp;</option><option value="2" data-code="VIR">Bank transfer</option><option value="4" data-code="LIQ">Cash</option><option value="7" data-code="CHQ">Check</option><option value="6" data-code="CB">Credit card</option><option value="3" data-code="PRE">Debit payment order</option><option value="51" data-code="TRA">Draft</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="5" style="width: 250px;"><span class="selection"><span class="select2-selection select2-selection--single flat selectpaymenttypes maxwidth250 widthcentpercentminusx" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-selectmode_reglement_id-container" data-ph="g1-72"><span class="select2-selection__rendered" id="select2-selectmode_reglement_id-container" role="textbox" aria-readonly="true" title="&nbsp;" data-ph="g1-73">&nbsp;</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-74"><b role="presentation" data-ph="g1-75"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span><span class="fas fa-info-circle  em088 opacityhigh  hideonsmartphone" style="" title="You can change values for this list from menu Setup - Dictionaries"></span>
+<!-- JS CODE TO ENABLE select2 for id = selectmode_reglement_id -->
+<script>
+$(document).ready(function () {
+		$('#selectmode_reglement_id').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+</td></tr><tr data-ph="g1-76"><td data-ph="g1-77">Default Bank Account</td><td colspan="2" data-ph="g1-78"><span class="fas fa-university infobox-bank_account pictofixedwidth" style=""></span><select id="selectfk_account" class="flat selectbankaccount maxwidth250 widthcentpercentminusx select2-hidden-accessible" name="fk_account" data-select2-id="selectfk_account" tabindex="-1" aria-hidden="true" data-ph="g1-79"><option value="-1">&nbsp;</option><option value="3" data-currency-code="EUR" data-html="Account for cash" selected="" data-select2-id="8">Account for cash</option><option value="5" data-currency-code="EUR" data-html="ccc">ccc</option><option value="6" data-currency-code="" data-html="HelloAsso">HelloAsso</option><option value="4" data-currency-code="EUR" data-html="Luxemburg Bank Account">Luxemburg Bank Account</option><option value="8" data-currency-code="" data-html="Stancer">Stancer</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="7" style="width: 250px;"><span class="selection"><span class="select2-selection select2-selection--single flat selectbankaccount maxwidth250 widthcentpercentminusx" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-selectfk_account-container" data-ph="g1-80"><span class="select2-selection__rendered" id="select2-selectfk_account-container" role="textbox" aria-readonly="true" title="Account for cash" data-ph="g1-81">Account for cash</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-82"><b role="presentation" data-ph="g1-83"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+<!-- JS CODE TO ENABLE select2 for id = selectfk_account -->
+<script>
+$(document).ready(function () {
+		$('#selectfk_account').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+</td></tr><tr data-ph="g1-84"><td data-ph="g1-85">Source</td><td data-ph="g1-86"><span class="fas fa-question pictofixedwidth" style=""></span><select class="flat maxwidth250 widthcentpercentminusx select2-hidden-accessible" id="select_input_reason_id" name="input_reason_id" data-select2-id="select_input_reason_id" tabindex="-1" aria-hidden="true" data-ph="g1-87"><option value="0" selected="" data-select2-id="10">&nbsp;</option><option value="5">Commercial contact</option><option value="7">EMailing campaign</option><option value="10">Employee</option><option value="4">Fax campaign</option><option value="1">Internet</option><option value="2">Mailing campaign</option><option value="9">Partner</option><option value="3">Phone campaign</option><option value="6">Shop contact</option><option value="11">Sponsorship</option><option value="8">Word of mouth</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="9" style="width: 250px;"><span class="selection"><span class="select2-selection select2-selection--single flat maxwidth250 widthcentpercentminusx" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-select_input_reason_id-container" data-ph="g1-88"><span class="select2-selection__rendered" id="select2-select_input_reason_id-container" role="textbox" aria-readonly="true" title="&nbsp;" data-ph="g1-89">&nbsp;</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-90"><b role="presentation" data-ph="g1-91"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span><span class="fas fa-info-circle  em088 opacityhigh  hideonsmartphone" style="" title="You can change values for this list from menu Setup - Dictionaries"></span>
+<!-- JS CODE TO ENABLE select2 for id = select_input_reason_id -->
+<script>
+$(document).ready(function () {
+		$('#select_input_reason_id').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+</td></tr><tr data-ph="g1-92"><td data-ph="g1-93">Project</td><td colspan="2" data-ph="g1-94"><span class="fas fa-project-diagram  em088 infobox-project pictofixedwidth" style=""></span><select class="flat maxwidth500 widthcentpercentminusxx minwidth100 select2-hidden-accessible" id="projectid" name="projectid" data-select2-id="projectid" tabindex="-1" aria-hidden="true" data-ph="g1-95"><option value="0" data-select2-id="12">&nbsp;</option><option value="6">PJ1607-0001b, PROJALICE1 - NLTechno (The OpenSource company)</option><option value="7">PJ1607-0002, PROJALICE2 - NLTechno (The OpenSource company)</option><option value="8">PJ1607-0003, PROJALICE2 - NLTechno (The OpenSource company)</option><option value="10">PJ1912-0005, Contact for a new shop in Delhi - Indian SAS</option><option value="11">PJ1912-0006, Request for new development of logo - NLTechno (The OpenSource company)</option><option value="12">PJ1912-0007, Adding new tool for Customer Relationship Management - Prospector Vaalen</option><option value="13">PJ1912-0008, Cooking 100 apple pie for chrsitmas - Calculation Power</option><option value="14">PJ2501-0009, pppp - NLTechno (The OpenSource company)</option><option value="15" disabled="">PJ2506-0010, aaaaa - aaa - Draft</option><option value="1">PROJ1, Project One - Company Corp 1</option><option value="2">PROJ2, Project Two - Company Corp 2</option><option value="3">PROJINDIAN, Project for Indian company move - Indian SAS</option><option value="4">PROJSHARED, The Global project</option><option value="5">RMLL, Project management RMLL</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="11" style="width: 500px;"><span class="selection"><span class="select2-selection select2-selection--single flat maxwidth500 widthcentpercentminusxx minwidth100" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-projectid-container" data-ph="g1-96"><span class="select2-selection__rendered" id="select2-projectid-container" role="textbox" aria-readonly="true" title="&nbsp;" data-ph="g1-97">&nbsp;</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-98"><b role="presentation" data-ph="g1-99"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+<!-- JS CODE TO ENABLE select2 for id = projectid -->
+<script>
+$(document).ready(function () {
+		$('#projectid').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+<span class="classfortooltip valignmiddle" style="padding: 0px; padding: 0px; padding-right: 2px;" title="Closed projects are not visible."><span class="fas fa-info-circle  em088 opacityhigh" style=" vertical-align: middle; cursor: help"></span></span> <a href="/projet/card.php?socid=&amp;action=create&amp;status=1&amp;backtopage=%2Fcompta%2Ffacture%2Fcard.php%3Faction%3Dcreate%26socid%3D" data-ph="g1-100"><span class="fa fa-plus-circle valignmiddle" title="Create project"></span></a></td></tr><tr data-ph="g1-101"><td data-ph="g1-102"><label for="incoterm_id">Incoterms</label></td><td colspan="2" class="maxwidthonsmartphone" data-ph="g1-103"><span class="fas fa-truck-loading infobox-supplier_proposal pictofixedwidth" style=""></span><select id="incoterm_id" class="flat selectincoterm width75 select2-hidden-accessible" name="incoterm_id" data-select2-id="incoterm_id" tabindex="-1" aria-hidden="true" data-ph="g1-104"><option value="0" data-select2-id="14">&nbsp;</option><option value="5">CFR</option><option value="6">CIF</option><option value="8">CIP</option><option value="7">CPT</option><option value="10">DAP</option><option value="9">DAT</option><option value="11">DDP</option><option value="12">DPU</option><option value="1">EXW</option><option value="3">FAS</option><option value="2">FCA</option><option value="4">FOB</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="13" style="width: 75px;"><span class="selection"><span class="select2-selection select2-selection--single flat selectincoterm width75" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-incoterm_id-container" data-ph="g1-105"><span class="select2-selection__rendered" id="select2-incoterm_id-container" role="textbox" aria-readonly="true" title="&nbsp;" data-ph="g1-106">&nbsp;</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-107"><b role="presentation" data-ph="g1-108"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+<!-- JS CODE TO ENABLE select2 for id = incoterm_id -->
+<script>
+$(document).ready(function () {
+		$('#incoterm_id').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+<!-- Autocomplete -->
+<script>jQuery(document).ready(function() {
+					var fields = [];
+					var nboffields = fields.length;
+					var autoselect = 0;
+					//alert(fields + " " + nboffields);
+
+					// Activate the autocomplete to execute the GET
+					jQuery("input#location_incoterms").autocomplete({
+						dataType: "json",
+						minLength: 2,
+						source: function( request, response ) {
+							jQuery.getJSON( "/core/ajax/locationincoterms.php", { location_incoterms: request.term }, function(data){
+								response( jQuery.map( data, function( item ) {
+									if (autoselect == 1 && data.length == 1) {
+										jQuery("#location_incoterms").val(item.value);
+										// TODO move this to specific request
+										if (item.states) {
+											jQuery("#state_id").html(item.states);
+										}
+										for (i=0;i<nboffields;i++) {
+											if (item[fields[i]]) {   // If defined
+												//alert(item[fields[i]]);
+												jQuery("#" + fields[i]).val(item[fields[i]]);
+											}
+										}
+									}
+									return item
+								}));
+							});
+						},
+						select: function( event, ui ) {
+							needtotrigger = "";
+							for (i=0;i<nboffields;i++) {
+								//alert(fields[i] + " = " + ui.item[fields[i]]);
+								if (fields[i]=="selectcountry_id")
+								{
+									if (ui.item[fields[i]] > 0)	 // Do not erase country if unknown
+									{
+										oldvalue=jQuery("#" + fields[i]).val();
+										newvalue=ui.item[fields[i]];
+										//alert(oldvalue+" "+newvalue);
+										jQuery("#" + fields[i]).val(ui.item[fields[i]]);
+										if (oldvalue != newvalue)	// To force select2 to refresh visible content
+										{
+											needtotrigger="#" + fields[i];
+										}
+
+										// If we set new country and new state, we need to set a new list of state to allow change
+										if (ui.item.states && ui.item["state_id"] != jQuery("#state_id").value) {
+											jQuery("#state_id").html(ui.item.states);
+										}
+									}
+								}
+								else if (fields[i]=="state_id" || fields[i]=="state_id")
+								{
+									if (ui.item[fields[i]] > 0)	 // Do not erase state if unknown
+									{
+										oldvalue=jQuery("#" + fields[i]).val();
+										newvalue=ui.item[fields[i]];
+										//alert(oldvalue+" "+newvalue);
+										jQuery("#" + fields[i]).val(ui.item[fields[i]]);	// This may fails if not correct country
+										if (oldvalue != newvalue)	// To force select2 to refresh visible content
+										{
+											needtotrigger="#" + fields[i];
+										}
+									}
+								}
+								else if (ui.item[fields[i]]) {   // If defined
+									oldvalue=jQuery("#" + fields[i]).val();
+									newvalue=ui.item[fields[i]];
+									//alert(oldvalue+" "+newvalue);
+									jQuery("#" + fields[i]).val(ui.item[fields[i]]);
+									if (oldvalue != newvalue)	// To force select2 to refresh visible content
+									{
+										needtotrigger="#" + fields[i];
+									}
+								}
+
+								if (needtotrigger != "")	// To force select2 to refresh visible content
+								{
+									// We introduce a delay so hand is back to js and all other js change can be done before the trigger that may execute a submit is done
+									// This is required for example when changing zip with autocomplete that change the country
+									jQuery(needtotrigger).delay(500).queue(function() {
+										jQuery(this).trigger("change");
+									});
+								}
+							}
+						}
+					});
+  				});</script>
+<input id="location_incoterms" class="maxwidthonsmartphone heightofcombo ui-autocomplete-input" type="text" name="location_incoterms" value="" autocomplete="off" data-ph="g1-109" style="">
+</td></tr><tr data-ph="g1-110"><td data-ph="g1-111">Tags/categories</td><td colspan="3" data-ph="g1-112"><span class="fas fa-tag pictofixedwidth" style=""></span><span class="multiselectarraycategories"><input type="hidden" name="categories_multiselect" value="1" data-ph="g1-113" style=""><select id="categories" class="multiselect multiselectononeline minwidth100 widthcentpercentminusxx select2-hidden-accessible" multiple="" name="categories[]" data-select2-id="categories" tabindex="-1" aria-hidden="true" data-ph="g1-114">
+<option value="94" data-html="&lt;span class=&quot;fas fa-tag pictofixedwidth&quot; style=&quot;&quot;&gt;&lt;/span&gt;test 1"><span class="fas fa-tag pictofixedwidth" style=""></span>test 1</option>
+<option value="95" data-html="&lt;span class=&quot;fas fa-tag pictofixedwidth&quot; style=&quot;&quot;&gt;&lt;/span&gt;test 1 &gt; test 2"><span class="fas fa-tag pictofixedwidth" style=""></span>test 1 &gt; test 2</option>
+</select><span class="select2 select2-container select2-container--default minwidth100 widthcentpercentminusxx" dir="ltr" data-select2-id="15" style="width: 925.609px;"><span class="selection"><span class="select2-selection select2-selection--multiple multiselect multiselectononeline minwidth100 widthcentpercentminusxx" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="-1" aria-disabled="false" data-ph="g1-115"><ul class="select2-selection__rendered"><li class="select2-search select2-search--inline"><input class="select2-search__field" type="search" tabindex="0" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" role="searchbox" aria-autocomplete="list" placeholder="" data-ph="g1-116" style="width: 0.75em;"></li></ul></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+</span>
+<!-- JS CODE TO ENABLE select for id categories, addjscombo=1 -->
+<script nonce="">
+function formatResult(record, container) {
+	if ($(record.element).attr("data-html") != undefined && typeof htmlEntityDecodeJs === "function") {		return htmlEntityDecodeJs($(record.element).attr("data-html"));	}
+	return record.text;}
+function formatSelection(record) {
+	return record.text;}
+$(document).ready(function () {
+							$('#categories').select2({		dir: 'ltr',
+								containerCssClass: ':all:',					/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag (ko with multiselect) */
+								dropdownCssClass: 'minwidth100 widthcentpercentminusxx',				/* Line to add class on the new <span class="select2-selection...> tag (ok with multiselect). Need full version of select2. */
+								// Specify format function for dropdown item
+								formatResult: formatResult,
+								templateResult: formatResult,		/* For 4.0 */
+								escapeMarkup: function (markup) { return markup; }, 	// let our custom formatter work
+								// Specify format function for selected item
+								formatSelection: formatSelection,
+							 	templateSelection: formatSelection,		/* For 4.0 */
+							 	language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage
+							});
+
+							/* Add also morecss to the css .select2 that is after the #htmlname, for component that are shown dynamically after load, because select2 set
+								 the size only if component is not hidden by default on load */
+							$('#categories + .select2').addClass('minwidth100 widthcentpercentminusxx');
+						});
+</script><!-- a link for button to open url into a dialog popup --><a class="cursorpointer reposition button_categories" title="Tags/categories" href="#" data-ph="g1-117"><span class="fas fa-plus-circle editfielda" style=""></span></a><!-- code to open popup and variables to retrieve returned variables --><div id="idfordialogcategories" class="hidden" data-ph="g1-118">div for dialog</div><!-- Add js code to open dialog popup on dialog --><script nonce="" type="text/javascript">
+					jQuery(document).ready(function () {
+						jQuery(".button_categories").click(function () {
+							console.log('Open popup with jQuery(...).dialog() on URL /categories/categorie_list.php?type=invoice&nosearch=1&dol_hide_topmenu=1&dol_hide_leftmenu=1&dol_openinpopup=categories');
+							var $tmpdialog = $('#idfordialogcategories');
+							$tmpdialog.html('<iframe class="iframedialog" id="iframedialogcategories" style="border: 0px;" src="/categories/categorie_list.php?type=invoice&nosearch=1&dol_hide_topmenu=1&dol_hide_leftmenu=1&dol_openinpopup=categories" width="100%" height="98%"></iframe>');
+							$tmpdialog.dialog({
+								autoOpen: false,
+							 	modal: true,
+							 	height: (window.innerHeight - 150),
+							 	width: '80%',
+							 	title: 'Tags/categories',
+								open: function (event, ui) {
+									console.log("open popup name=categories");
+		   						},
+								close: function (event, ui) {
+									console.log("Popup is closed, run jsonclose = doJsCodeAfterPopupClosecategories()");
+									doJsCodeAfterPopupClosecategories();
+								}
+							});
+
+							$tmpdialog.dialog('open');
+							return false;
+						});
+					});
+				</script><!-- Add js code to open the popup for category/edit/add -->
+<script>function doJsCodeAfterPopupClosecategories() {
+				console.log("doJsCodeAfterPopupClosecategories has been called, we refresh the combo content + refresh select2...");
+
+				// Call an ajax to reload values and update the select
+				// $("#categories").append(new Option("Option 4", "4"));
+
+				// Refresh select2 to take account of new values (enough for small change)
+
+		        $.ajax({
+		            url: '/core/ajax/fetchCategories.php',
+					data: {
+						action: 'getCategories',
+						type: 'invoice'
+					},
+		            type: 'GET',
+		            dataType: 'json',
+		            success: function (data) {
+		                var $select = $('#categories');
+						var selectedValues = $select.val(); // This is an array of selected values
+						console.log(selectedValues);
+		                $select.empty();
+		                $.each(data, function (index, item) {
+		                    $select.append('<option value="' + item.id + '" data-html="' + item.htmlforattribute + '">' + item.htmlforoption + '</option>');
+		                });
+						$select.val(selectedValues);
+		            },
+		            error: function (xhr, status, error) {
+		                console.log("Error when loading ajax page : " + error);
+		            }
+		        });
+
+				$("#categories").trigger("change");
+				// Alternative if change in select is complex
+				/*
+				$("#categories").select2("destroy");
+				$("#categories").select2();
+				*/
+			}</script></td></tr><tr data-ph="g1-119"><td data-ph="g1-120">Doc template</td><td colspan="2" data-ph="g1-121"><span class="far fa-file-pdf pictofixedwidth" style=""></span><select id="model" class="flat model maxwidth200 widthcentpercentminusx selectformat select2-hidden-accessible" name="model" data-select2-id="model" tabindex="-1" aria-hidden="true" data-ph="g1-122">
+<option value="generic_invoice_odt:/var/www/documents/doctemplates/invoices/template_invoice.odt">template_invoice.odt</option>
+<option value="crabe" selected="" data-select2-id="17">crabe</option>
+<option value="sponge">sponge</option>
+</select><span class="select2 select2-container select2-container--default maxwidth200" dir="ltr" data-select2-id="16" style="width: 200px;"><span class="selection"><span class="select2-selection select2-selection--single flat model maxwidth200 widthcentpercentminusx selectformat" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-model-container" data-ph="g1-123"><span class="select2-selection__rendered" id="select2-model-container" role="textbox" aria-readonly="true" title="crabe" data-ph="g1-124">crabe</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-125"><b role="presentation" data-ph="g1-126"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+<!-- JS CODE TO ENABLE select2 for id = model -->
+<script>
+$(document).ready(function () {
+		$('#model').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default maxwidth200 ',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+</td></tr><tr data-ph="g1-127"><td data-ph="g1-128">Currency</td><td colspan="2" class="maxwidthonsmartphone" data-ph="g1-129"><span class="fas fa-euro-sign infobox-bank_account pictofixedwidth" style=""></span><select class="flat maxwidth200 widthcentpercentminusx select2-hidden-accessible" name="multicurrency_code" id="multicurrency_code" data-select2-id="multicurrency_code" tabindex="-1" aria-hidden="true" data-ph="g1-130"><option value="AED">United Arab Emirates Dirham (AED)</option><option value="USD">US Dollars ($)</option><option value="EUR" selected="selected" data-select2-id="19">Euros (€)</option></select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="18" style="width: 200px;"><span class="selection"><span class="select2-selection select2-selection--single flat maxwidth200 widthcentpercentminusx" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-multicurrency_code-container" data-ph="g1-131"><span class="select2-selection__rendered" id="select2-multicurrency_code-container" role="textbox" aria-readonly="true" title="Euros (€)" data-ph="g1-132">Euros (€)</span><span class="select2-selection__arrow" role="presentation" data-ph="g1-133"><b role="presentation" data-ph="g1-134"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
+<!-- JS CODE TO ENABLE select2 for id = multicurrency_code -->
+<script>
+$(document).ready(function () {
+		$('#multicurrency_code').select2({
+			dir: 'ltr',
+			width: 'resolve',		/* off or resolve */
+			minimumInputLength: 0,
+			language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+			matcher: function (params, data) {
+				if ($.trim(params.term) === "") { return data; }
+				var term = params.term.toLowerCase();
+				var text = (data.text || "").toLowerCase();
+				var keywords = term.split(" ");
+				for (var i = 0; i < keywords.length; i++) {
+					if (text.indexOf(keywords[i]) === -1) {
+						return null;
+					}
+				}
+				return data;
+			},
+			theme: 'default',		/* to add css on generated html components */
+			containerCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			selectionCssClass: ':all:',		/* Line to add class of origin SELECT propagated to the new <span class="select2-selection...> tag */
+			dropdownCssClass: 'ui-dialog',
+			templateResult: function (data, container) {	/* Format visible output into combo list */
+ 				/* Code to add class of origin OPTION propagated to the new select2 <li> tag */
+				if (data.element) { $(container).addClass($(data.element).attr("class")); }
+				/* console.log("data html is "+$(data.element).attr("data-html")); */
+				if (data.id == '-1' && $(data.element).attr("data-html") == undefined) {
+					return '&nbsp;';
+				}
+				if ($(data.element).attr("data-html") != undefined) {
+					/* If property html set, we decode html entities and use this. */
+					/* Note that HTML content must have been sanitized against js injection with dol_escape_htmltag(xxx, 0, 0, '', 0, 1) when building the select option. */
+					if (typeof htmlEntityDecodeJs === "function") {
+						return htmlEntityDecodeJs($(data.element).attr("data-html"));
+					}
+				}
+				return data.text;
+			},
+			templateSelection: function (selection) {		/* Format visible output of selected value */
+				if (selection.id == '-1') return '<span class="placeholder">'+selection.text+'</span>';
+				return selection.text;
+			},
+			escapeMarkup: function(markup) {
+				return markup;
+			}
+		});
+});
+</script>
+</td></tr><tr data-ph="g1-135"><td class="tdtop" data-ph="g1-136">Note (public)</td><td valign="top" colspan="2" data-ph="g1-137">
+<!-- Output CKeditor note_public toolbarname = dolibarr_notes -->
+<textarea id="note_public" name="note_public" rows="3" style="margin-top: 5px; width: 90%; visibility: hidden; display: none;" class="flat dolibarr_notes " data-ph="g1-138"></textarea><div id="cke_note_public" class="cke_1 cke cke_reset cke_chrome cke_editor_note_public cke_ltr cke_browser_webkit" dir="ltr" lang="en" role="application" aria-labelledby="cke_note_public_arialbl"><span id="cke_note_public_arialbl" class="cke_voice_label">Rich Text Editor, note_public</span><div class="cke_inner cke_reset" role="presentation"><span id="cke_1_top" class="cke_top cke_reset_all" role="presentation" style="height: auto; user-select: none;"><span id="cke_11" class="cke_voice_label">Editor toolbars</span><span id="cke_1_toolbox" class="cke_toolbox" role="group" aria-labelledby="cke_11" onmousedown="return false;"><span id="cke_14" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_15" class="cke_button cke_button__maximize cke_button_off" href="javascript:void('Maximize')" title="Maximize" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_15_label" aria-describedby="cke_15_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(3,event);" onfocus="return CKEDITOR.tools.callFunction(4,event);" onclick="CKEDITOR.tools.callFunction(5,this);return false;"><span class="cke_button_icon cke_button__maximize_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1416px;background-size:auto;">&nbsp;</span><span id="cke_15_label" class="cke_button_label cke_button__maximize_label" aria-hidden="false">Maximize</span><span id="cke_15_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_16" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_17" class="cke_button cke_button__find cke_button_off" href="javascript:void('Find')" title="Find" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_17_label" aria-describedby="cke_17_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(6,event);" onfocus="return CKEDITOR.tools.callFunction(7,event);" onclick="CKEDITOR.tools.callFunction(8,this);return false;"><span class="cke_button_icon cke_button__find_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -576px;background-size:auto;">&nbsp;</span><span id="cke_17_label" class="cke_button_label cke_button__find_label" aria-hidden="false">Find</span><span id="cke_17_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_18" class="cke_button cke_button__replace cke_button_off" href="javascript:void('Replace')" title="Replace" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_18_label" aria-describedby="cke_18_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(9,event);" onfocus="return CKEDITOR.tools.callFunction(10,event);" onclick="CKEDITOR.tools.callFunction(11,this);return false;"><span class="cke_button_icon cke_button__replace_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -600px;background-size:auto;">&nbsp;</span><span id="cke_18_label" class="cke_button_label cke_button__replace_label" aria-hidden="false">Replace</span><span id="cke_18_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_19" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span id="cke_12" class="cke_combo cke_combo__format cke_combo_off" role="presentation"><span id="cke_12_label" class="cke_combo_label">Format</span><a class="cke_combo_button" title="Paragraph Format" tabindex="-1" href="javascript:void('Paragraph Format')" hidefocus="true" role="button" aria-labelledby="cke_12_label" aria-haspopup="listbox" onkeydown="return CKEDITOR.tools.callFunction(13,event,this);" onfocus="return CKEDITOR.tools.callFunction(14,event);" onclick="CKEDITOR.tools.callFunction(12,this);return false;" aria-expanded="false"><span id="cke_12_text" class="cke_combo_text cke_combo_inlinelabel">Format</span><span class="cke_combo_open"><span class="cke_combo_arrow"></span></span></a></span><span id="cke_13" class="cke_combo cke_combo__fontsize cke_combo_off" role="presentation"><span id="cke_13_label" class="cke_combo_label">Size</span><a class="cke_combo_button" title="Font Size" tabindex="-1" href="javascript:void('Font Size')" hidefocus="true" role="button" aria-labelledby="cke_13_label" aria-haspopup="listbox" onkeydown="return CKEDITOR.tools.callFunction(16,event,this);" onfocus="return CKEDITOR.tools.callFunction(17,event);" onclick="CKEDITOR.tools.callFunction(15,this);return false;" aria-expanded="false"><span id="cke_13_text" class="cke_combo_text cke_combo_inlinelabel">Size</span><span class="cke_combo_open"><span class="cke_combo_arrow"></span></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_20" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_21" class="cke_button cke_button__bold cke_button_off" href="javascript:void('Bold')" title="Bold (⌘+B)" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_21_label" aria-describedby="cke_21_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(18,event);" onfocus="return CKEDITOR.tools.callFunction(19,event);" onclick="CKEDITOR.tools.callFunction(20,this);return false;"><span class="cke_button_icon cke_button__bold_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -24px;background-size:auto;">&nbsp;</span><span id="cke_21_label" class="cke_button_label cke_button__bold_label" aria-hidden="false">Bold</span><span id="cke_21_description" class="cke_button_label" aria-hidden="false">&nbsp;Keyboard shortcut Command+B</span></a><a id="cke_22" class="cke_button cke_button__italic cke_button_off" href="javascript:void('Italic')" title="Italic (⌘+I)" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_22_label" aria-describedby="cke_22_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(21,event);" onfocus="return CKEDITOR.tools.callFunction(22,event);" onclick="CKEDITOR.tools.callFunction(23,this);return false;"><span class="cke_button_icon cke_button__italic_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -48px;background-size:auto;">&nbsp;</span><span id="cke_22_label" class="cke_button_label cke_button__italic_label" aria-hidden="false">Italic</span><span id="cke_22_description" class="cke_button_label" aria-hidden="false">&nbsp;Keyboard shortcut Command+I</span></a><a id="cke_23" class="cke_button cke_button__underline cke_button_off" href="javascript:void('Underline')" title="Underline (⌘+U)" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_23_label" aria-describedby="cke_23_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(24,event);" onfocus="return CKEDITOR.tools.callFunction(25,event);" onclick="CKEDITOR.tools.callFunction(26,this);return false;"><span class="cke_button_icon cke_button__underline_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -144px;background-size:auto;">&nbsp;</span><span id="cke_23_label" class="cke_button_label cke_button__underline_label" aria-hidden="false">Underline</span><span id="cke_23_description" class="cke_button_label" aria-hidden="false">&nbsp;Keyboard shortcut Command+U</span></a><a id="cke_24" class="cke_button cke_button__strike cke_button_off" href="javascript:void('Strikethrough')" title="Strikethrough" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_24_label" aria-describedby="cke_24_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(27,event);" onfocus="return CKEDITOR.tools.callFunction(28,event);" onclick="CKEDITOR.tools.callFunction(29,this);return false;"><span class="cke_button_icon cke_button__strike_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -72px;background-size:auto;">&nbsp;</span><span id="cke_24_label" class="cke_button_label cke_button__strike_label" aria-hidden="false">Strikethrough</span><span id="cke_24_description" class="cke_button_label" aria-hidden="false"></span></a><span class="cke_toolbar_separator" role="separator"></span><a id="cke_25" class="cke_button cke_button__textcolor cke_button_expandable cke_button_off" href="javascript:void('Text Color')" title="Text Color" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_25_label" aria-describedby="cke_25_description" aria-haspopup="listbox" aria-disabled="false" aria-expanded="false" onkeydown="return CKEDITOR.tools.callFunction(30,event);" onfocus="return CKEDITOR.tools.callFunction(31,event);" onclick="CKEDITOR.tools.callFunction(32,this);return false;"><span class="cke_button_icon cke_button__textcolor_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -408px;background-size:auto;">&nbsp;</span><span id="cke_25_label" class="cke_button_label cke_button__textcolor_label" aria-hidden="false">Text Color</span><span id="cke_25_description" class="cke_button_label" aria-hidden="false"></span><span class="cke_button_arrow"></span></a><a id="cke_26" class="cke_button cke_button__removeformat cke_button_off" href="javascript:void('Remove Format')" title="Remove Format" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_26_label" aria-describedby="cke_26_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(33,event);" onfocus="return CKEDITOR.tools.callFunction(34,event);" onclick="CKEDITOR.tools.callFunction(35,this);return false;"><span class="cke_button_icon cke_button__removeformat_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1704px;background-size:auto;">&nbsp;</span><span id="cke_26_label" class="cke_button_label cke_button__removeformat_label" aria-hidden="false">Remove Format</span><span id="cke_26_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_27" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_28" class="cke_button cke_button__numberedlist cke_button_off" href="javascript:void('Insert/Remove Numbered List')" title="Insert/Remove Numbered List" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_28_label" aria-describedby="cke_28_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(36,event);" onfocus="return CKEDITOR.tools.callFunction(37,event);" onclick="CKEDITOR.tools.callFunction(38,this);return false;"><span class="cke_button_icon cke_button__numberedlist_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1392px;background-size:auto;">&nbsp;</span><span id="cke_28_label" class="cke_button_label cke_button__numberedlist_label" aria-hidden="false">Insert/Remove Numbered List</span><span id="cke_28_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_29" class="cke_button cke_button__bulletedlist cke_button_off" href="javascript:void('Insert/Remove Bulleted List')" title="Insert/Remove Bulleted List" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_29_label" aria-describedby="cke_29_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(39,event);" onfocus="return CKEDITOR.tools.callFunction(40,event);" onclick="CKEDITOR.tools.callFunction(41,this);return false;"><span class="cke_button_icon cke_button__bulletedlist_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1344px;background-size:auto;">&nbsp;</span><span id="cke_29_label" class="cke_button_label cke_button__bulletedlist_label" aria-hidden="false">Insert/Remove Bulleted List</span><span id="cke_29_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_30" class="cke_button cke_button__outdent cke_button_disabled " href="javascript:void('Decrease Indent')" title="Decrease Indent" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_30_label" aria-describedby="cke_30_description" aria-haspopup="false" aria-disabled="true" onkeydown="return CKEDITOR.tools.callFunction(42,event);" onfocus="return CKEDITOR.tools.callFunction(43,event);" onclick="CKEDITOR.tools.callFunction(44,this);return false;"><span class="cke_button_icon cke_button__outdent_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1056px;background-size:auto;">&nbsp;</span><span id="cke_30_label" class="cke_button_label cke_button__outdent_label" aria-hidden="false">Decrease Indent</span><span id="cke_30_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_31" class="cke_button cke_button__indent cke_button_off" href="javascript:void('Increase Indent')" title="Increase Indent" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_31_label" aria-describedby="cke_31_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(45,event);" onfocus="return CKEDITOR.tools.callFunction(46,event);" onclick="CKEDITOR.tools.callFunction(47,this);return false;"><span class="cke_button_icon cke_button__indent_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1008px;background-size:auto;">&nbsp;</span><span id="cke_31_label" class="cke_button_label cke_button__indent_label" aria-hidden="false">Increase Indent</span><span id="cke_31_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_32" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_33" class="cke_button cke_button__justifyleft cke_button_off" href="javascript:void('Align Left')" title="Align Left" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_33_label" aria-describedby="cke_33_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(48,event);" onfocus="return CKEDITOR.tools.callFunction(49,event);" onclick="CKEDITOR.tools.callFunction(50,this);return false;"><span class="cke_button_icon cke_button__justifyleft_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1152px;background-size:auto;">&nbsp;</span><span id="cke_33_label" class="cke_button_label cke_button__justifyleft_label" aria-hidden="false">Align Left</span><span id="cke_33_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_34" class="cke_button cke_button__justifycenter cke_button_off" href="javascript:void('Center')" title="Center" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_34_label" aria-describedby="cke_34_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(51,event);" onfocus="return CKEDITOR.tools.callFunction(52,event);" onclick="CKEDITOR.tools.callFunction(53,this);return false;"><span class="cke_button_icon cke_button__justifycenter_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1128px;background-size:auto;">&nbsp;</span><span id="cke_34_label" class="cke_button_label cke_button__justifycenter_label" aria-hidden="false">Center</span><span id="cke_34_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_35" class="cke_button cke_button__justifyright cke_button_off" href="javascript:void('Align Right')" title="Align Right" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_35_label" aria-describedby="cke_35_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(54,event);" onfocus="return CKEDITOR.tools.callFunction(55,event);" onclick="CKEDITOR.tools.callFunction(56,this);return false;"><span class="cke_button_icon cke_button__justifyright_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1176px;background-size:auto;">&nbsp;</span><span id="cke_35_label" class="cke_button_label cke_button__justifyright_label" aria-hidden="false">Align Right</span><span id="cke_35_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_36" class="cke_button cke_button__justifyblock cke_button_off" href="javascript:void('Justify')" title="Justify" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_36_label" aria-describedby="cke_36_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(57,event);" onfocus="return CKEDITOR.tools.callFunction(58,event);" onclick="CKEDITOR.tools.callFunction(59,this);return false;"><span class="cke_button_icon cke_button__justifyblock_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1104px;background-size:auto;">&nbsp;</span><span id="cke_36_label" class="cke_button_label cke_button__justifyblock_label" aria-hidden="false">Justify</span><span id="cke_36_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_37" class="cke_toolbar" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_38" class="cke_button cke_button__link cke_button_off" href="javascript:void('Link')" title="Link (⌘+K)" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_38_label" aria-describedby="cke_38_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(60,event);" onfocus="return CKEDITOR.tools.callFunction(61,event);" onclick="CKEDITOR.tools.callFunction(62,this);return false;"><span class="cke_button_icon cke_button__link_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1272px;background-size:auto;">&nbsp;</span><span id="cke_38_label" class="cke_button_label cke_button__link_label" aria-hidden="false">Link</span><span id="cke_38_description" class="cke_button_label" aria-hidden="false">&nbsp;Keyboard shortcut Command+K</span></a><a id="cke_39" class="cke_button cke_button__unlink cke_button_disabled " href="javascript:void('Unlink')" title="Unlink" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_39_label" aria-describedby="cke_39_description" aria-haspopup="false" aria-disabled="true" onkeydown="return CKEDITOR.tools.callFunction(63,event);" onfocus="return CKEDITOR.tools.callFunction(64,event);" onclick="CKEDITOR.tools.callFunction(65,this);return false;"><span class="cke_button_icon cke_button__unlink_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1296px;background-size:auto;">&nbsp;</span><span id="cke_39_label" class="cke_button_label cke_button__unlink_label" aria-hidden="false">Unlink</span><span id="cke_39_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_40" class="cke_button cke_button__image cke_button_off" href="javascript:void('Image')" title="Image" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_40_label" aria-describedby="cke_40_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(66,event);" onfocus="return CKEDITOR.tools.callFunction(67,event);" onclick="CKEDITOR.tools.callFunction(68,this);return false;"><span class="cke_button_icon cke_button__image_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -960px;background-size:auto;">&nbsp;</span><span id="cke_40_label" class="cke_button_label cke_button__image_label" aria-hidden="false">Image</span><span id="cke_40_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_41" class="cke_button cke_button__table cke_button_off" href="javascript:void('Table')" title="Table" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_41_label" aria-describedby="cke_41_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(69,event);" onfocus="return CKEDITOR.tools.callFunction(70,event);" onclick="CKEDITOR.tools.callFunction(71,this);return false;"><span class="cke_button_icon cke_button__table_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1920px;background-size:auto;">&nbsp;</span><span id="cke_41_label" class="cke_button_label cke_button__table_label" aria-hidden="false">Table</span><span id="cke_41_description" class="cke_button_label" aria-hidden="false"></span></a><a id="cke_42" class="cke_button cke_button__horizontalrule cke_button_off" href="javascript:void('Insert Horizontal Line')" title="Insert Horizontal Line" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_42_label" aria-describedby="cke_42_description" aria-haspopup="false" aria-disabled="false" onkeydown="return CKEDITOR.tools.callFunction(72,event);" onfocus="return CKEDITOR.tools.callFunction(73,event);" onclick="CKEDITOR.tools.callFunction(74,this);return false;"><span class="cke_button_icon cke_button__horizontalrule_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -912px;background-size:auto;">&nbsp;</span><span id="cke_42_label" class="cke_button_label cke_button__horizontalrule_label" aria-hidden="false">Insert Horizontal Line</span><span id="cke_42_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span><span id="cke_43" class="cke_toolbar cke_toolbar_last" role="toolbar"><span class="cke_toolbar_start"></span><span class="cke_toolgroup" role="presentation"><a id="cke_44" class="cke_button cke_button__source cke_button_off" href="javascript:void('Source')" title="Source" tabindex="-1" hidefocus="true" role="button" aria-labelledby="cke_44_label" aria-describedby="cke_44_description" aria-haspopup="false" aria-disabled="false" aria-pressed="false" onkeydown="return CKEDITOR.tools.callFunction(75,event);" onfocus="return CKEDITOR.tools.callFunction(76,event);" onclick="CKEDITOR.tools.callFunction(77,this);return false;"><span class="cke_button_icon cke_button__source_icon" style="background-image:url('http://localhost:8080/includes/ckeditor/ckeditor/plugins/icons.png?t=N5UC');background-position:0 -1848px;background-size:auto;">&nbsp;</span><span id="cke_44_label" class="cke_button_label cke_button__source_label" aria-hidden="false">Source</span><span id="cke_44_description" class="cke_button_label" aria-hidden="false"></span></a></span><span class="cke_toolbar_end"></span></span></span></span><div id="cke_1_contents" class="cke_contents cke_reset" role="presentation" style="height: 80px;"><span id="cke_48" class="cke_voice_label">Press ALT 0 for help</span><iframe src="" frameborder="0" class="cke_wysiwyg_frame cke_reset" title="Editor, note_public" aria-describedby="cke_48" tabindex="0" allowtransparency="true" style="width: 100%; height: 100%;"></iframe></div></div></div><!-- Output ckeditor disallowAnyContent=1 toolbarname=dolibarr_notes -->
+<script nonce="" type="text/javascript">
+            			$(document).ready(function () {
+							/* console.log("Run ckeditor"); */
+                            /* if (CKEDITOR.loadFullCore) CKEDITOR.loadFullCore(); */
+                            /* should be editor=CKEDITOR.replace but what if there is several editors ? */
+                            tmpeditor = CKEDITOR.replace('note_public',
+            					{
+            						/* property: xxx is same than CKEDITOR.config.property = xxx */
+            						customConfig: ckeditorConfig,
+									removePlugins: 'elementspath,save,flash,div,anchor,specialchar,wsc,exportpdf,scayt',
+									versionCheck: false,
+            						readOnly: false,
+                            		htmlEncodeOutput: false,
+            						allowedContent: false,		/* Advanced Content Filter (ACF) is on when allowedContent is false */
+            						extraAllowedContent: 'a[target];section[contenteditable,id];table{border-spacing};td{padding};p{margin-left,margin-right,margin-top,margin-bottom,padding,line-height};div{background-color,color,display,float,height,margin,margin-top,margin-bottom,padding,padding-left,padding-right,padding-top,padding-bottom,width,border-top-left-radius,border-top-right-radius,border-bottom-left-radius,border-bottom-right-radius,box-shadow}',	/* Allow a tag with attribute target, allow section tag and allow the style float and display into div to default other allowed tags */
+									disallowedContent: '',											/* Tags that are not allowed */
+            						fullPage: false,						/* if true, the html, header and body tags are kept */
+                            		toolbar: 'dolibarr_notes',
+            						toolbarStartupExpanded: false,
+            						width: '',
+            						height: 80,
+                                    skin: 'moono-lisa',
+                                    
+                                    language: 'en_US',
+                                    textDirection: 'ltr',
+                                    on : {
+                                                instanceReady : function(ev) {
+													console.log('ckeditor note_public instanceReady');
+
+													/* If we found the attribute required on source div, we remove it (not compatible with ckeditor) */
+													/* Disabled, because attribute "required" should never be used on fields for doleditor */
+													/* jQuery("#note_public").attr("required", false); */
+
+                                                    // Output paragraphs as <p>Text</p>.
+                                                    this.dataProcessor.writer.setRules( 'p', {
+                                                        indent : false,
+                                                        breakBeforeOpen : true,
+                                                        breakAfterOpen : false,
+                                                        breakBeforeClose : false,
+                                                        breakAfterClose : true
+                                                    });
+                                                },
+										},
+									disableNativeSpellChecker: true	})});
+</script>
+</td></tr><tr data-ph="g1-139"><td class="tdtop" data-ph="g1-140">Note (private)</td><td valign="top" colspan="2" data-ph="g1-141">
+<!-- Output CKeditor note_private toolbarname = dolibarr_notes -->
+<textarea id="note_private" name="note_private" rows="3" style="margin-top: 5px; width: 90%;" class="flat dolibarr_notes " data-ph="g1-142"></textarea></td></tr></tbody></table>
+
+</div>
+<div class="center"><input type="submit" class="button marginleftonly marginrightonly button-save " name="save" value="Create draft" data-ph="g1-143" style=""><input type="submit" class="button marginleftonly marginrightonly button-cancel " name="cancel" value="Cancel" data-ph="g1-144" style=""></div></form>
+
+
+</div> <!-- End div class="fiche" -->
+</div> <!-- End div id-right -->
+</div> <!-- End div id-container -->
+
+
+<!-- Common footer for private page -->
+
+<!-- A div to store page_y POST parameter -->
+<div id="page_y" style="display: none;" data-ph="g1-145"></div>
+
+
+<!-- A script section to add menuhider handler on backoffice, manage focus and mandatory fields, tuning info, ... -->
+<script>
+jQuery(document).ready(function() {
+
+/* JS CODE TO ENABLE to manage handler to switch left menu page (menuhider) */
+jQuery("li.menuhider").click(function(event) {  if (!$( "body" ).hasClass( "sidebar-collapse" )){ event.preventDefault(); }
+  console.log("We click on .menuhider");
+  $("body").toggleClass("sidebar-collapse")
+});
+/* JS CODE TO ENABLE to manage focus and mandatory form fields */
+});
+
+</script>
+
+<!-- JS CODE TO ENABLE select2 for id searchselectcombo -->
+				<script nonce="">
+				$(document).ready(function () {
+					var data = [{"id":"searchintomember","text":"<span class=\"fas fa-user-alt  em092 infobox-adherent pictofixedwidth\" style=\"\"><\/span> Members","url":"\/adherents\/list.php"},{"id":"searchintothirdparty","text":"<span class=\"fas fa-building pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Third parties","url":"\/societe\/list.php"},{"id":"searchintocontact","text":"<span class=\"fas fa-address-book pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Contacts","url":"\/contact\/list.php"},{"id":"searchintoproduct","text":"<span class=\"fas fa-cube pictofixedwidth\" style=\" color: #a69944;\"><\/span> Products or services","url":"\/product\/list.php"},{"id":"searchintobatch","text":"<span class=\"fas fa-barcode pictofixedwidth\" style=\" color: #a69944;\"><\/span> Lots \/ Serials","url":"\/product\/stock\/productlot_list.php"},{"id":"searchintomo","text":"<span class=\"fas fa-cubes pictofixedwidth\" style=\" color: #a69944;\"><\/span> Manufacturing Orders","url":"\/mrp\/mo_list.php"},{"id":"searchintoprojects","text":"<span class=\"fas fa-project-diagram  em088 infobox-project pictofixedwidth\" style=\"\"><\/span> Projects","url":"\/projet\/list.php"},{"id":"searchintotasks","text":"<span class=\"fas fa-tasks infobox-project pictofixedwidth\" style=\"\"><\/span> Tasks","url":"\/projet\/tasks\/list.php"},{"id":"searchintopropal","text":"<span class=\"fas fa-file-signature infobox-propal pictofixedwidth\" style=\"\"><\/span> Commercial proposals","url":"\/comm\/propal\/list.php"},{"id":"searchintoorder","text":"<span class=\"fas fa-file-invoice infobox-commande pictofixedwidth\" style=\"\"><\/span> Sales orders","url":"\/commande\/list.php"},{"id":"searchintoshipment","text":"<span class=\"fas fa-dolly  em092 infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer shipments","url":"\/expedition\/list.php"},{"id":"searchintoinvoice","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer invoices","url":"\/compta\/facture\/list.php"},{"id":"searchintoinvoicerec","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Template invoices","url":"\/compta\/facture\/invoicetemplate_list.php"},{"id":"searchintosupplierpropal","text":"<span class=\"fas fa-file-signature infobox-supplier_proposal pictofixedwidth\" style=\"\"><\/span> Vendor proposals","url":"\/supplier_proposal\/list.php"},{"id":"searchintosupplierorder","text":"<span class=\"fas fa-dol-order_supplier infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Purchase orders","url":"\/fourn\/commande\/list.php"},{"id":"searchintoreception","text":"<span class=\"fas fa-dolly  em092 flip infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor receptions","url":"\/reception\/list.php"},{"id":"searchintosupplierinvoice","text":"<span class=\"fas fa-file-invoice-dollar infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor invoices","url":"\/fourn\/facture\/list.php"},{"id":"searchintocontract","text":"<span class=\"fas fa-suitcase  em092 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Contracts","url":"\/contrat\/list.php"},{"id":"searchintointervention","text":"<span class=\"fas fa-ambulance  em080 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Interventions","url":"\/fichinter\/list.php"},{"id":"searchintoknowledgemanagement","text":"<span class=\"fas fa-ticket-alt infobox-contrat rotate90 pictofixedwidth\" style=\"\"><\/span> Knowledge base","url":"\/knowledgemanagement\/knowledgerecord_list.php?mainmenu=ticket"},{"id":"searchintotickets","text":"<span class=\"fas fa-ticket-alt infobox-contrat pictofixedwidth\" style=\"\"><\/span> Tickets","url":"\/ticket\/list.php?mainmenu=ticket"},{"id":"searchintocustomerpayments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Customer payments","url":"\/compta\/paiement\/list.php?leftmenu=customers_bills_payment"},{"id":"searchintovendorpayments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Vendor payments","url":"\/fourn\/paiement\/list.php?leftmenu=suppliers_bills_payment"},{"id":"searchintomiscpayments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Miscellaneous payments","url":"\/compta\/bank\/various_payment\/list.php?leftmenu=tax_various"},{"id":"searchintouser","text":"<span class=\"fas fa-user infobox-adherent pictofixedwidth\" style=\"\"><\/span> Users","url":"\/user\/list.php"},{"id":"searchintoexpensereport","text":"<span class=\"fas fa-wallet infobox-expensereport pictofixedwidth\" style=\"\"><\/span> Expense reports","url":"\/expensereport\/list.php?mainmenu=hrm"},{"id":"searchintoleaves","text":"<span class=\"fas fa-umbrella-beach  em088 infobox-holiday pictofixedwidth\" style=\"\"><\/span> Leave","url":"\/holiday\/list.php?mainmenu=hrm"},{"id":"searchintoresourcess","text":"<span class=\"fas fa-laptop-house  em092 infobox-action pictofixedwidth\" style=\"\"><\/span> Resources","url":"\/resource\/list.php?mainmenu=hrm"}];
+
+					var saveRemoteData = {"searchintomember":{"position":8,"shortcut":"M","img":"object_member","label":"Members","text":"<span class=\"fas fa-user-alt  em092 infobox-adherent pictofixedwidth\" style=\"\"><\/span> Members","url":"\/adherents\/list.php"},"searchintothirdparty":{"position":10,"shortcut":"T","img":"object_company","label":"Third parties","text":"<span class=\"fas fa-building pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Third parties","url":"\/societe\/list.php"},"searchintocontact":{"position":15,"shortcut":"A","img":"object_contact","label":"Contacts","text":"<span class=\"fas fa-address-book pictofixedwidth\" style=\" color: #6c6aa8;\"><\/span> Contacts","url":"\/contact\/list.php"},"searchintoproduct":{"position":30,"shortcut":"P","img":"object_product","label":"Products or services","text":"<span class=\"fas fa-cube pictofixedwidth\" style=\" color: #a69944;\"><\/span> Products or services","url":"\/product\/list.php"},"searchintobatch":{"position":32,"shortcut":"B","img":"object_lot","label":"Lots \/ Serials","text":"<span class=\"fas fa-barcode pictofixedwidth\" style=\" color: #a69944;\"><\/span> Lots \/ Serials","url":"\/product\/stock\/productlot_list.php"},"searchintomo":{"position":35,"shortcut":"","img":"object_mrp","label":"Manufacturing Orders","text":"<span class=\"fas fa-cubes pictofixedwidth\" style=\" color: #a69944;\"><\/span> Manufacturing Orders","url":"\/mrp\/mo_list.php"},"searchintoprojects":{"position":40,"shortcut":"Q","img":"object_project","label":"Projects","text":"<span class=\"fas fa-project-diagram  em088 infobox-project pictofixedwidth\" style=\"\"><\/span> Projects","url":"\/projet\/list.php"},"searchintotasks":{"position":45,"img":"object_projecttask","label":"Tasks","text":"<span class=\"fas fa-tasks infobox-project pictofixedwidth\" style=\"\"><\/span> Tasks","url":"\/projet\/tasks\/list.php"},"searchintopropal":{"position":60,"img":"object_propal","label":"Commercial proposals","text":"<span class=\"fas fa-file-signature infobox-propal pictofixedwidth\" style=\"\"><\/span> Commercial proposals","url":"\/comm\/propal\/list.php"},"searchintoorder":{"position":70,"img":"object_order","label":"Sales orders","text":"<span class=\"fas fa-file-invoice infobox-commande pictofixedwidth\" style=\"\"><\/span> Sales orders","url":"\/commande\/list.php"},"searchintoshipment":{"position":80,"img":"object_shipment","label":"Customer shipments","text":"<span class=\"fas fa-dolly  em092 infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer shipments","url":"\/expedition\/list.php"},"searchintoinvoice":{"position":90,"img":"object_bill","label":"Customer invoices","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Customer invoices","url":"\/compta\/facture\/list.php"},"searchintoinvoicerec":{"position":90,"img":"object_bill","label":"Template invoices","text":"<span class=\"fas fa-file-invoice-dollar infobox-commande pictofixedwidth\" style=\"\"><\/span> Template invoices","url":"\/compta\/facture\/invoicetemplate_list.php"},"searchintosupplierpropal":{"position":100,"img":"object_supplier_proposal","label":"Vendor proposals","text":"<span class=\"fas fa-file-signature infobox-supplier_proposal pictofixedwidth\" style=\"\"><\/span> Vendor proposals","url":"\/supplier_proposal\/list.php"},"searchintosupplierorder":{"position":110,"img":"object_supplier_order","label":"Purchase orders","text":"<span class=\"fas fa-dol-order_supplier infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Purchase orders","url":"\/fourn\/commande\/list.php"},"searchintoreception":{"position":115,"img":"object_reception","label":"Vendor receptions","text":"<span class=\"fas fa-dolly  em092 flip infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor receptions","url":"\/reception\/list.php"},"searchintosupplierinvoice":{"position":120,"img":"object_supplier_invoice","label":"Vendor invoices","text":"<span class=\"fas fa-file-invoice-dollar infobox-order_supplier pictofixedwidth\" style=\"\"><\/span> Vendor invoices","url":"\/fourn\/facture\/list.php"},"searchintocontract":{"position":130,"img":"object_contract","label":"Contracts","text":"<span class=\"fas fa-suitcase  em092 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Contracts","url":"\/contrat\/list.php"},"searchintointervention":{"position":140,"img":"object_intervention","label":"Interventions","text":"<span class=\"fas fa-ambulance  em080 infobox-contrat pictofixedwidth\" style=\"\"><\/span> Interventions","url":"\/fichinter\/list.php"},"searchintoknowledgemanagement":{"position":145,"img":"object_knowledgemanagement","label":"Knowledge base","text":"<span class=\"fas fa-ticket-alt infobox-contrat rotate90 pictofixedwidth\" style=\"\"><\/span> Knowledge base","url":"\/knowledgemanagement\/knowledgerecord_list.php?mainmenu=ticket"},"searchintotickets":{"position":146,"img":"object_ticket","label":"Tickets","text":"<span class=\"fas fa-ticket-alt infobox-contrat pictofixedwidth\" style=\"\"><\/span> Tickets","url":"\/ticket\/list.php?mainmenu=ticket"},"searchintocustomerpayments":{"position":170,"img":"object_payment","label":"Customer payments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Customer payments","url":"\/compta\/paiement\/list.php?leftmenu=customers_bills_payment"},"searchintovendorpayments":{"position":175,"img":"object_payment","label":"Vendor payments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Vendor payments","url":"\/fourn\/paiement\/list.php?leftmenu=suppliers_bills_payment"},"searchintomiscpayments":{"position":180,"img":"object_payment","label":"Miscellaneous payments","text":"<span class=\"fas fa-money-check-alt  em080 infobox-bank_account pictofixedwidth\" style=\"\"><\/span> Miscellaneous payments","url":"\/compta\/bank\/various_payment\/list.php?leftmenu=tax_various"},"searchintouser":{"position":200,"shortcut":"U","img":"object_user","label":"Users","text":"<span class=\"fas fa-user infobox-adherent pictofixedwidth\" style=\"\"><\/span> Users","url":"\/user\/list.php"},"searchintoexpensereport":{"position":210,"img":"object_trip","label":"Expense reports","text":"<span class=\"fas fa-wallet infobox-expensereport pictofixedwidth\" style=\"\"><\/span> Expense reports","url":"\/expensereport\/list.php?mainmenu=hrm"},"searchintoleaves":{"position":220,"img":"object_holiday","label":"Leave","text":"<span class=\"fas fa-umbrella-beach  em088 infobox-holiday pictofixedwidth\" style=\"\"><\/span> Leave","url":"\/holiday\/list.php?mainmenu=hrm"},"searchintoresourcess":{"position":250,"img":"object_resource","label":"Resources","text":"<span class=\"fas fa-laptop-house  em092 infobox-action pictofixedwidth\" style=\"\"><\/span> Resources","url":"\/resource\/list.php?mainmenu=hrm"}};
+
+					$('.searchselectcombo').select2({
+						data: data,
+						language: (typeof select2arrayoflanguage === 'undefined') ? 'en' : select2arrayoflanguage,
+						containerCssClass: ':all:',					/* Line to add class from the original SELECT propagated to the new <span class="select2-selection...> tag */
+						placeholder: '<span class=\'fa fa-search paddingright pictofixedwidth\'></span>Search',
+						escapeMarkup: function (markup) { return markup; }, 	// let our custom formatter work
+						minimumInputLength: 1,
+						formatResult: function (result, container, query, escapeMarkup) {
+							return escapeMarkup(result.text);
+						},
+						matcher: function (params, data) {
+
+							if(! data.id) return null;
+
+							var urlBase = data.url;
+							var separ = urlBase.indexOf("?") >= 0 ? "&" : "?";
+							/* console.log("params.term="+params.term); */
+							/* console.log("params.term encoded="+encodeURIComponent(params.term)); */
+							saveRemoteData[data.id].url = urlBase + separ + "search_all=" + encodeURIComponent(params.term.replace(/\"/g, ""));
+
+							return data;
+						}
+					});
+
+					
+					/* Code to execute a GET when we select a value */
+					$('.searchselectcombo').change(function() {
+						var selected = $('.searchselectcombo').val();
+						console.log("We select "+selected)
+
+						$('.searchselectcombo').val("");  /* reset visible combo value */
+						$.each( saveRemoteData, function( key, value ) {
+							if (key == selected)
+							{
+								console.log("selectArrayFilter - Do a redirect to "+value.url)
+								location.assign(value.url);
+							}
+						});
+					});
+
+				});
+				</script>
+<!-- Includes JS Footer of Dolibarr -->
+<script src="/core/js/lib_foot.js.php?lang=en_US&amp;layout=classic&amp;version=23.0.3"></script>
+
+<!-- A div to allow dialog popup by jQuery('#dialogforpopup').dialog() -->
+<div id="dialogforpopup" style="display: none;" data-ph="g1-146"></div>
+
+<!-- A div to allow uiblock by dolBlockUI(message) -->
+<div id="dol-block-ui" style="display: none;" data-ph="g1-147"><div class="message">Loading...</div></div>
+
+
+<div id="ui-datepicker-div" class="ui-datepicker ui-widget ui-widget-content ui-helper-clearfix ui-corner-all" data-ph="g1-148"></div><ul id="ui-id-1" tabindex="0" class="ui-menu ui-widget ui-widget-content ui-autocomplete ui-front" unselectable="on" data-ph="g1-149" style="display: none;"></ul><div role="status" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-150"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-151"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-152"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-153"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-154"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-155"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-156"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-157"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-158"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-159"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-160"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-161"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-162"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible" data-ph="g1-163"></div><div tabindex="-1" role="dialog" class="ui-dialog highlight ui-widget ui-widget-content ui-front ui-draggable ui-resizable" aria-describedby="idfortooltiponclick_useragent" aria-labelledby="ui-id-2" data-ph="g1-164" style="display: none; position: absolute;"><div class="ui-dialog-titlebar ui-corner-all ui-widget-header ui-helper-clearfix ui-draggable-handle"><span id="ui-id-2" class="ui-dialog-title" data-ph="g1-165">Note</span><button type="button" class="ui-button ui-corner-all ui-widget ui-button-icon-only ui-dialog-titlebar-close" title="Close" data-ph="g1-166"><span class="ui-button-icon ui-icon ui-icon-closethick"></span><span class="ui-button-icon-space"> </span>Close</button></div><div style="" id="idfortooltiponclick_useragent" class="classfortooltiponclicktext ui-dialog-content ui-widget-content" data-ph="g1-167">Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36</div><div class="ui-resizable-handle ui-resizable-n" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-e" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-s" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-w" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-se ui-icon ui-icon-gripsmall-diagonal-se" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-sw" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-ne" style="z-index: 90;"></div><div class="ui-resizable-handle ui-resizable-nw" style="z-index: 90;"></div></div><div class="cke_screen_reader_only cke_copyformatting_notification"><div aria-live="polite"></div></div></body></html>

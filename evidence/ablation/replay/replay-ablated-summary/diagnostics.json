@@ -1,0 +1,10 @@
+{
+  "at": "2026-08-16T02:59:02.884Z",
+  "reason": "escalated at step 2: ambiguous: resolve the form field named \"search_nom\" at >= 0.513 / observed: resolver refused: below_min_confidence (best 0.175)",
+  "url": "http://localhost:8080/societe/list.php",
+  "captured": [
+    "replay-ablated-summary/blob-3.png",
+    "replay-ablated-summary/blob-4.html"
+  ],
+  "warning": "SENSITIVE. The screenshot is unredacted (pixels cannot be filtered) and the DOM snapshot keeps page content; only known session secrets (anti-CSRF tokens) are scrubbed from it. Captured only on failure or escalation — see the adapter header."
+}

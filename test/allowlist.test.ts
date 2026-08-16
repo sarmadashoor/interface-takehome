@@ -418,3 +418,73 @@ describe("a richer signal is captured when — and only when — a human will ne
     expect(evidence.diagnostics).toHaveLength(0);
   });
 });
+
+describe("a truncated observation is not drift", () => {
+  const harness2 = (surface: FakeSurface) => {
+    const evidence = new FakeEvidence();
+    return {
+      evidence,
+      deps: {
+        surface,
+        evidence,
+        operator: new FakeOperator(),
+        allowlist: { hosts: ["fake.local"], routePrefixes: ["/"], actionKinds: ["navigate", "click", "read", "waitFor"] } as ActionAllowlist,
+        ownership: (): OwnershipState => "AUTOMATION",
+        now: () => "2026-08-16T10:00:00.000Z",
+        newId: (p: string) => `${p}-1`,
+      },
+    };
+  };
+
+  /** A page where the target is genuinely absent AND perception says it filtered. */
+  const filtered = (perception?: { addressable: number; excludedAsChrome: number; kept: number }) => {
+    const o = obs("http://fake.local/entry", [el("other", [sv({ family: "dom_id", value: "other" })])]);
+    return perception === undefined ? o : { ...o, perception };
+  };
+
+  const run = async (surface: FakeSurface) => {
+    const { capability } = compiled();
+    const cap = safeParseCapability(capability);
+    if (!cap.ok) throw new Error("invalid");
+    const h = harness2(surface);
+    const r = await executeReplay(cap.value, {}, h.deps, { runId: "r", mode: "attended" });
+    return { r, evidence: h.evidence };
+  };
+
+  it("says TRUNCATED OBSERVATION when perception filtered elements away", async () => {
+    // 120 dropped is what chrome exclusion actually removes per Dolibarr page.
+    const { r, evidence } = await run(
+      new FakeSurface([filtered({ addressable: 374, excludedAsChrome: 120, kept: 254 })]),
+    );
+    expect(r.status).toBe("failure");
+    if (r.status === "failure") {
+      expect(r.observed).toMatch(/TRUNCATED OBSERVATION, not necessarily drift/);
+      expect(r.observed).toContain("120 of 374");
+      expect(r.observed).toMatch(/may lie outside the\s+observation window/);
+    }
+    expect(evidence.events.map((e) => e.event.kind)).toContain("window_suspect");
+  });
+
+  it("reports plain drift when perception filtered NOTHING", async () => {
+    // Same failure, unfiltered observation: the element really is absent, and
+    // the reviewer should be looking at the application.
+    const { r, evidence } = await run(
+      new FakeSurface([filtered({ addressable: 254, excludedAsChrome: 0, kept: 254 })]),
+    );
+    expect(r.status).toBe("failure");
+    if (r.status === "failure") {
+      expect(r.observed).toMatch(/resolver refused: no_candidates_matched/);
+      expect(r.observed).not.toMatch(/TRUNCATED/);
+    }
+    expect(evidence.events.map((e) => e.event.kind)).not.toContain("window_suspect");
+  });
+
+  it("stays silent when the adapter reports no perception summary at all", async () => {
+    // Absent report means "no summarisation happened" is unknown, not false —
+    // but claiming truncation without evidence would be the same overreach in
+    // the other direction.
+    const { r, evidence } = await run(new FakeSurface([filtered()]));
+    if (r.status === "failure") expect(r.observed).not.toMatch(/TRUNCATED/);
+    expect(evidence.events.map((e) => e.event.kind)).not.toContain("window_suspect");
+  });
+});

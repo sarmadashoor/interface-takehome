@@ -76,6 +76,22 @@ The paired replay run is `evidence/replay/replay-e-handoff/`, whose
 `events.jsonl` carries the full trail including `ownership_refused` entries from
 the probe that ran while the human held control.
 
+## 3d. Demonstration evidence
+
+**Fifth amendment**, added when three arguments that had been made in prose were
+turned into measurements.
+
+| Directory | What it proves |
+|---|---|
+| `evidence/ablation/` | Both capabilities replayed with `dom_id` and `dom_name` zeroed in the adapter's declared weights, against baseline runs. Answers the sharpest critique of the design — do the fallback tiers ever carry a flow — with a result that is **partly negative** and a correction to REPORT §4. `README.md` has the analysis; `ablation-results.json` the per-step families and scores. |
+| `evidence/stability/` | 20 consecutive replays of the read-only capability: pass rate, per-target resolution variance, wall-clock spread. The write capability was deliberately NOT run 20 times; it was run **once** as the ablation baseline, adding exactly 1 draft invoice, counted in the database. |
+
+Both directories carry per-run `events.jsonl` and `result.json` under `replay/`,
+in the same shape as `evidence/replay/`. The event stream now includes
+`resolver_resolved` (which family carried a step, and at what score) and
+`window_suspect` (a target missed on a filtered observation) — neither existed
+before this pass, and neither is reconstructable from the artifact.
+
 ## 4. Known gaps
 
 Recorded here rather than omitted, so the list stays honest.

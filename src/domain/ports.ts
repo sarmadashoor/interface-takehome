@@ -214,6 +214,8 @@ export type EvidenceEvent = {
     | "postcondition_evaluated"
     | "checkpoint_evaluated"
     | "resolver_refused"
+    | "resolver_resolved"
+    | "window_suspect"
     | "ownership_refused"
     | "policy_refused"
     | "allowlist_refused"

@@ -322,7 +322,22 @@ async function runReplay(
         { reason: r.reason, score: r.bestScore, stepIndex: step },
         step,
       );
+      return r;
     }
+    // Successful resolutions were not recorded until the ablation run needed
+    // them. "Which family carried this step, and at what score" is not
+    // reconstructable from the artifact — the artifact says which candidates
+    // were STORED, and the answer depends on what the live page offered.
+    await emit(
+      "resolver_resolved",
+      {
+        stepIndex: step,
+        score: Number(r.score.toFixed(3)),
+        matchedFamilies: r.matchedFamilies.join(","),
+        resolvedHandle: r.element.handle,
+      },
+      step,
+    );
     return r;
   };
 
@@ -770,6 +785,48 @@ async function runReplay(
       const watchedBefore = await runWatchers(observation, step.index);
       if (watchedBefore.kind === "result") return watchedBefore.result;
       if (watchedBefore.kind === "handed_back") return HANDED_BACK;
+
+      // WAS IT ABSENT, OR DID WE NOT LOOK AT IT?
+      //
+      // `no_candidates_matched` is classified as DRIFT, which fails and tells a
+      // reviewer the application changed. That is only true if the element was
+      // genuinely not on the page. Perception filters the observation before
+      // matching — chrome exclusion alone removes exactly 120 elements per page
+      // on this application — so a target inside a filtered region produces the
+      // identical refusal while the page is completely unchanged.
+      //
+      // Reporting that as drift is the system blaming the application for its
+      // own window, which is the same class as the three harness defects in
+      // NOTES.md §15.1 one layer up. It gets its own diagnostic rather than a
+      // reworded one: distinguishable in the event stream (`window_suspect`)
+      // and in the failure detail a human reads.
+      //
+      // It does NOT change the arm. The run still cannot proceed; what changes
+      // is whether the next person goes looking at the application or at us.
+      const p = observation.perception;
+      const dropped = p === undefined ? 0 : p.addressable - p.kept;
+      if (resolution.reason === "no_candidates_matched" && dropped > 0) {
+        await emit(
+          "window_suspect",
+          {
+            stepIndex: step.index,
+            reason: resolution.reason,
+            addressable: p!.addressable,
+            excludedAsChrome: p!.excludedAsChrome,
+            kept: p!.kept,
+          },
+          step.index,
+        );
+        return onStepProblem(
+          step,
+          `resolve ${step.target?.description ?? "target"} at >= ${resolution.minConfidence}`,
+          `TRUNCATED OBSERVATION, not necessarily drift: no candidate matched, but ` +
+            `${dropped} of ${p!.addressable} addressable elements were filtered out before matching ` +
+            `(${p!.excludedAsChrome} as chrome), leaving ${p!.kept}. The target may lie outside the ` +
+            `observation window rather than off the page. Check the window before concluding the app changed.`,
+          dispositionOf(resolution.reason),
+        );
+      }
 
       // AMBIGUITY IS HUMAN-RESOLVABLE; ABSENCE IS A DRIFT BUG.
       return onStepProblem(

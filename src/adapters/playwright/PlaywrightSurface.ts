@@ -21,7 +21,7 @@ import type {
   SurfaceProfile,
   WaitCondition,
 } from "../../domain/ports";
-import type { SignalValue } from "../../domain/schema";
+import type { SignalFamily, SignalValue } from "../../domain/schema";
 import { DOLIBARR_PROFILE } from "./weights";
 import { CAPTURE_BINDING, CAPTURE_SCRIPT } from "./capture";
 import { perceiveScript, type PerceiveResult } from "./perceive-script";
@@ -42,6 +42,20 @@ export interface PlaywrightSurfaceOptions {
    *  is relative). */
   baseUrl: string;
   defaultTimeoutMs?: number;
+  /**
+   * ABLATION. Families to zero out in this adapter's declared weights.
+   *
+   * Exists to answer the sharpest critique of the whole design: Dolibarr gives
+   * most interactive elements a hand-written server-rendered id, so the scored
+   * multi-signal resolver may be resolving nearly everything on tier one while
+   * the fallback tiers never carry a flow. Zeroing `dom_id` and `dom_name`
+   * forces the question.
+   *
+   * Zeroing the WEIGHT rather than dropping the signal is deliberate: it is the
+   * adapter's declared weighting that a different surface would change, so this
+   * ablates exactly the term the heterogeneity argument claims is adapter-local.
+   */
+  ablateFamilies?: SignalFamily[];
   /** Receives human actions captured during a handoff window. */
   onHumanAction?: (action: HumanAction) => void;
 }
@@ -59,7 +73,13 @@ export class PlaywrightSurface implements Surface {
     readonly page: Page,
     private readonly opts: PlaywrightSurfaceOptions,
   ) {
-    this.profile = { ...DOLIBARR_PROFILE, origin: new URL(opts.baseUrl).origin };
+    const familyWeights = { ...DOLIBARR_PROFILE.familyWeights };
+    for (const f of opts.ablateFamilies ?? []) familyWeights[f] = 0;
+    this.profile = {
+      ...DOLIBARR_PROFILE,
+      origin: new URL(opts.baseUrl).origin,
+      familyWeights,
+    };
   }
 
   /**

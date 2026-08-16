@@ -38,6 +38,14 @@ export const AMBIENT_KEY_ALLOWLIST = [
   "assertionKind",
   "verdict",
   "resolvedHandle",
+  // Which families actually carried a step. A closed vocabulary of six family
+  // NAMES — it cannot carry a payload, and it is the only way to answer "did
+  // the fallback tiers do any work" without re-running.
+  "matchedFamilies",
+  // Perception counts, for the truncated-observation diagnostic. Integers.
+  "addressable",
+  "excludedAsChrome",
+  "kept",
   "score",
   "attempt",
   "maxAttempts",

@@ -19,7 +19,7 @@ Built and run against a live **Dolibarr 23.0.3**.
 ```bash
 npm install
 npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
-npm run check     # lint + typecheck + 304 tests — no browser, no network, no API key
+npm run check     # lint + typecheck + 307 tests — no browser, no network, no API key
 ```
 
 `npm install` fetches the Playwright *package* but not the browser binaries, so

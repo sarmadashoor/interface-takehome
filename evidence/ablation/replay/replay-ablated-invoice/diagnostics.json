@@ -1,0 +1,10 @@
+{
+  "at": "2026-08-16T03:01:40.660Z",
+  "reason": "escalated at step 0: ambiguous: resolve the \"Customer\" field or value at >= 0.57 / observed: resolver refused: below_min_confidence (best 0.390)",
+  "url": "http://localhost:8080/compta/facture/card.php?action=create",
+  "captured": [
+    "replay-ablated-invoice/blob-3.png",
+    "replay-ablated-invoice/blob-4.html"
+  ],
+  "warning": "SENSITIVE. The screenshot is unredacted (pixels cannot be filtered) and the DOM snapshot keeps page content; only known session secrets (anti-CSRF tokens) are scrubbed from it. Captured only on failure or escalation — see the adapter header."
+}

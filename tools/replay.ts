@@ -33,7 +33,7 @@ import { executeReplay } from "../src/domain/replay/executor";
 import { safeParseCapability } from "../src/domain/schema.zod";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
-import type { Capability, ReplayResult } from "../src/domain/schema";
+import type { Capability, ReplayResult, SignalFamily } from "../src/domain/schema";
 import type { Surface } from "../src/domain/ports";
 
 import type { RunMode } from "../src/domain/policy";
@@ -134,6 +134,8 @@ function parseArgs(argv: string[]) {
    * and giving up is reported AS A TIMEOUT, never as consent to resume.
    */
   let handbackTimeoutMs: number | undefined;
+  /** Families to zero in the adapter's weights — see PlaywrightSurfaceOptions. */
+  let ablate: SignalFamily[] = [];
   let outDir = "runs";
   let handoffDir: string | undefined;
 
@@ -147,6 +149,7 @@ function parseArgs(argv: string[]) {
     else if (a === "--handoff-dir") handoffDir = argv[++i]!;
     else if (a === "--out") outDir = argv[++i]!;
     else if (a === "--handback-timeout") handbackTimeoutMs = Number(argv[++i]);
+    else if (a === "--ablate") ablate = (argv[++i] ?? "").split(",").map((f) => f.trim()).filter(Boolean) as SignalFamily[];
     else if (a.includes("=")) {
       const idx = a.indexOf("=");
       inputs[a.slice(0, idx)] = a.slice(idx + 1);
@@ -178,6 +181,7 @@ function parseArgs(argv: string[]) {
     outDir,
     handoffDir: handoffDir ?? `${outDir}/handoff`,
     handbackTimeoutMs,
+    ablate,
   };
 }
 
@@ -209,6 +213,7 @@ async function main() {
   );
   console.log(`  allowlist: hosts=${allowlist.hosts.join(",")} routes=${allowlist.routePrefixes.join(",")}`);
   console.log(`  writing to: ${args.outDir}/  (shipped evidence in evidence/ is not touched)`);
+  if (args.ablate.length > 0) console.log(`  ABLATED families (weight 0): ${args.ablate.join(", ")}`);
   console.log(`  inputs: ${Object.keys(args.inputs).join(", ") || "(none)"}`);
 
   // Remote debugging is exposed so a SECOND, independent client — the human —
@@ -229,6 +234,7 @@ async function main() {
 
   const { surface: pwSurface, context } = await PlaywrightSurface.create(browser, {
     baseUrl: BASE,
+    ablateFamilies: args.ablate,
     // Capture is installed at CONTEXT creation, which is the only placement
     // that survives the human navigating (spike-handoff §3).
     onHumanAction: operator.observeHumanAction,
@@ -334,6 +340,7 @@ async function main() {
             "dependency-cruiser forbids src/domain/replay/** from importing ports.discovery.ts",
         },
         allowlist,
+        ablatedFamilies: args.ablate,
         status: result.status,
         ...(result.status === "success" ? { outputsProduced: Object.keys(result.outputs) } : {}),
         ...(result.status === "outcome" ? { code: result.code, detail: result.detail } : {}),

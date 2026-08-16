@@ -1,0 +1,123 @@
+{
+  "base-summary": {
+    "capability": "dolibarr.get_customer_summary",
+    "ablated": [],
+    "status": "success",
+    "detail": [
+      "customerCode"
+    ],
+    "resolutions": [
+      {
+        "step": 2,
+        "outcome": "resolved",
+        "families": "dom_name,structural_path,ax_role_name",
+        "reason": null,
+        "score": 0.855
+      },
+      {
+        "step": 3,
+        "outcome": "resolved",
+        "families": "dom_name,structural_path",
+        "reason": null,
+        "score": 0.855
+      },
+      {
+        "step": 4,
+        "outcome": "resolved",
+        "families": "structural_path",
+        "reason": null,
+        "score": 0.055
+      },
+      {
+        "step": 5,
+        "outcome": "resolved",
+        "families": "label_proximity,structural_path",
+        "reason": null,
+        "score": 0.39
+      }
+    ]
+  },
+  "ablated-summary": {
+    "capability": "dolibarr.get_customer_summary",
+    "ablated": [
+      "dom_id",
+      "dom_name"
+    ],
+    "status": "escalated",
+    "detail": "ambiguous: resolve the form field named \"search_nom\" at >= 0.513 / observed: resolver refused: below_min_confidence (best 0.175)",
+    "resolutions": [
+      {
+        "step": 2,
+        "outcome": "refused",
+        "families": null,
+        "reason": "below_min_confidence",
+        "score": 0.175
+      }
+    ]
+  },
+  "base-invoice": {
+    "capability": "dolibarr.create_draft_invoice",
+    "ablated": [],
+    "status": "success",
+    "detail": [
+      "invoiceType",
+      "invoiceDate",
+      "invoiceRef"
+    ],
+    "resolutions": [
+      {
+        "step": 0,
+        "outcome": "resolved",
+        "families": "dom_id,dom_name,label_proximity,structural_path",
+        "reason": null,
+        "score": 0.95
+      },
+      {
+        "step": 1,
+        "outcome": "resolved",
+        "families": "dom_name,structural_path,ax_role_name",
+        "reason": null,
+        "score": 0.855
+      },
+      {
+        "step": 2,
+        "outcome": "resolved",
+        "families": "label_proximity,structural_path",
+        "reason": null,
+        "score": 0.39
+      },
+      {
+        "step": 3,
+        "outcome": "resolved",
+        "families": "label_proximity,structural_path",
+        "reason": null,
+        "score": 0.39
+      },
+      {
+        "step": 7,
+        "outcome": "resolved",
+        "families": "dom_id,structural_path",
+        "reason": null,
+        "score": 0.95
+      }
+    ]
+  },
+  "ablated-invoice": {
+    "capability": "dolibarr.create_draft_invoice",
+    "ablated": [
+      "dom_id",
+      "dom_name"
+    ],
+    "status": "escalated",
+    "detail": "ambiguous: resolve the \"Customer\" field or value at >= 0.57 / observed: resolver refused: below_min_confidence (best 0.390)",
+    "resolutions": [
+      {
+        "step": 0,
+        "outcome": "refused",
+        "families": null,
+        "reason": "below_min_confidence",
+        "score": 0.39
+      }
+    ]
+  }
+}
