@@ -9,7 +9,7 @@ Built and run against a live **Dolibarr 23.0.3**.
 ## Reading order
 
 1. **This file** — what it is, how to run it, in that order.
-2. **`REPORT.md`** — the design argument. ~1,500 words, seven headings.
+2. **`REPORT.md`** — the design argument. ~1,800 words, seven headings.
 3. **`REQUIREMENTS.md`** — scope status, requirement by requirement, with the
    evidence path for each.
 4. Everything else is supporting evidence: `/evidence/` (what the runs produced),
@@ -174,6 +174,24 @@ does is pay to destroy the artifacts the write-up is about, before ever replayin
 them.
 
 ---
+
+## What is in `/evidence/`
+
+Everything below was produced by the commands above, against the live
+application. `evidence/MANIFEST.md` states what each file is supposed to prove
+and, in §4, what is still open.
+
+| Directory | What it holds |
+|---|---|
+| `get_customer_summary/`, `create_draft_invoice/` | Discovery: transcript, raw planner proposals, per-step compiler reasoning, token cost, and what perception filtered away |
+| `replay/` | The five replay runs — success, `NOT_FOUND`, allowlist refusal, escalation, and the live handoff — each with `events.jsonl` and `result.json` |
+| `handoff/` | The control-transfer record: the intervention a human was asked to act on, the operator timeline, and what the human did (field names and descriptors, never values) |
+| `ablation/` | Both capabilities replayed with `dom_id` and `dom_name` **disabled**, against baselines — does the multi-signal resolver actually need its fallback tiers? Answer, and a correction to REPORT §4, in its `README.md` |
+| `stability/` | 20 consecutive replays of the read-only capability: pass rate, per-target resolution variance, wall-clock spread |
+
+The truncated-observation diagnostic from the same pass has no directory of its
+own — it is a `window_suspect` event and three tests, because a live truncated
+miss cannot be contrived without hand-editing an artifact (REPORT §3).
 
 ## Multi-tenant, in one line
 
