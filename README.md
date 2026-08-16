@@ -6,12 +6,25 @@ typed artifact; replay executes that artifact with **no model in the loop**.
 
 Built and run against a live **Dolibarr 23.0.3**. Start with `REPORT.md` for the
 design, `REQUIREMENTS.md` for scope status, `NOTES.md` for the full working
-record, and `/evidence/` for what the runs actually produced.
+record, `/evidence/` for what the runs actually produced, and `/spikes/` for the
+two throwaway investigations whose measurements the design rests on.
 
 ```bash
 npm install
-npm run check     # lint + typecheck + 301 tests — no browser, no network, no API key
+npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
+npm run check     # lint + typecheck + 304 tests — no browser, no network, no API key
 ```
+
+`npm install` fetches the Playwright *package* but not the browser binaries, so
+without the second line every command below fails with `browserType.launch:
+Executable doesn't exist`. `--with-deps` also installs the system libraries
+Chromium needs; on Linux and in containers, plain `playwright install chromium`
+downloads the browser and then refuses to run without them.
+
+**npm 11 recommended.** The committed `package-lock.json` was written by npm 11;
+installing with npm 10 rewrites it (it strips the `libc` fields), which leaves
+`git status` dirty after your first command. Harmless, and not worth pinning a
+package manager over.
 
 ## Discovery pays once. Replay pays nothing.
 

@@ -22,9 +22,9 @@ import { safeParseCapability } from "../src/domain/schema.zod";
 import { FakeEvidence, FakeOperator, FakeSurface, el, obs, sig, sv } from "./fakes/FakeSurface";
 import type { Capability, Step, Target, Watcher } from "../src/domain/schema";
 import type { HumanAction } from "../src/domain/ports";
-import { FileOperator } from "../src/adapters/operator/FileOperator";
+import { FileOperator, readIntervention } from "../src/adapters/operator/FileOperator";
 import { scrubSecrets } from "../src/adapters/playwright/PlaywrightEvidence";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -355,5 +355,48 @@ describe("what a handoff writes down", () => {
     const out = scrubSecrets(html);
     expect(out).not.toContain("0123456789abcdef");
     expect(out).toContain("DOLSESSID_[redacted-token]");
+  });
+});
+
+describe("REGRESSION: a run does not inherit the previous run's control state", () => {
+  const stale = (dir: string) => {
+    writeFileSync(`${dir}/intervention.json`, JSON.stringify({ interventionId: "int-OLD", step: 99 }));
+    writeFileSync(`${dir}/handback.signal`, "2020-01-01T00:00:00.000Z");
+  };
+
+  it("clears a leftover intervention.json, so human.ts cannot attach to a dead browser", () => {
+    // The cold-container failure: the README's ESCALATED example leaves an
+    // intervention on disk, the handoff example starts human.ts, which polls
+    // that path every 250ms, reads the PREVIOUS run's file, and connects to a
+    // browser that no longer exists -> ECONNREFUSED 127.0.0.1:9222.
+    const dir = mkdtempSync(join(tmpdir(), "handoff-stale-"));
+    stale(dir);
+    expect(readIntervention(dir)?.interventionId).toBe("int-OLD");
+
+    new FileOperator({ dir, now: () => "2026-08-16T00:00:00.000Z" });
+
+    expect(readIntervention(dir)).toBeUndefined();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("clears a leftover handback.signal, which is worse than stale — it is consumed instantly", () => {
+    // A left-behind signal makes the next run resume having observed ZERO human
+    // actions while reporting a successful handback. Silent, and
+    // indistinguishable from the real thing.
+    const dir = mkdtempSync(join(tmpdir(), "handoff-stale-"));
+    stale(dir);
+    new FileOperator({ dir, now: () => "2026-08-16T00:00:00.000Z" });
+    expect(existsSync(`${dir}/handback.signal`)).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("says so in the operator record rather than tidying up silently", () => {
+    const dir = mkdtempSync(join(tmpdir(), "handoff-stale-"));
+    stale(dir);
+    new FileOperator({ dir, now: () => "2026-08-16T00:00:00.000Z" });
+    const log = readFileSync(`${dir}/operator-timeline.txt`, "utf8");
+    expect(log).toMatch(/cleared stale intervention\.json from a previous run/);
+    expect(log).toMatch(/cleared stale handback\.signal from a previous run/);
+    rmSync(dir, { recursive: true, force: true });
   });
 });

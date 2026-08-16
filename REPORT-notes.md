@@ -186,7 +186,7 @@ Evidence: NOTES.md §13, §14.1, `evidence/perception-report.json`,
 **Status: SOLID — this is the strongest measured result in the project.**
 
 The obvious design is "use the AX tree as the primary targeting signal". A
-one-hour spike (`~/spike-ax`) measured it on the actual application and the
+one-hour spike (`spikes/spike-1-accessibility-tree.md`) measured it on the actual application and the
 answer was no. The numbers, all from live pages:
 
 | measurement | value |
@@ -219,7 +219,7 @@ tree contributed nothing.** On `get_customer_summary` step 4 an `ax_role_name`
 name equalled the cell's own text. The spike's conclusion was re-derived
 independently from live evidence by a component that had never read it.
 
-Evidence: `~/spike-ax/FINDINGS.md`, NOTES.md §9,
+Evidence: `spikes/spike-1-accessibility-tree.md`, NOTES.md §9,
 `evidence/*/signal-provenance.json`, `evidence/*/compile-report.md`.
 
 Report note: resist presenting this as "the AX tree is bad". It is bad *as a
@@ -511,7 +511,7 @@ and silently renders the login form. A path-based session detector never fires.
 
 **Status: SOLID as findings, and the negative results are the valuable half.**
 
-A two-hour spike (`~/spike-handoff`) against a live browser session:
+A two-hour spike (`spikes/spike-2-live-session-handoff.md`) against a live browser session:
 
 | question | answer |
 |---|---|

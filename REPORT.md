@@ -135,8 +135,8 @@ equivalents, no meaningful structural path and a genuinely useful name tree, so
 it ships different weights and every artifact, stability judgement and the
 resolver are unchanged.
 
-The weights are measured. A spike found **0 of ~400 interactive elements carried
-a generated identifier**, so a `dom_id` present was hand-written by a developer —
+The weights are measured, and the measurements are committed in `spikes/`. A
+spike found **0 of ~400 interactive elements carried a generated identifier**, so a `dom_id` present was hand-written by a developer —
 intent, not heuristic, and why it sits at 1.0. Accessible names were present on
 **~32%** of real nodes and **~90% of those were ambiguous** on a list page, so
 `ax_role_name` sits at 0.35. The vindication is at the far end: **every extract
@@ -159,7 +159,8 @@ error banner differs must fork — exactly what overlays exist to prevent.
 ## 5. Escalation & handoff
 
 **Nothing in the browser prevents automation acting while a human holds the
-session.** The spike measured it: an automated write landed in a field under the
+session.** The spike measured it (`spikes/spike-2-live-session-handoff.md` §5):
+an automated write landed in a field under the
 human's hands and Playwright reported success in **15 ms**. `isTrusted` does not
 help — `page.fill` produces trusted events indistinguishable from a person's, so
 attribution cannot come from the event. Ownership is therefore a code invariant

@@ -8,7 +8,7 @@
  * not change by a line.
  *
  * Every number below is justified by measurement, not taste. Source:
- * ~/spike-ax/FINDINGS.md, Dolibarr 23.0.3, third-party list + new-invoice form.
+ * spikes/spike-1-accessibility-tree.md, Dolibarr 23.0.3, third-party list + new-invoice form.
  */
 import type { FamilyWeights, SurfaceProfile } from "../../domain/ports";
 

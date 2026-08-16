@@ -168,7 +168,7 @@ exist to prevent.
 ### D1 — `README.md` · `DONE`
 
 Rewritten. The three staleness items are fixed: it no longer claims "no
-Playwright, no LLM calls" (both exist), the test count is **301** rather than
+Playwright, no LLM calls" (both exist), the test count is current rather than
 183, and `DOLIBARR_USER` / `DOLIBARR_PASS` are documented **with their actual
 values**, stated plainly as demo credentials for the throwaway container defined
 in this repo's `docker-compose.yml` so they do not read as a leaked secret.
@@ -237,7 +237,7 @@ Not requirements — standing facts a row can rely on without re-verifying.
 
 | | |
 |---|---|
-| `npm run check` | 0 dependency violations (57 modules / 209 deps), typecheck clean on both projects, **301 tests** |
+| `npm run check` | 0 dependency violations (59 modules / 215 deps), typecheck clean on both projects, **304 tests** |
 | Architecture guards | verified by deliberately breaking each and confirming exit code 1 — NOTES.md §5 |
 | Version control | tree clean, **no remote** |
 | Credentials | none in the tree; swept pre-commit — NOTES.md §16 |

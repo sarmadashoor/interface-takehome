@@ -2068,7 +2068,7 @@ the system does; all of it changes whether someone can get to it.
 
 ### 20.1 The application was not in the repository
 
-`docker-compose.yml` lived only in `~/spike-ax`. Every command in the README
+`docker-compose.yml` lived only in the spike working directory. Every command in the README
 assumed a Dolibarr at `localhost:8080` that a reviewer had no way to start. Now
 committed, with tags **pinned** — `dolibarr/dolibarr:23.0.3`, `mariadb:11.4.4` —
 because every measurement here is against 23.0.3 specifically: the 120-element
@@ -2134,3 +2134,88 @@ is the "idle is not done" rule demonstrating itself. Also: `--label` and `--out`
 documented, the `create_draft_invoice` output order corrected to the order it
 actually prints, and one line on `overlay/v1` — the README previously contained
 zero occurrences of "overlay" or "tenant" despite REPORT.md §4 being about them.
+
+---
+
+## 21. Cold-container findings, fixed
+
+A `node:22` container that had never seen the project, cloned fresh, following
+`README.md` verbatim. Four fixes; the interesting one needed two attempts.
+
+### 21.1 The browser install was missing, and had been "applied" before
+
+`npx playwright install --with-deps chromium` was reported applied in an earlier
+pass and **was not in the file** — `grep -n "playwright install" README.md`
+returned nothing. `npm install` fetches the Playwright package but not the
+browser binaries, so the first command of the demo path died with
+`browserType.launch: Executable doesn't exist`. Everything except `npm run check`
+was blocked.
+
+The lesson is about verification, not about Playwright: *reporting* a fix and
+*making* it are different events, and only one of them survives. Checked by grep
+this time, before and after.
+
+`--with-deps` because the bare form downloads the browser and then refuses on
+missing system libraries (`libnspr4`, `libnss3`, `libgbm1`, …). A macOS reviewer
+never sees that; a Linux or CI reviewer sees it immediately.
+
+### 21.2 The handoff failed in README order — and my first fix did not work
+
+The README's ESCALATED example leaves `runs/handoff/intervention.json` behind.
+The handoff example, run next, starts `tools/human.ts`, which polls that path
+every 250ms and takes the first file it sees — the **previous** run's — then
+attaches to a browser that no longer exists:
+`connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222`. The documented `SUCCESS`
+came back `ESCALATED`. Silently: `ESCALATED` is one of four legitimate result
+arms and exits 0, so it reads as the system working rather than as a defect.
+
+**First attempt: clear the stale state in `FileOperator`'s constructor**, i.e.
+when a run starts. Correct, and insufficient — verified failing under the real
+condition. **The human wins the race.** It is already polling while the replay is
+still booting node and Chromium, so it reads the leftover file in the window
+before the operator is constructed at all. The log showed the clear happening
+*after* the human had already read the file and died.
+
+**Second attempt: the human refuses anything raised before it started.**
+`raisedAt` is compared against the human's own start time, and a leftover is
+announced (`ignoring a stale intervention from a previous run`) rather than
+silently skipped. Both halves are kept: the operator clears at run start —
+which independently fixes a *worse* variant where a leftover `handback.signal`
+is consumed instantly, so a run resumes reporting a handback having observed
+zero human actions — and the human distrusts anything older than itself.
+
+Reordering the README would have hidden this until someone ran a step twice. The
+reader should be able to run the documented commands in the documented order,
+repeatedly, without tidying up; both sides therefore distrust leftovers. Three
+regression tests, because the failure was silent.
+
+### 21.3 The spikes were cited but not shipped
+
+`NOTES.md`, `REPORT.md`, `REPORT-notes.md` and `weights.ts` cite `~/spike-ax` and
+`~/spike-handoff` — 106 references — and neither directory exists for a reviewer.
+Those two documents hold the measurements the whole design argument rests on:
+0 of ~400 interactive elements with a generated identifier, ~32% of nodes usefully
+named, the 15 ms write under the human's hands. Without them the numbers are
+assertions.
+
+Now committed verbatim under `spikes/`, with a `spikes/README.md` mapping the
+shorthand names the write-ups use to the files. Scanned first: spike 2 is clean
+(its own §7 records finding a real `DOLSESSID_<per-install hash>` in its output
+and redacting it in place), spike 1 quotes its compose file and so carries the
+same demo credentials already committed here. Nothing new disclosed.
+
+### 21.4 Fixed container names defeated Compose's own isolation
+
+`container_name: spike-ax-*` — named after a directory not in the deliverable,
+and fixed, so Compose's project isolation did not apply: two checkouts collide
+on a name clash rather than a comprehensible port error. During the cold test my
+`docker compose up` silently **adopted** containers a different project had
+created, which is a worse failure than refusing. Removed; Compose now derives
+`<project>-<service>-1`, verified as `verify-mariadb-1` / `verify-dolibarr-1`.
+
+### 21.5 Filed, not fixed
+
+`npm install` under npm 10 rewrites the npm-11-authored `package-lock.json`
+(it strips the `libc` fields), leaving the tree dirty after the reviewer's first
+command. Harmless, and not worth pinning a package manager over. Noted in the
+README prerequisites as "npm 11 recommended" and left alone.

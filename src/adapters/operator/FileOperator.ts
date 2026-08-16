@@ -56,6 +56,33 @@ export class FileOperator implements Operator {
 
   constructor(private readonly opts: FileOperatorOptions) {
     mkdirSync(opts.dir, { recursive: true });
+
+    // CLEAR THE PREVIOUS RUN'S CONTROL STATE, at construction — i.e. when a run
+    // starts, before any intervention exists.
+    //
+    // Found by a cold-container test running the README top to bottom. The
+    // ESCALATED example leaves `intervention.json` on disk; the handoff example
+    // then starts `tools/human.ts`, which polls that path every 250ms and takes
+    // the first file it sees. It read the PREVIOUS run's intervention and
+    // attached to a browser that no longer existed —
+    // `connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222` — and the handoff
+    // that the README documents as SUCCESS came back ESCALATED.
+    //
+    // A leftover `handback.signal` is worse than merely stale: it is consumed
+    // instantly, so the run resumes having observed zero human actions while
+    // reporting a handback. Silent, and indistinguishable from a real one.
+    //
+    // Cleared HERE rather than in `raiseIntervention` because the stale file has
+    // to be gone before the human can ever observe it, and rather than in
+    // `human.ts` because the run owns this directory — a reader should not have
+    // to know to tidy up between commands, and reordering the README would only
+    // hide the problem until someone ran a step twice.
+    for (const stale of [`${opts.dir}/intervention.json`, `${opts.dir}/handback.signal`]) {
+      if (existsSync(stale)) {
+        rmSync(stale, { force: true });
+        this.#log(`cleared stale ${stale.split("/").pop()} from a previous run`);
+      }
+    }
   }
 
   ownership = (): OwnershipState => this.machine.state;
@@ -179,7 +206,9 @@ export class FileOperator implements Operator {
 }
 
 /** Read the intervention a human is being asked to act on. Used by tools/human.ts. */
-export function readIntervention(dir: string): (InterventionContext & { interventionId: string }) | undefined {
+export function readIntervention(
+  dir: string,
+): (InterventionContext & { interventionId: string; raisedAt?: string }) | undefined {
   const path = `${dir}/intervention.json`;
   if (!existsSync(path)) return undefined;
   return JSON.parse(readFileSync(path, "utf8"));

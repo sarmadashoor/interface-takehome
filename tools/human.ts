@@ -53,20 +53,52 @@ async function main() {
 
   console.log(`[human] watching ${dir}/intervention.json`);
   const startedAt = Date.now();
+
+  /**
+   * ONLY ACCEPT AN INTERVENTION RAISED AFTER THIS PROCESS STARTED.
+   *
+   * Without this, following the README top to bottom fails. Its ESCALATED
+   * example leaves an `intervention.json` behind; the handoff example then
+   * starts this process, which polls every 250ms and reads that file long
+   * before the new replay has launched a browser — so it attaches to the
+   * PREVIOUS run's dead CDP endpoint and dies with
+   * `connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222`.
+   *
+   * The operator also clears stale control state when a run starts, but that
+   * alone does not fix this: the human wins the race. It is already polling
+   * while the replay is still booting node and Chromium, so it sees the old
+   * file in the window before the operator is even constructed. The reader has
+   * to be able to run these commands in the documented order, twice, without
+   * tidying up in between — so BOTH sides have to distrust leftovers.
+   */
+  const isFresh = (i: { raisedAt?: string } | undefined): boolean => {
+    if (i === undefined) return false;
+    const raised = i.raisedAt === undefined ? NaN : Date.parse(i.raisedAt);
+    return Number.isFinite(raised) && raised >= startedAt;
+  };
+
+  let announcedStale = false;
   let intervention = readIntervention(dir);
-  while (intervention === undefined) {
+  while (!isFresh(intervention)) {
+    if (intervention !== undefined && !announcedStale) {
+      announcedStale = true;
+      console.log(`[human] ignoring a stale intervention from a previous run; waiting for a new one`);
+    }
     if (Date.now() - startedAt > waitMs) throw new Error("[human] no intervention appeared");
     await sleep(250);
     intervention = readIntervention(dir);
   }
+  // isFresh() has already established this is defined; the narrowing does not
+  // survive the loop condition, so it is restated once here.
+  const live = intervention!;
 
-  console.log(`[human] intervention ${intervention.interventionId}`);
-  console.log(`[human]   capability: ${intervention.capabilityId}`);
-  console.log(`[human]   goal:       ${intervention.goal}`);
-  console.log(`[human]   step:       ${intervention.step}`);
-  console.log(`[human]   why:        ${intervention.reason}`);
-  console.log(`[human]   state:      ${intervention.currentUrl}`);
-  console.log(`[human]   evidence:   ${intervention.evidence.map((e) => e.path).join(", ") || "(none)"}`);
+  console.log(`[human] intervention ${live.interventionId}`);
+  console.log(`[human]   capability: ${live.capabilityId}`);
+  console.log(`[human]   goal:       ${live.goal}`);
+  console.log(`[human]   step:       ${live.step}`);
+  console.log(`[human]   why:        ${live.reason}`);
+  console.log(`[human]   state:      ${live.currentUrl}`);
+  console.log(`[human]   evidence:   ${live.evidence.map((e) => e.path).join(", ") || "(none)"}`);
 
   // Attach as a SECOND, independent client to the same browser.
   const browser = await chromium.connectOverCDP(cdp);
@@ -99,8 +131,8 @@ async function main() {
   note(`submitted the login form; landed on ${new URL(page.url()).pathname}`);
 
   // ---- return the session to where the run was --------------------------
-  if (intervention.currentUrl) {
-    await page.goto(intervention.currentUrl, { waitUntil: "domcontentloaded" });
+  if (live.currentUrl) {
+    await page.goto(live.currentUrl, { waitUntil: "domcontentloaded" });
     note(`navigated back to where the run was: ${new URL(page.url()).pathname}`);
   }
 
