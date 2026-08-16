@@ -207,8 +207,9 @@ over"*; the 200-character text window that hid a false-positive alternation unti
 it was widened; and seven-for-seven leaks found by grepping output rather than by
 design — stated as the guardrail model's limit, not as a success.
 
-`REPORT-notes.md` is retained as the source it was assembled from; it holds
-roughly four times as much material.
+Trimmed to **1,497 words** in a later pass; the working notes it was assembled
+from were deleted rather than shipped beside the final, since a draft alongside a
+report only invites reading the draft.
 
 ### D3 — `/evidence/` · `DONE`
 

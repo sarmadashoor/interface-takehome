@@ -2191,7 +2191,7 @@ regression tests, because the failure was silent.
 
 ### 21.3 The spikes were cited but not shipped
 
-`NOTES.md`, `REPORT.md`, `REPORT-notes.md` and `weights.ts` cite `~/spike-ax` and
+`NOTES.md`, `REPORT.md` and `weights.ts` cite `~/spike-ax` and
 `~/spike-handoff` — 106 references — and neither directory exists for a reviewer.
 Those two documents hold the measurements the whole design argument rests on:
 0 of ~400 interactive elements with a generated identifier, ~32% of nodes usefully

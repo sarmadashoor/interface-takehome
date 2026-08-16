@@ -4,10 +4,17 @@ Capability discovery and deterministic replay for legacy web apps. An LLM drives
 a real browser once to discover a flow; the flow compiles to a reviewable,
 typed artifact; replay executes that artifact with **no model in the loop**.
 
-Built and run against a live **Dolibarr 23.0.3**. Start with `REPORT.md` for the
-design, `REQUIREMENTS.md` for scope status, `NOTES.md` for the full working
-record, `/evidence/` for what the runs actually produced, and `/spikes/` for the
-two throwaway investigations whose measurements the design rests on.
+Built and run against a live **Dolibarr 23.0.3**.
+
+## Reading order
+
+1. **This file** — what it is, how to run it, in that order.
+2. **`REPORT.md`** — the design argument. ~1,500 words, seven headings.
+3. **`REQUIREMENTS.md`** — scope status, requirement by requirement, with the
+   evidence path for each.
+4. Everything else is supporting evidence: `/evidence/` (what the runs produced),
+   `/spikes/` (the measurements the design rests on), `NOTES.md` (the full working
+   record, including every defect found and what it cost).
 
 ```bash
 npm install
@@ -246,38 +253,28 @@ NOTES.md §5.
 
 ## Design decisions worth knowing
 
-- **The resolver refuses rather than guesses.** Below a `Target`'s `minConfidence`
-  it returns a refusal, and nothing is dispatched. `minConfidence` is per-target
-  because a checkpoint on an unambiguous URL and a click on an ambiguous table row
-  should not share a threshold.
+Two that earn the space, because each came from a measurement rather than a
+preference:
+
 - **Signal stability is weighted independently of family.** A `value_derived`
-  accessible name is downweighted as hard as raw coordinates. This comes from
-  spike-ax: Dolibarr's select2 comboboxes are named by their *current value*, so a
-  name-keyed locator self-invalidates the moment the field is filled.
-- **Watchers run after every action, before postconditions**, so a known business
-  outcome is reported as an outcome rather than as "expected X, observed Y".
-- **Ownership is an explicit state machine** with no `HUMAN_IDLE → AUTOMATION`
-  edge. A human reading a screen is idle, not done. spike-handoff established that
-  nothing in the platform prevents automation acting mid-handoff, and that
-  `isTrusted` does not distinguish automation from a human — so the guard is ours,
-  asserted at one chokepoint.
-- **Redaction is an allowlist.** Undeclared keys are dropped entirely, key and
-  value, because the key can be the secret (`DOLSESSID_<per-install hash>`).
-  Nothing is hashed: a digest of a low-entropy field is brute-forceable back to the
-  value.
-- **Refusal is uniform, and refusals are triaged.** The resolver refuses below
-  `minConfidence`; the number extractor refuses when a separator is genuinely
-  undecidable. Each refusal is then routed by disposition — *ambiguity is
-  human-resolvable, absence is a drift bug* — so "we could not tell" escalates to
-  a person and "the UI changed" fails for re-recording.
-- **Business meaning is declared, never inferred.** An `extract` that finds no
-  value never invents an outcome: an optional output is simply omitted, a required
-  one fails. A meaningful absence must be modelled as a watcher with an
-  `outcomeCode`, so everything a caller must handle is readable off
-  `contract.outcomes`.
-- **`retry` requires `idempotent: true`.** Re-dispatching a submit that already
-  created a record is the failure this prevents; `create_draft_invoice` marks its
-  submit and add-line steps non-idempotent.
+  accessible name is downweighted as hard as raw coordinates. Dolibarr's select2
+  comboboxes are named by their *current value*, so a name-keyed locator
+  self-invalidates the moment the field is filled — and stores live customer data
+  while it lasts. (`spikes/spike-1-accessibility-tree.md`)
+- **Redaction is an allowlist, and the key can be the secret.** Undeclared keys
+  are dropped entirely — key *and* value — because Dolibarr's session cookie is
+  named `DOLSESSID_<per-install hash>`, so logging "names only" still leaks an
+  install fingerprint. Nothing is hashed: a digest of a low-entropy field is
+  brute-forceable back to the value.
+  (`spikes/spike-2-live-session-handoff.md` §7)
+
+The rest, as pointers into REPORT.md: the resolver **refuses rather than
+guesses** and refusals are **triaged** — ambiguity escalates to a person, absence
+fails as drift (§2); **watchers run after every action, before postconditions**,
+so a known business outcome is not reported as "expected X, observed Y" (§2);
+**ownership is a state machine with no `HUMAN_IDLE → AUTOMATION` edge** (§5);
+**business meaning is declared, never inferred** — an `extract` that finds nothing
+never invents an outcome (§2); and **`retry` requires `idempotent: true`** (§2).
 
 ## A note on what the runs cost, and what they left behind
 
