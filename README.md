@@ -269,6 +269,7 @@ src/adapters/
 tools/                 discover.ts · replay.ts · human.ts ·
                        validate-fixtures.ts · verify-claims.ts · paths.ts
 config/                allowlist.json — deployment config, not artifact content
+profiles/              dolibarr.json — product-level watchers the compiler injects
 fixtures/              hand-authored JSON, kept as evidence for a finding
 test/                  vitest; fakes in test/fakes/
 ```
