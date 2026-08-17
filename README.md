@@ -10,7 +10,7 @@ Built and run against a live **Dolibarr 23.0.3**.
 ## Reading order
 
 1. **This file** — what it is, how to run it, in that order.
-2. **`REPORT.md`** — the design argument. ~1,870 words, seven headings.
+2. **`REPORT.md`** — the design argument. 2,258 words, seven headings.
 3. **`REQUIREMENTS.md`** — scope status, requirement by requirement, with the
    evidence path for each.
 4. Everything else is supporting evidence: `/evidence/` (what the runs produced),
@@ -20,10 +20,14 @@ Built and run against a live **Dolibarr 23.0.3**.
 ## Discovery pays once. Replay pays nothing.
 
 That is the thesis, and it is checkable in one line: **replay needs no
-`ANTHROPIC_API_KEY`.** Not by convention — `.dependency-cruiser.cjs` forbids
-`src/domain/replay/**` from importing the Planner port, so the replay path cannot
-reach a model and `npm run lint` fails if that ever changes. `tools/replay.ts`
-additionally deletes `ANTHROPIC_API_KEY` from its own process before it starts.
+`ANTHROPIC_API_KEY`.** Two guarantees, at different layers, and they are worth
+keeping apart. **Structural:** `.dependency-cruiser.cjs` forbids
+`src/domain/replay/**` from importing the Planner port, so the *domain* replay
+path cannot reach a model and `npm run lint` fails if that ever changes. That rule
+is scoped to the domain — it says nothing about `tools/`. **Runtime:** the
+`tools/replay.ts` entry point deletes `ANTHROPIC_API_KEY` from its own process
+before it starts, and throws if the delete does not take. The build rule proves
+what the source says; the deletion proves what this process did.
 
 Measured: discovery cost **$0.72** and **$0.68** per capability (9 and 10 model
 requests). Replay's recorded cost is $0.00, and it is a structural zero rather
@@ -75,7 +79,7 @@ Then the Node side:
 ```bash
 npm install
 npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
-npm run check     # lint + typecheck + 336 tests — no browser, no network, no API key
+npm run check     # lint + typecheck + 340 tests — no browser, no network, no API key
 ```
 
 `npm install` fetches the Playwright *package* but not the browser binaries, so
@@ -242,6 +246,7 @@ src/domain/
   chokepoint.ts        the ONE guard: ownership + allowlist + policy
   schema.zod.ts        zod mirror + compile-time drift guard
   integrity.ts         consistency rules the shape cannot express
+  inputs.ts            caller inputs validated against contract.inputs
   ports.ts             Surface, Store, Operator, Evidence   (types only)
   ports.discovery.ts   Planner                              (types only, isolated)
   ownership.ts         session ownership state machine
@@ -249,6 +254,8 @@ src/domain/
   resolver.ts          scored multi-signal target resolution
   assertions.ts        assertion evaluation (pass | fail | inconclusive)
   policy.ts            risk/approval → may this replay unattended
+  profile.ts           per-app profile: family weights, watchers, version
+  cost.ts              token accounting and the rate table
   replay/executor.ts   the replay loop
   discovery/runner.ts  the observe -> decide -> act loop
   compile/             transcript -> Capability, with its reasoning
@@ -256,8 +263,11 @@ src/adapters/
   playwright/          Surface, Evidence, fault proxy — the only place
                        permitted to import playwright
   anthropic/           the Planner. Reachable from discovery ONLY.
+  planner/             ScriptedPlanner — what step 3 above runs on
   operator/            file-based control transfer
-tools/                 discover.ts · replay.ts · human.ts · validate-fixtures.ts
+  fs/                  FsStore: the Store port over the filesystem
+tools/                 discover.ts · replay.ts · human.ts ·
+                       validate-fixtures.ts · verify-claims.ts · paths.ts
 config/                allowlist.json — deployment config, not artifact content
 fixtures/              hand-authored JSON, kept as evidence for a finding
 test/                  vitest; fakes in test/fakes/
@@ -285,8 +295,27 @@ because it happens before any capability is in play and is not an action the
 agent chose. That is the honest boundary — the guard governs what the automation
 *decides to do*, not the act of having a session at all.
 
-All were verified by deliberately breaking them and confirming exit code 1; see
-NOTES.md §5.
+**And the guard is narrower than "passes one guard" sounds.** Host and route are
+checked only for `navigate`; the other five action kinds clear on action kind
+alone. So a `click` on a link that leaves the permitted host or route is *not*
+caught — and the FAILURE arm in the demo above is a refused `navigate`, which is
+the easy case. On an application that is mostly links, that is the gap that
+matters. The fix is to re-check the URL after any action that can navigate and
+refuse on arrival rather than only on intent; it needs a post-action hook the
+chokepoint does not have. REPORT.md §6.
+
+**Rules 1 and 2 were verified by deliberately breaking them** and confirming
+`npm run lint` exits 1, then restoring green — three dependency-cruiser rules in
+all (`domain-no-node-builtins`, `domain-no-npm-except-zod`,
+`replay-cannot-reach-planner`), listed in NOTES.md §5.
+
+**Rules 3 and 4 are not build rules, and "exit code 1" is the wrong evidence for
+them.** Rule 3 is a `tsc` assertion: `schema.zod.ts` ends in mutual-assignability
+checks, so drift fails `npm run typecheck`, not `npm run lint`. Rule 4 is a
+runtime guard with unit tests — `test/ownership.test.ts` and `test/policy.test.ts`
+assert each refusal decision, and `test/executor.test.ts`, `test/discovery.test.ts`
+and `test/allowlist.test.ts` assert that a refused action never reached the
+surface.
 
 ## Design decisions worth knowing
 

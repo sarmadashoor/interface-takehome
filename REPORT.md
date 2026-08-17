@@ -2,7 +2,7 @@
 
 Capability discovery and deterministic replay for legacy web apps, run against a
 live Dolibarr 23.0.3. Two capabilities discovered by an LLM driving a real
-browser, compiled to reviewable artifacts, replayed five times with no model in
+browser, compiled to reviewable artifacts, replayed six times with no model in
 the loop. Scope: `REQUIREMENTS.md`. Measurements: `spikes/`.
 
 ---
@@ -50,7 +50,8 @@ never told about — to make the *application* render less so our truncation wou
 stop cutting off the form. **When a capable agent routes around your abstraction,
 the abstraction is the bug.** Chrome exclusion plus deterministic ranking cut
 planner output **471 → 122 tokens/request** and turned 12 steps of thrashing into
-7 and `goal_met`.
+8 and `goal_met` — the count in the shipped transcript, which is the one a
+reviewer can check.
 
 ---
 
@@ -134,7 +135,10 @@ first term is what a different surface replaces.
 
 The weights are measured (`spikes/`). **0 of ~400 interactive elements carried a
 generated identifier**, so a `dom_id` present was hand-written by a developer:
-intent, not heuristic, and why it sits at 1.0. Accessible names were present on
+intent, not heuristic, and why it sits at 1.0. Generated ids *do* exist on these
+pages — `ui-id-2` from jQuery UI, select2's `select2-socid-container` — and the
+spike excludes them as elements you would never target; the measurement is of
+targetable elements, not of the page. Accessible names were present on
 **~32%** of real nodes and **~90% of those ambiguous** on a list page, so
 `ax_role_name` sits at 0.35.
 
@@ -213,9 +217,10 @@ allowlist over keys, protecting what we *keep*. Outbound cannot be — blinding 
 planner defeats the purpose — so there a rendered string is content unless proven
 schema.
 
-**All seven leaks in this project were found by grepping output. None by design.**
-That is the guardrail model's limit, not a success: the rules were right once
-written, but a new code path arrives without them and nothing structural notices.
+**Every leak in this project — nine — was found by grepping output. None by
+design.** That is the guardrail model's limit, not a success: the rules were right
+once written, but a new code path arrives without them and nothing structural
+notices.
 An allowlist over *keys* cannot say which *paths* have been through it. Worst
 instance — the test proving we never leak an install fingerprint was itself
 carrying a real `DOLSESSID_<per-install hash>`, pasted from a spike capture
@@ -260,6 +265,12 @@ and tested and appear in no compiled artifact. `coerce()`'s numeric path is ~50
 lines that every shipped extract returns before reaching, because all four
 outputs are `coerce: "string"`. Written for flows this pair does not contain,
 and named here because the alternative is a reader finding it unaided.
+
+**The prose is now checked like the code.** Six self-counts drifted across three
+commits — none of them a measurement, all of them things the repo can compute
+about itself — so `npm run verify-claims` recomputes them and fails the build on a
+mismatch, the same move `.dependency-cruiser.cjs` already made for the
+architecture rules.
 
 **Not built:** the overlay applier, a desktop adapter, a real operator console.
 **Next:** a `minConfidence` relative to each target's achievable maximum (§4);

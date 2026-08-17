@@ -8,7 +8,12 @@ against, and that job is done.
 discovery runs against live Dolibarr (`npx tsx tools/discover.ts`).
 
 They are kept because they are the evidence for a finding, not because they are
-correct. Validated against the live app they resolved **6 of 27 targets**; the
+correct. Validated against the live app on a freshly seeded database they resolve
+**3 of 27 targets**. This section said "6 of 27" until NOTES.md §20.3 corrected
+it: the number is run-dependent, because the tool navigates to the `.first()`
+invoice link and a validated invoice's card carries a different element set than a
+draft's. The finding survives the variance and is the point — most hand-authored
+targets do not resolve. The
 compiled artifacts in `store/` resolve by construction, because every signal in
 them was observed rather than imagined. Specific fictions these files contain,
 each corrected by discovery:

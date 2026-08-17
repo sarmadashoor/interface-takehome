@@ -12,7 +12,8 @@
     "lint:graph": "depcruise src --config .dependency-cruiser.cjs --output-type dot",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.adapters.json",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run verify-claims",
+    "verify-claims": "tsx tools/verify-claims.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",

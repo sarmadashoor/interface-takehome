@@ -151,7 +151,7 @@ match the ones with implementations behind them.
 
 | sub-requirement | where | grounding |
 |---|---|---|
-| Surface abstraction — web → legacy web / desktop | REPORT §4 | `Surface` is six methods over opaque handles; the domain never sees a CSS selector, an XPath or an AX node id |
+| Surface abstraction — web → legacy web / desktop | REPORT §4 | `Surface` is three methods (`perceive`, `act`, `waitFor`) plus a readonly profile, all over opaque handles; the domain never sees a CSS selector, an XPath or an AX node id |
 | **The seam** between perceive/act and the recorded flow | REPORT §4 | adapter-declared `familyWeights` × resolver-applied `STABILITY_WEIGHT`. A desktop adapter changes only the first term. `src/adapters/playwright/weights.ts`, `src/domain/resolver.ts`, `test/weighting.test.ts` |
 | …grounded in measurement rather than assertion | REPORT §4 | 0 of ~400 interactive elements carried a generated identifier; AX names present on ~32% of real nodes and ~90% of those ambiguous on a list page. **Every extract target the model independently chose resolved on `label_proximity`, with the AX tree contributing nothing** — the compiler re-derived the spike's conclusion from live evidence |
 | Multi-tenant reuse without re-recording | REPORT §4 | `overlay/v1`, patches keyed on `signalId`; the shipped Dolibarr-21 overlay swaps `search_nom` → `sall`. Applier **not built** — stated |
@@ -238,7 +238,7 @@ Not requirements — standing facts a row can rely on without re-verifying.
 
 | | |
 |---|---|
-| `npm run check` | 0 dependency violations (63 modules / 231 deps), typecheck clean on both projects, **336 tests** |
+| `npm run check` | 0 dependency violations (66 modules / 235 deps), typecheck clean on both projects, **340 tests** |
 | Architecture guards | verified by deliberately breaking each and confirming exit code 1 — NOTES.md §5 |
 | Version control | tree clean, **no remote** |
 | Credentials | none in the tree; swept pre-commit — NOTES.md §16 |
