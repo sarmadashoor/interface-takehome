@@ -2,6 +2,10 @@ node_modules/
 dist/
 *.log
 
+# macOS finder metadata. Not secret, just noise that follows any directory
+# opened in Finder — and it turned up untracked on the submission pass.
+.DS_Store
+
 # Credentials. Nothing in this repo reads a .env — the tools take
 # DOLIBARR_USER / DOLIBARR_PASS and ANTHROPIC_API_KEY from the environment, and
 # the key lives in ~/.anthropic-env (mode 600) outside the tree. These patterns

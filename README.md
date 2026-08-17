@@ -153,6 +153,14 @@ held the session. The ESCALATED run above is `evidence/replay/replay-f-escalated
 — the same fault with nobody to answer it, ending `HUMAN_IDLE` rather than
 resuming.
 
+**`demo-handoff.mov`** (repo root, 16s) is that handoff on video, because it is
+the one claim a log cannot quite carry: the session expires mid-run, the
+`session_expired` watcher raises an intervention, a **second process logs into the
+same live browser session** the automation was holding, hands control back through
+the sentinel file, and the run resumes the step it stopped on and finishes
+SUCCESS. Both terminals are on screen throughout — the run on the left, the human
+on the right.
+
 ### 3. Scripted discovery — free, no API key
 
 Exercises the whole discover → compile → artifact pipeline with a deterministic
