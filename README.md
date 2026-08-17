@@ -79,7 +79,7 @@ Then the Node side:
 ```bash
 npm install
 npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
-npm run check     # lint + typecheck + 340 tests — no browser, no network, no API key
+npm run check     # lint + typecheck + 374 tests — no browser, no network, no API key
 ```
 
 `npm install` fetches the Playwright *package* but not the browser binaries, so

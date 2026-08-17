@@ -108,7 +108,22 @@ export class PlaywrightSurface implements Surface {
         if (rec.url !== undefined) action.url = rec.url;
         // FIELD IDENTIFIERS ONLY — never a value.
         if (rec.target?.name !== undefined) action.fieldName = rec.target.name;
-        const descriptor = rec.target?.label ?? rec.target?.text ?? rec.target?.path;
+        // `label` IS NOT USED, and used to be the FIRST choice here.
+        //
+        // capture.ts's labelFor() falls back to the enclosing row's first cell
+        // when there is no label[for] and no aria-label — and on a list row that
+        // first cell is the record. redaction.ts names this exact hazard where
+        // the evidence EVENT is built ("deliberately not descriptors: a
+        // descriptor falls back to the element's own text, and on a list row
+        // that text is the record"); the event obeyed it and this mapping, which
+        // feeds the human-actions FILE, did not.
+        //
+        // Latent rather than realised — every descriptor in the committed
+        // evidence is a CSS path, an element id, or a button label — but the
+        // preference order was one list-row click away from writing a customer
+        // name to disk. `text` is kept: it is only ever read for <a>, <button>
+        // and submit inputs, where it is the control's caption and is schema.
+        const descriptor = rec.target?.text ?? rec.target?.path;
         if (descriptor !== undefined) action.descriptor = descriptor;
         opts.onHumanAction(action);
       } catch {

@@ -2328,3 +2328,82 @@ The write capability was deliberately **not** run 20 times — that would be 20 
 invoices to prove what the read-only flow proves. It ran **once**, as the ablation
 baseline, adding exactly **1** draft invoice, counted in the database before and
 after rather than estimated.
+
+---
+
+## 23. Second code audit: what was fixed, and the one thing filed
+
+An audit of every module the first one did not cover. Six findings, five fixed;
+this section is the sixth, filed rather than fixed, with the reasoning.
+
+### 23.1 The outbound URL — the leak that inverted its own argument
+
+`redactObservationForPlanner` returned `observation.url` verbatim, so the payload
+leaving for a third-party API carried
+`CURRENT PAGE: /societe/card.php?socid=32&save_lastsearch_values=1`, and the
+history block carried every record id the run had touched, accumulating per step.
+
+`redactUrl` — written for exactly this, and argued at length in its own docblock
+("a parameter value is CONTENT. Always") — was applied to every path that WRITES
+a URL to disk and to none that SENDS one. So the same value in the same run was
+`[redacted-record-id]` in the local evidence file and verbatim in the request.
+That is the asymmetry from §11.1 inverted: the copy that stays here was
+protected, the copy that leaves was not.
+
+**Ninth leak, and the count is what matters.** Every one so far was found by
+grepping output. This one was found by *building the payload and reading it* —
+which is what §11.1 said the tests did, and what they did only for the elements.
+`test/outbound.test.ts` asserted `toContain("socid")` to prove the `dom_id`
+survives redaction; the fixture page had no query string at all, so the URL could
+not have been caught, and the assertion would have passed even if it were. A
+substring assertion over a serialised payload cannot say WHERE the substring came
+from. There is now an assertion on `safe.url` itself, one on the history block,
+and a backstop that fails if `<param>=<digits>` appears anywhere in the payload.
+
+### 23.2 The guard that threw instead of refusing
+
+The allowlist was loaded with `JSON.parse(...) as ActionAllowlist`. A typo'd
+field left it `undefined`, and `checkAllowlist` threw
+`TypeError: Cannot read properties of undefined (reading 'includes')` from inside
+itself, after the browser had launched. Not a `Refusal`, so the executor's catch
+did not handle it: no result arm, no `run_finished`, no diagnostics.
+
+"Closed by default: an empty list permits nothing" was true of an empty list and
+silent about a missing one. `validateAllowlist` now refuses before launch and
+names the field, including a "did you mean" for the typo that caused it.
+
+### 23.3 Filed, not fixed: `human-actions.jsonl` is not scoped to the human
+
+`FileOperator.observeHumanAction` appends on every captured event from context
+creation, ungated by ownership. So a plain SUCCESS run with no intervention still
+writes the file, and in a run that does escalate the file holds the automation's
+own login alongside the human's actions. Measured: `evidence/handoff/` holds 77
+entries of which 17 predate the intervention; `replay-f-escalated/handoff/` holds
+17, all of them pre-intervention, in a run where no human ever acted.
+
+The in-memory list returned by `awaitHandback` **is** correctly scoped — reset in
+`raiseIntervention` — so the evidence EVENT (`humanActionCount`) is right. Only
+the file of the same name is not.
+
+**Why filed.** It is a labelling and scoping defect, not a leak: the file carries
+field names and descriptors, never values, and that is asserted by a test. Fixing
+it changes the shape of committed evidence — `evidence/handoff/` and
+`replay-f-escalated/handoff/` would both have to be regenerated to match the code
+that produced them, which is the trap §20 already caught once. It would also
+falsify the MANIFEST §3b note that currently explains the 17 entries to a
+reviewer, and that note is doing useful work: it shows the `isTrusted` finding
+from spike-handoff §5 in the evidence rather than in a spike, since the capture
+stream demonstrably cannot tell automation from a human.
+
+The right fix is to record the ownership state on each captured action rather
+than to drop the pre-intervention ones — a reader could then filter, and the
+evidence would gain a fact instead of losing one. That is a schema change to
+`HumanAction` and belongs with the v2 work, not in a fix pass.
+
+What WAS fixed here is the half that is a real hazard: `PlaywrightSurface`
+preferred `label` for the descriptor, and `capture.ts`'s `labelFor` falls back to
+the enclosing row's first cell — the record, on a list row. `redaction.ts` names
+that exact hazard where the evidence event is built; the event obeyed it and this
+mapping did not. Latent rather than realised — every descriptor in the committed
+evidence is a CSS path, an element id, or a button caption — and verified
+unchanged after the fix, byte for byte, against a fresh handoff run.

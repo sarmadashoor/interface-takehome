@@ -64,8 +64,43 @@ export function pathMatches(url: string, pattern: string): boolean {
   return pathPatternToRegExp(pattern).test(url);
 }
 
+/** Same guard as `safeRegExp`, for the path pattern language. The escaping in
+ *  `pathPatternToRegExp` makes a throw unlikely rather than impossible, and
+ *  "unlikely" is not the standard the rest of this file holds to. */
+function safePathMatches(url: string, pattern: string): boolean | { error: string } {
+  try {
+    return pathPatternToRegExp(pattern).test(url);
+  } catch (e) {
+    return { error: `path pattern ${JSON.stringify(pattern)} did not compile: ${String((e as Error).message)}` };
+  }
+}
+
 function describeTarget(t: Target): string {
   return `${t.description} (minConfidence ${t.minConfidence}, ${t.resolution})`;
+}
+
+/**
+ * Compile a pattern without throwing.
+ *
+ * `new RegExp` on an artifact-supplied string threw a SyntaxError straight out
+ * of `evaluateAssertion`, through `evaluateAll`, and out of the executor — whose
+ * catch handles `Refusal` and nothing else. A malformed pattern therefore
+ * crashed the run: no ReplayResult, no `run_finished`, no diagnostics.
+ * `integrity.ts` now rejects uncompilable patterns at authoring time, but replay
+ * only WARNS on integrity errors by design — replaying a known-bad artifact and
+ * watching it fail is the evidence a reviewer wants — so the evaluation path has
+ * to hold its own.
+ *
+ * A bad pattern is an ARTIFACT defect, so it fails rather than escalating: an
+ * operator handed the session cannot fix a regular expression, which is the same
+ * argument `dispositionOf` makes about drift.
+ */
+function safeRegExp(pattern: string): RegExp | { error: string } {
+  try {
+    return new RegExp(pattern);
+  } catch (e) {
+    return { error: `pattern ${JSON.stringify(pattern)} is not a valid regular expression: ${String((e as Error).message)}` };
+  }
 }
 
 function refusalObserved(r: Extract<Resolution, { ok: false }>): string {
@@ -79,7 +114,14 @@ export function evaluateAssertion(
 ): AssertionEvaluation {
   switch (assertion.kind) {
     case "path_matches": {
-      const ok = pathMatches(observation.url, assertion.pattern);
+      const ok = safePathMatches(observation.url, assertion.pattern);
+      if (typeof ok !== "boolean") {
+        return {
+          verdict: "fail",
+          expected: `path matches ${assertion.pattern}`,
+          observed: ok.error,
+        };
+      }
       return {
         verdict: ok ? "pass" : "fail",
         expected: `path matches ${assertion.pattern}`,
@@ -164,7 +206,16 @@ export function evaluateAssertion(
           disposition: "ambiguity",
         };
       }
-      const ok = new RegExp(assertion.pattern).test(text);
+      const re = safeRegExp(assertion.pattern);
+      if ("error" in re) {
+        return {
+          verdict: "fail",
+          expected: `text ~ /${assertion.pattern}/ at ${describeTarget(assertion.target)}`,
+          observed: re.error,
+          resolution: r,
+        };
+      }
+      const ok = re.test(text);
       return {
         verdict: ok ? "pass" : "fail",
         expected: `text ~ /${assertion.pattern}/ at ${describeTarget(assertion.target)}`,

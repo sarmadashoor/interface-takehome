@@ -31,7 +31,10 @@ const goal: PlannerGoal = { capabilityId: "c", description: "look up a customer"
  *  page title. */
 const page = () =>
   obs(
-    "/societe/list.php",
+    // A URL CARRYING A RECORD ID. It used to be "/societe/list.php" — no query
+    // at all — which is why every assertion in this file passed while the raw
+    // `?socid=32` was going out in the payload.
+    "http://localhost:8080/societe/card.php?socid=32&save_lastsearch_values=1",
     [
       // leak class 2: the "label" is the row's own name, not a field label
       el("row-ours", [sv({ family: "label_proximity", labelText: " aaa" }), sv({ family: "structural_path", path: "tr.oddeven:nth-of-type(3) > a" })], " aaa"),
@@ -114,8 +117,18 @@ describe("a restricted value cannot reach an outbound payload", () => {
 
 describe("what the planner CAN still see", () => {
   it("keeps server-authored identifiers, which are schema not content", () => {
+    // ASSERTED ON THE SIGNAL, NOT ON THE WHOLE BODY. `toContain("socid")`
+    // against the serialised payload was the assertion that let the URL leak
+    // through: the string "socid" appears in a redacted URL's parameter NAME
+    // just as happily as in the dom_id it was meant to be checking, so the test
+    // passed either way. A substring assertion over the whole payload cannot
+    // tell you WHERE the substring came from.
+    const safe = redactObservationForPlanner(page(), policy);
+    const combo = safe.elements.find((e) => e.handle === "combo")!;
+    expect(combo.signals).toContainEqual({ family: "dom_id", value: "socid" });
+    const submit = safe.elements.find((e) => e.handle === "submit")!;
+    expect(submit.signals).toContainEqual({ family: "dom_name", value: "button_search_x" });
     const body = payload();
-    expect(body).toContain("socid");
     expect(body).toContain("button_search_x");
     expect(body).toContain("tr.oddeven");
   });
@@ -182,5 +195,65 @@ describe("cost accounting", () => {
 
   it("marks the rate table as point-in-time", () => {
     expect(priceUsage("claude-opus-5", ZERO_USAGE).rateTableCapturedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+/* ================================================================== */
+
+/**
+ * THE LEAK THIS FILE MISSED.
+ *
+ * `redactUrl` was applied to every path that WRITES a URL to disk and to none
+ * that SENDS one, so a record id was `[redacted-record-id]` in the local
+ * evidence file and verbatim in the payload leaving for a third-party API. The
+ * tests above all passed because the fixture page had no query string.
+ */
+describe("the URL is content too, and it leaves the building", () => {
+  const recordUrl = "http://localhost:8080/societe/card.php?socid=32&save_lastsearch_values=1";
+
+  it("redacts query VALUES in the current page URL, keeping path and parameter names", () => {
+    const safe = redactObservationForPlanner(page(), policy);
+    expect(safe.url).toBe(
+      "http://localhost:8080/societe/card.php?socid=[redacted-record-id]&save_lastsearch_values=[redacted-record-id]",
+    );
+    // The reader still learns which screen and which shape of request it was.
+    expect(safe.url).toContain("/societe/card.php");
+    expect(safe.url).toContain("socid=");
+  });
+
+  it("redacts the HISTORY urls, which accumulate every id the run has touched", () => {
+    const planner = new AnthropicPlanner({ apiKey: "not-used-no-network", outbound: policy });
+    const req = planner.buildRequest(goal, page(), [
+      { action: { kind: "navigate", path: "/societe/list.php" }, observedUrl: recordUrl, ok: true, rationale: "r" },
+      { action: { kind: "click" }, handle: "row", observedUrl: "http://localhost:8080/compta/facture/card.php?facid=472", ok: true, rationale: "r" },
+    ]);
+    const body = JSON.stringify(req);
+    expect(body).not.toContain("socid=32");
+    expect(body).not.toContain("facid=472");
+    expect(body).toContain("[redacted-record-id]");
+  });
+
+  /**
+   * The backstop. Every assertion above names a field; this one names none, and
+   * fails if a record id turns up ANYWHERE in the payload — a new prompt line,
+   * a new field, a future addition that forgets the rule.
+   */
+  it("no raw record id appears anywhere in the built payload", () => {
+    const planner = new AnthropicPlanner({ apiKey: "not-used-no-network", outbound: policy });
+    const body = JSON.stringify(
+      planner.buildRequest(goal, page(), [
+        { action: { kind: "navigate", path: "/x" }, observedUrl: recordUrl, ok: true, rationale: "r" },
+      ]),
+    );
+    // `<param>=<digits>` is the shape of every record identity this app emits.
+    const rawIds = body.match(/(?:socid|facid|id|rowid)=\d+/g) ?? [];
+    expect(rawIds).toEqual([]);
+  });
+
+  it("an unparseable URL is redacted conservatively rather than passed through", () => {
+    const weird = obs("/societe/card.php?socid=32", [], "t");
+    expect(redactObservationForPlanner(weird, policy).url).toBe(
+      "/societe/card.php?socid=[redacted-record-id]",
+    );
   });
 });

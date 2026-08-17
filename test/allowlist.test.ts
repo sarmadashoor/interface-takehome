@@ -6,6 +6,7 @@
  * other because it points at a record from a different run.
  */
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   checkAllowlist,
   checkDispatchAllowed,
@@ -13,6 +14,7 @@ import {
   resolveNavigation,
   type ActionAllowlist,
   type DispatchContext,
+  validateAllowlist,
 } from "../src/domain/chokepoint";
 import { compileFlow } from "../src/domain/compile/compileFlow";
 import { resolveTarget, STABILITY_WEIGHT } from "../src/domain/resolver";
@@ -486,5 +488,90 @@ describe("a truncated observation is not drift", () => {
     const { r, evidence } = await run(new FakeSurface([filtered()]));
     if (r.status === "failure") expect(r.observed).not.toMatch(/TRUNCATED/);
     expect(evidence.events.map((e) => e.event.kind)).not.toContain("window_suspect");
+  });
+});
+
+/**
+ * The allowlist arrived through `JSON.parse(...) as ActionAllowlist` — an
+ * unchecked cast on the one input that decides what automation may touch. A
+ * typo'd field left it `undefined` and `checkAllowlist` threw a TypeError from
+ * inside the guard, mid-run, which is not a `Refusal` and so escaped the
+ * executor's catch entirely: no result, no evidence, a stack trace.
+ */
+describe("validateAllowlist — a malformed config is a refusal, never a TypeError", () => {
+  const good = { hosts: ["localhost:8080"], routePrefixes: ["/societe/"], actionKinds: ["navigate", "click"] };
+
+  it("accepts a well-formed allowlist", () => {
+    const r = validateAllowlist(good);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.allowlist.hosts).toEqual(["localhost:8080"]);
+  });
+
+  it("accepts the shipped config files", () => {
+    for (const p of ["config/allowlist.json", "config/allowlist-restricted.json"]) {
+      const r = validateAllowlist(JSON.parse(readFileSync(p, "utf8")));
+      expect(r.ok, `${p} should validate`).toBe(true);
+    }
+  });
+
+  it("permits nothing when every list is empty — closed by default", () => {
+    const r = validateAllowlist({ hosts: [], routePrefixes: [], actionKinds: [] });
+    expect(r.ok).toBe(true);
+  });
+
+  // The two shapes that actually crashed, from the audit.
+  it("rejects a typo'd routePrefixes and names the field", () => {
+    const r = validateAllowlist({ ...good, routePrefixes: undefined, routePrefix: ["/societe/"] });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.problems.map((p) => p.path)).toContain("routePrefixes");
+    expect(r.problems.find((p) => p.path === "routePrefix")!.message).toMatch(/did you mean "routePrefixes"/);
+  });
+
+  it("rejects a typo'd actionKinds — the shape that reached checkAllowlist", () => {
+    const r = validateAllowlist({ hosts: good.hosts, routePrefixes: good.routePrefixes, actionKind: ["navigate"] });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.problems.map((p) => p.path)).toContain("actionKinds");
+  });
+
+  it("says an absent field is not an empty one", () => {
+    const r = validateAllowlist({ hosts: [], routePrefixes: [] });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.problems[0]!.message).toMatch(/absent field is not an empty one/);
+  });
+
+  it("rejects an action kind that is not one", () => {
+    const r = validateAllowlist({ ...good, actionKinds: ["navigate", "teleport"] });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.problems[0]!.message).toMatch(/is not an action kind/);
+  });
+
+  it("rejects wrong types and non-objects rather than coercing", () => {
+    expect(validateAllowlist({ ...good, hosts: "localhost:8080" }).ok).toBe(false);
+    expect(validateAllowlist({ ...good, hosts: [8080] }).ok).toBe(false);
+    expect(validateAllowlist(null).ok).toBe(false);
+    expect(validateAllowlist([]).ok).toBe(false);
+  });
+
+  /** The end-to-end property: whatever validate accepts, the guard cannot throw on. */
+  it("anything it accepts, checkAllowlist can evaluate without throwing", () => {
+    const r = validateAllowlist({ hosts: [], routePrefixes: [], actionKinds: [] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(() =>
+      checkDispatchAllowed({
+        ownership: "AUTOMATION",
+        risk: "read",
+        approval: "draft",
+        mode: "unattended",
+        allowlist: r.allowlist,
+        action: { kind: "navigate", path: "/x" },
+        origin: "http://localhost:8080",
+      }),
+    ).not.toThrow();
   });
 });

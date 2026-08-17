@@ -365,7 +365,20 @@ export function redactObservationForPlanner(
   policy: OutboundPolicy,
 ): Observation {
   return {
-    url: observation.url,
+    // THE URL IS REDACTED HERE TOO, and it was not.
+    //
+    // `redactUrl` above exists because a query VALUE is content — `socid=32` is
+    // a primary key. It was applied to every path that WRITES the URL to disk
+    // (transcript, perception report, human actions) and never to the one path
+    // that SENDS it. So the same value in the same run was `[redacted-record-id]`
+    // in the local evidence file and verbatim in the payload leaving for a
+    // third-party API — the asymmetry inverted, since the evidence is the copy
+    // that stays here.
+    //
+    // The audit that found it built the real payload and read the prompt back:
+    // `CURRENT PAGE: .../card.php?socid=32&save_lastsearch_values=1`. The title
+    // and the elements beside it were correctly blinded.
+    url: redactUrl(observation.url),
     title: redactRendered(observation.title, policy) ?? REDACTED_RENDERED,
     capturedAt: observation.capturedAt,
     elements: observation.elements.map((el) => redactElementForPlanner(el, policy)),

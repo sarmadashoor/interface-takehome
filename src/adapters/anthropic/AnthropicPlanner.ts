@@ -22,6 +22,7 @@ import { PlannerTruncatedError } from "../../domain/ports.discovery";
 import { PROPOSAL_JSON_SCHEMA, parseProposal } from "../../domain/discovery/proposal.zod";
 import {
   redactObservationForPlanner,
+  redactUrl,
   type OutboundPolicy,
 } from "../../domain/redaction";
 import type { PlannerUsage } from "../../domain/cost";
@@ -145,7 +146,12 @@ export class AnthropicPlanner implements Planner {
       history.length === 0
         ? "(none — this is the first action)"
         : history
-            .map((h, i) => `${i}. ${h.action.kind}${h.handle ? ` @${h.handle}` : ""} -> ${h.observedUrl} ${h.ok ? "ok" : "FAILED"} :: ${h.rationale}`)
+            // The history URLs need the same treatment as the current one, and
+            // are worse if missed: they ACCUMULATE, so by step 8 the payload
+            // carried every record id the run had touched. `observedUrl` comes
+            // straight off the raw observation (runner.ts), so it arrives here
+            // unredacted.
+            .map((h, i) => `${i}. ${h.action.kind}${h.handle ? ` @${h.handle}` : ""} -> ${redactUrl(h.observedUrl)} ${h.ok ? "ok" : "FAILED"} :: ${h.rationale}`)
             .join("\n"),
       ``,
       `CURRENT PAGE: ${safe.url}`,

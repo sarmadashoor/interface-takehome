@@ -34,7 +34,7 @@ import { defaultHandoffDir } from "./paths";
 import { executeReplay } from "../src/domain/replay/executor";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { formatInputProblems, validateInputs } from "../src/domain/inputs";
-import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
+import { checkDispatchAllowed, validateAllowlist, type ActionAllowlist } from "../src/domain/chokepoint";
 import type { Capability, ReplayResult, SignalFamily } from "../src/domain/schema";
 import type { Surface } from "../src/domain/ports";
 
@@ -192,7 +192,20 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const integrity = assertNoModelAccess();
 
-  const allowlist = JSON.parse(readFileSync(args.allowlistPath, "utf8")) as ActionAllowlist;
+  // VALIDATED, not cast. This is the input that decides what automation may
+  // touch; an unchecked cast made a typo'd field a TypeError thrown from inside
+  // checkAllowlist mid-run, which the executor's catch does not handle.
+  const allowlistParsed = validateAllowlist(JSON.parse(readFileSync(args.allowlistPath, "utf8")));
+  if (!allowlistParsed.ok) {
+    console.error(`\nREFUSED before launching: ${args.allowlistPath} is not a usable allowlist\n`);
+    for (const p of allowlistParsed.problems) console.error(`  ${p.path}: ${p.message}`);
+    console.error(
+      `\nAn allowlist needs all three fields. To permit nothing, give them empty arrays:\n` +
+        `  { "hosts": [], "routePrefixes": [], "actionKinds": [] }`,
+    );
+    process.exit(2);
+  }
+  const allowlist: ActionAllowlist = allowlistParsed.allowlist;
 
   // Through the Store PORT, not readFileSync against a path built here. The
   // port existed and nothing implemented it, which made the boundary in

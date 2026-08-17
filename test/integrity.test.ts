@@ -225,3 +225,74 @@ describe("overlay patch gaps the schema cannot express", () => {
     ).toBe(true);
   });
 });
+
+/**
+ * Rules added after the second code audit. Each closes a way an artifact could
+ * pass zod, pass integrity, and then either succeed vacuously or crash the
+ * executor — the two outcomes a checker exists to prevent.
+ */
+describe("an empty checkpoint cannot pass vacuously", () => {
+  const codes = (c: Capability) => checkCapabilityIntegrity(c).map((f) => f.code);
+
+  it("rejects checkpoint: [] as an ERROR", () => {
+    const c = { ...load(getCustomerSummary), checkpoint: [] };
+    expect(codes(c)).toContain("EMPTY_CHECKPOINT");
+    expect(errorsOnly(checkCapabilityIntegrity(c)).map((f) => f.code)).toContain("EMPTY_CHECKPOINT");
+  });
+
+  it("is quiet when the checkpoint asserts something", () => {
+    expect(codes(load(getCustomerSummary))).not.toContain("EMPTY_CHECKPOINT");
+  });
+
+  it("warns on a step whose postcondition asserts nothing", () => {
+    const base = load(getCustomerSummary);
+    const c = { ...base, steps: base.steps.map((s, i) => (i === 0 ? { ...s, postcondition: [] } : s)) };
+    expect(codes(c)).toContain("EMPTY_POSTCONDITION");
+  });
+});
+
+describe("an assertion pattern that would throw at replay time", () => {
+  const codes = (c: Capability) => checkCapabilityIntegrity(c).map((f) => f.code);
+
+  it("rejects an uncompilable text_matches pattern in a checkpoint", () => {
+    const base = load(getCustomerSummary);
+    const c: Capability = {
+      ...base,
+      checkpoint: [
+        ...base.checkpoint,
+        { kind: "text_matches", target: base.steps.find((s) => s.target)!.target!, pattern: "([" },
+      ],
+    };
+    expect(codes(c)).toContain("INVALID_ASSERTION_PATTERN");
+  });
+
+  it("rejects one in a watcher detector, where the app profile puts them", () => {
+    const base = load(getCustomerSummary);
+    const w = base.watchers.find((x) => x.detect.kind === "text_matches");
+    if (w === undefined) return; // fixture has none; nothing to assert
+    const c: Capability = {
+      ...base,
+      watchers: base.watchers.map((x) => (x === w ? { ...x, detect: { ...x.detect, pattern: "(" } as typeof x.detect } : x)),
+    };
+    expect(codes(c)).toContain("INVALID_ASSERTION_PATTERN");
+  });
+
+  it("is quiet on the shipped fixtures", () => {
+    expect(codes(load(getCustomerSummary))).not.toContain("INVALID_ASSERTION_PATTERN");
+    expect(codes(load(createDraftInvoice))).not.toContain("INVALID_ASSERTION_PATTERN");
+  });
+});
+
+describe("a risk:read capability that clicks a commit control", () => {
+  it("warns, because risk:read makes every step retryable without further checks", () => {
+    const base = load(createDraftInvoice); // has a submit control
+    const c: Capability = { ...base, contract: { ...base.contract, risk: "read" } };
+    const codes = checkCapabilityIntegrity(c).map((f) => f.code);
+    expect(codes).toContain("READ_CAPABILITY_COMMIT_CONTROL");
+  });
+
+  it("does not fire on a genuine read capability", () => {
+    const codes = checkCapabilityIntegrity(load(getCustomerSummary)).map((f) => f.code);
+    expect(codes).not.toContain("READ_CAPABILITY_COMMIT_CONTROL");
+  });
+});

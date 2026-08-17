@@ -11,7 +11,11 @@
  *   error   — the artifact is internally inconsistent and replay will misbehave
  *   warning — legal per the schema, but almost certainly an authoring mistake
  */
-import type { Capability, CapabilityOverlay, Signal, Target } from "./schema";
+import type { Assertion, Capability, CapabilityOverlay, Signal, Target } from "./schema";
+
+/** Control names that denote a commit. Kept in step with compileFlow's
+ *  COMMIT_NAMES — this checks the declaration that lets the compiler skip it. */
+const COMMIT_CONTROL_NAMES = /^(save|addline|add|create|valid|confirm|submit|delete|clone|send)/i;
 
 export interface Finding {
   severity: "error" | "warning";
@@ -185,7 +189,97 @@ export function checkCapabilityIntegrity(capability: Capability): Finding[] {
     }
   });
 
-  // 9. Required outputs never produced by any extract step.
+  // 9b. An EMPTY checkpoint passes vacuously.
+  //
+  //     `evaluateAll([])` finds no failure and no inconclusive, so it returns
+  //     "pass" — which is right for a list of assertions and wrong for a
+  //     CHECKPOINT, where an empty list means the run's success condition is
+  //     "nothing". zod requires the key, not its contents, so `checkpoint: []`
+  //     validates and then always succeeds. Same for a step's postcondition,
+  //     whose schema comment reads "REQUIRED — every step is checkpointed":
+  //     required is enforced as "the key is present", not "it asserts something".
+  if (capability.checkpoint.length === 0) {
+    findings.push({
+      severity: "error",
+      code: "EMPTY_CHECKPOINT",
+      path: "checkpoint",
+      message:
+        "checkpoint is empty, so every run passes it vacuously; a capability with no success condition cannot fail at the end",
+    });
+  }
+  capability.steps.forEach((s, i) => {
+    if (s.postcondition.length === 0) {
+      findings.push({
+        severity: "warning",
+        code: "EMPTY_POSTCONDITION",
+        path: `steps[${i}].postcondition`,
+        message: `step ${s.index} asserts nothing after acting; the schema requires the field but not its contents, so this step is checkpointed by nothing`,
+      });
+    }
+  });
+
+  // 9c. An assertion pattern that does not compile.
+  //
+  //     `text_matches` compiles its pattern with `new RegExp` at REPLAY time and
+  //     `path_matches` at evaluation time. A malformed one throws a SyntaxError
+  //     out of the executor, which catches only Refusal — so a bad artifact
+  //     crashes the run instead of producing a failure arm. Caught here, at
+  //     authoring time, where a bad pattern is a fixable mistake rather than an
+  //     unhandled exception. inputs.ts guards the identical hazard on the
+  //     caller-input side with INVALID_PATTERN.
+  const checkPattern = (pattern: string, path: string) => {
+    try {
+      new RegExp(pattern);
+    } catch (e) {
+      findings.push({
+        severity: "error",
+        code: "INVALID_ASSERTION_PATTERN",
+        path,
+        message: `pattern ${JSON.stringify(pattern)} is not a valid regular expression (${String((e as Error).message)}); it would throw at replay time rather than fail`,
+      });
+    }
+  };
+  const eachAssertion = (as: readonly Assertion[] | undefined, base: string) => {
+    (as ?? []).forEach((a, i) => {
+      if (a.kind === "text_matches") checkPattern(a.pattern, `${base}[${i}].pattern`);
+    });
+  };
+  capability.steps.forEach((s, i) => {
+    eachAssertion(s.precondition, `steps[${i}].precondition`);
+    eachAssertion(s.postcondition, `steps[${i}].postcondition`);
+  });
+  eachAssertion(capability.checkpoint, "checkpoint");
+  capability.watchers.forEach((w, i) => {
+    if (w.detect.kind === "text_matches") checkPattern(w.detect.pattern, `watchers[${i}].detect.pattern`);
+  });
+
+  // 9d. A capability declared risk:read whose steps look like commits.
+  //
+  //     `decideIdempotence` short-circuits on risk:read and marks every step
+  //     idempotent BEFORE the commit rules run — correct for a genuine read
+  //     (opening a record from a list gains a socid because we navigated to a
+  //     card, not because we made one), and load-bearing on a mis-declaration:
+  //     every step becomes retryable, including a submit, which is the exact
+  //     combination RETRY_ON_NON_IDEMPOTENT_STEP exists to make impossible.
+  //     The declaration is the author's, so cross-check it against the same
+  //     evidence the compiler already had and then discarded.
+  if (capability.contract.risk === "read") {
+    capability.steps.forEach((s, i) => {
+      const name = s.target?.candidates.find((c) => c.family === "dom_name") as { value: string } | undefined;
+      if (s.action.kind === "click" && name !== undefined && COMMIT_CONTROL_NAMES.test(name.value)) {
+        findings.push({
+          severity: "warning",
+          code: "READ_CAPABILITY_COMMIT_CONTROL",
+          path: `steps[${i}]`,
+          message:
+            `capability declares risk:read, but step ${s.index} clicks a control named "${name.value}", which names a commit action. ` +
+            `risk:read makes every step idempotent and retryable without further checks — if this really writes, the declaration is wrong.`,
+        });
+      }
+    });
+  }
+
+  // 10. Required outputs never produced by any extract step.
   const extracted = new Set(
     capability.steps.flatMap((s) => (s.action.kind === "extract" ? [s.action.into] : [])),
   );

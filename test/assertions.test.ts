@@ -215,3 +215,48 @@ describe("evaluateAll severity ordering", () => {
     expect(evaluateAll([{ kind: "element_present", target: good }], o).verdict).toBe("pass");
   });
 });
+
+/**
+ * An artifact-supplied pattern used to reach `new RegExp` unguarded, so a
+ * malformed one threw a SyntaxError out of evaluateAssertion, through
+ * evaluateAll, and out of the executor — whose catch handles `Refusal` and
+ * nothing else. integrity.ts now rejects these at authoring time, but replay
+ * only WARNS on integrity errors by design, so evaluation has to hold its own.
+ */
+describe("a pattern that does not compile fails; it does not throw", () => {
+  const page = obs("/card", [el("x", [sv({ family: "dom_id", value: "x" })], "Draft")]);
+  const target = {
+    description: "the badge",
+    candidates: [sig({ family: "dom_id", value: "x", confidence: 0.9, stability: "stable" as const })],
+    resolution: "highest_score" as const,
+    minConfidence: 0.5,
+  };
+
+  it("text_matches with an invalid pattern fails and names it", () => {
+    let r!: ReturnType<typeof evaluateAssertion>;
+    expect(() => {
+      r = evaluateAssertion({ kind: "text_matches", target, pattern: "([" }, page);
+    }).not.toThrow();
+    expect(r.verdict).toBe("fail");
+    expect(r.observed).toMatch(/not a valid regular expression/);
+  });
+
+  it("fails rather than escalating — an operator cannot fix a regex mid-run", () => {
+    const r = evaluateAssertion({ kind: "text_matches", target, pattern: "(" }, page);
+    // No disposition means the executor routes it to `failure`, not `escalated`.
+    expect(r.disposition).toBeUndefined();
+  });
+
+  it("a valid pattern still works", () => {
+    const r = evaluateAssertion({ kind: "text_matches", target, pattern: "^Draft$" }, page);
+    expect(r.verdict).toBe("pass");
+  });
+
+  it("evaluateAll surfaces it as the first problem instead of throwing", () => {
+    let out!: ReturnType<typeof evaluateAll>;
+    expect(() => {
+      out = evaluateAll([{ kind: "text_matches", target, pattern: "([" }], page);
+    }).not.toThrow();
+    expect(out.verdict).toBe("fail");
+  });
+});

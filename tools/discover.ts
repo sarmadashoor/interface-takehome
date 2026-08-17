@@ -16,7 +16,7 @@ import { compileFlow, type CompileReport } from "../src/domain/compile/compileFl
 import { safeParseAppProfile, safeParseCapability } from "../src/domain/schema.zod";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { buildEvidenceFields, declaredKeys, outboundPolicyFor, redactUrl } from "../src/domain/redaction";
-import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
+import { checkDispatchAllowed, validateAllowlist, type ActionAllowlist } from "../src/domain/chokepoint";
 import { priceUsage, replayCost, ZERO_USAGE, type PlannerUsage } from "../src/domain/cost";
 import type { Planner } from "../src/domain/ports.discovery";
 import type { OwnershipState } from "../src/domain/ownership";
@@ -177,9 +177,17 @@ async function main() {
   if (!profileParsed.ok) throw new Error(`app profile invalid: ${JSON.stringify(profileParsed.issues)}`);
   const profile = profileParsed.value;
 
-  const allowlist = JSON.parse(
-    readFileSync(process.env["ALLOWLIST"] ?? "config/allowlist.json", "utf8"),
-  ) as ActionAllowlist;
+  // Validated, not cast — same reason as tools/replay.ts. Discovery is the path
+  // where a MODEL picks the actions, so a silently-broken allowlist matters more
+  // here, not less.
+  const allowlistPath = process.env["ALLOWLIST"] ?? "config/allowlist.json";
+  const allowlistParsed = validateAllowlist(JSON.parse(readFileSync(allowlistPath, "utf8")));
+  if (!allowlistParsed.ok) {
+    console.error(`\nREFUSED before launching: ${allowlistPath} is not a usable allowlist\n`);
+    for (const p of allowlistParsed.problems) console.error(`  ${p.path}: ${p.message}`);
+    process.exit(2);
+  }
+  const allowlist: ActionAllowlist = allowlistParsed.allowlist;
 
   const usingAnthropic = process.env["PLANNER"] === "anthropic";
   if (usingAnthropic && !process.env["ANTHROPIC_API_KEY"]) {

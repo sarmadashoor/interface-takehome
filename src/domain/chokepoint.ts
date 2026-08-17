@@ -47,6 +47,96 @@ export interface ActionAllowlist {
 
 export const denyAll = (): ActionAllowlist => ({ hosts: [], routePrefixes: [], actionKinds: [] });
 
+/** Every action kind an allowlist may name. Mirrors `SurfaceAction["kind"]`. */
+export const SURFACE_ACTION_KINDS: SurfaceAction["kind"][] = [
+  "navigate",
+  "click",
+  "fill",
+  "select",
+  "read",
+  "waitFor",
+];
+
+export type AllowlistProblem = { path: string; message: string };
+
+/**
+ * Validate a parsed-from-JSON allowlist.
+ *
+ * THE HOLE THIS CLOSES. The allowlist arrived through
+ * `JSON.parse(...) as ActionAllowlist` — an unchecked cast on the one input that
+ * decides what automation may touch. Every other boundary type in this project
+ * goes through the zod mirror; this one did not.
+ *
+ * "Closed by default: an empty list permits nothing" is true of an EMPTY list
+ * and says nothing about a MISSING one. A single typo — `routePrefix` for
+ * `routePrefixes` — left the field `undefined`, and `checkAllowlist` then threw
+ * `TypeError: Cannot read properties of undefined (reading 'includes')` from
+ * INSIDE the guard, after the browser had launched and logged in. That throw is
+ * not a `Refusal`, so the executor's catch does not handle it: no ReplayResult,
+ * no `run_finished` event, no diagnostics. A malformed deployment config
+ * produced a stack trace rather than a refusal, which is the one outcome a guard
+ * must never have.
+ *
+ * Deliberately NOT in schema.zod.ts: that file mirrors the ARTIFACT schema and
+ * its value is being diff-able against schema.ts line for line. An allowlist is
+ * deployment configuration and is not artifact content — the distinction this
+ * module exists to make — so it is validated here, beside the thing that
+ * consumes it. Hand-rolled rather than zod for the same reason the domain
+ * imports almost nothing: this is six fields and no dependency.
+ */
+export function validateAllowlist(input: unknown): { ok: true; allowlist: ActionAllowlist } | { ok: false; problems: AllowlistProblem[] } {
+  const problems: AllowlistProblem[] = [];
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, problems: [{ path: "(root)", message: "expected a JSON object" }] };
+  }
+  const raw = input as Record<string, unknown>;
+
+  const stringArray = (key: string): string[] => {
+    const v = raw[key];
+    if (v === undefined) {
+      problems.push({
+        path: key,
+        message: `missing. An absent field is not an empty one: "closed by default" needs the field to be present and empty ([]), not gone.`,
+      });
+      return [];
+    }
+    if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) {
+      problems.push({ path: key, message: `expected an array of strings, got ${JSON.stringify(v)}` });
+      return [];
+    }
+    return v as string[];
+  };
+
+  const hosts = stringArray("hosts");
+  const routePrefixes = stringArray("routePrefixes");
+  const actionKinds = stringArray("actionKinds");
+
+  for (const [i, k] of actionKinds.entries()) {
+    if (!SURFACE_ACTION_KINDS.includes(k as SurfaceAction["kind"])) {
+      problems.push({
+        path: `actionKinds[${i}]`,
+        message: `"${k}" is not an action kind (known: ${SURFACE_ACTION_KINDS.join(", ")})`,
+      });
+    }
+  }
+
+  // A key that is close to a real one is a typo, and saying so is the whole
+  // point: the failure this replaces was a TypeError with no mention of the
+  // field that caused it.
+  const known = new Set(["hosts", "routePrefixes", "actionKinds", "_comment"]);
+  for (const key of Object.keys(raw)) {
+    if (known.has(key)) continue;
+    const near = [...known].find((k) => k.toLowerCase().startsWith(key.toLowerCase().slice(0, 6)));
+    problems.push({
+      path: key,
+      message: `unknown field${near !== undefined && near !== "_comment" ? ` — did you mean "${near}"?` : ""}`,
+    });
+  }
+
+  if (problems.length > 0) return { ok: false, problems };
+  return { ok: true, allowlist: { hosts, routePrefixes, actionKinds: actionKinds as SurfaceAction["kind"][] } };
+}
+
 export interface DispatchContext {
   ownership: OwnershipState;
   risk: RiskClass;
