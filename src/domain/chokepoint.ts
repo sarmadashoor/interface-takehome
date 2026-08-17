@@ -120,21 +120,41 @@ export function validateAllowlist(input: unknown): { ok: true; allowlist: Action
     }
   }
 
-  // A key that is close to a real one is a typo, and saying so is the whole
-  // point: the failure this replaces was a TypeError with no mention of the
-  // field that caused it.
-  const known = new Set(["hosts", "routePrefixes", "actionKinds", "_comment"]);
+  // A key CLOSE to a real one is a typo and is reported, because that is the
+  // failure this replaces: a TypeError with no mention of the field that caused
+  // it. A key that resembles nothing is left alone — see below.
+  const known = ["hosts", "routePrefixes", "actionKinds"];
   for (const key of Object.keys(raw)) {
-    if (known.has(key)) continue;
-    const near = [...known].find((k) => k.toLowerCase().startsWith(key.toLowerCase().slice(0, 6)));
-    problems.push({
-      path: key,
-      message: `unknown field${near !== undefined && near !== "_comment" ? ` — did you mean "${near}"?` : ""}`,
-    });
+    if (known.includes(key)) continue;
+    const near = known.find((k) => k.toLowerCase().startsWith(key.toLowerCase().slice(0, 6)));
+    if (near !== undefined) problems.push({ path: key, message: `unknown field — did you mean "${near}"?` });
   }
 
   if (problems.length > 0) return { ok: false, problems };
-  return { ok: true, allowlist: { hosts, routePrefixes, actionKinds: actionKinds as SurfaceAction["kind"][] } };
+
+  // UNKNOWN KEYS ARE PRESERVED, NOT DROPPED.
+  //
+  // This used to return a freshly built object holding only the three validated
+  // fields, which silently deleted `_comment` — the paragraph explaining why an
+  // allowlist is deployment configuration and not artifact content. That comment
+  // is deliberately IN the config so it travels: `tools/replay.ts` records the
+  // allowlist verbatim into every `result.json`, so a reviewer reading the
+  // evidence meets the reasoning there rather than having to find this file.
+  //
+  // Dropping it also made 29 shipped `result.json` files record a shape the code
+  // could no longer produce — the "evidence no longer matches the system that
+  // produced it" trap, this time introduced BY a fix. Validation should reject
+  // what it cannot vouch for and pass through what it has no opinion about;
+  // rebuilding the object made it an unannounced filter.
+  return {
+    ok: true,
+    allowlist: {
+      ...(raw as Partial<ActionAllowlist>),
+      hosts,
+      routePrefixes,
+      actionKinds: actionKinds as SurfaceAction["kind"][],
+    },
+  };
 }
 
 export interface DispatchContext {

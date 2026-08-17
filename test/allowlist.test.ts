@@ -16,7 +16,11 @@ import {
   type DispatchContext,
   validateAllowlist,
 } from "../src/domain/chokepoint";
-import { compileFlow } from "../src/domain/compile/compileFlow";
+import {
+  compileFlow,
+  MIN_CONFIDENCE_FLOOR,
+  MIN_CONFIDENCE_RATIO,
+} from "../src/domain/compile/compileFlow";
 import { resolveTarget, STABILITY_WEIGHT } from "../src/domain/resolver";
 import { DOLIBARR_FAMILY_WEIGHTS } from "../src/adapters/playwright/weights";
 import { executeReplay } from "../src/domain/replay/executor";
@@ -293,6 +297,12 @@ describe("REGRESSION: a target must be able to resolve itself", () => {
     const achievable =
       only.confidence * STABILITY_WEIGHT[only.stability] * DOLIBARR_FAMILY_WEIGHTS[only.family];
     expect(target.minConfidence).toBeLessThanOrEqual(achievable);
+    // AND THE OTHER DIRECTION. `<= achievable` alone is satisfied by ANY lower
+    // bar, including zero, so on its own this assertion defends the direction of
+    // the original defect and nothing else — mutation testing confirmed the
+    // ratio could be set to 0 with the whole suite still green. The bar must
+    // also be a meaningful fraction of what the target can actually reach.
+    expect(target.minConfidence).toBeCloseTo(achievable * MIN_CONFIDENCE_RATIO, 3);
   });
 
   it("and it actually resolves against the element it was recorded from", () => {
@@ -543,6 +553,31 @@ describe("validateAllowlist — a malformed config is a refusal, never a TypeErr
     expect(r.problems[0]!.message).toMatch(/absent field is not an empty one/);
   });
 
+  /**
+   * The comment travels with the config on purpose: tools/replay.ts records the
+   * allowlist verbatim into every result.json, so a reviewer reading the
+   * evidence meets the reasoning there. Rebuilding the object during validation
+   * silently deleted it and made 29 shipped evidence files record a shape the
+   * code could no longer emit.
+   */
+  it("PRESERVES unknown keys rather than rebuilding the object", () => {
+    const r = validateAllowlist({ ...good, _comment: ["why this is deployment config"] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect((r.allowlist as unknown as Record<string, unknown>)["_comment"]).toEqual(["why this is deployment config"]);
+  });
+
+  it("round-trips the shipped config byte for byte", () => {
+    for (const p of ["config/allowlist.json", "config/allowlist-restricted.json"]) {
+      const raw = JSON.parse(readFileSync(p, "utf8"));
+      const r = validateAllowlist(raw);
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      // What lands in result.json must equal what the operator wrote.
+      expect(r.allowlist).toEqual(raw);
+    }
+  });
+
   it("rejects an action kind that is not one", () => {
     const r = validateAllowlist({ ...good, actionKinds: ["navigate", "teleport"] });
     expect(r.ok).toBe(false);
@@ -573,5 +608,97 @@ describe("validateAllowlist — a malformed config is a refusal, never a TypeErr
         origin: "http://localhost:8080",
       }),
     ).not.toThrow();
+  });
+});
+
+/**
+ * THE RATIO ITSELF, pinned in both directions.
+ *
+ * Mutation testing found the only assertion on this number was one-sided:
+ * `minConfidence <= achievable`, which every lower bar satisfies. Setting the
+ * ratio to 0.1, to 0.95, or to zero outright — the refusal mechanism disabled on
+ * every artifact the compiler emits — left all 374 tests green.
+ *
+ * The resolver's stability weights are pinned hard by comparison (changing
+ * value_derived 0.3 -> 1.0 fails four tests). The compiler's ratio is quoted in
+ * REPORT §4 and its derived bars appear in evidence/ablation/ as measurements,
+ * so it deserves the same treatment.
+ */
+describe("the compiled minConfidence ratio is pinned in BOTH directions", () => {
+  const compileWith = (signals: unknown[]) => {
+    const t = JSON.parse(JSON.stringify(transcriptWithProducedId()));
+    t.entries[0].observedSignals = signals;
+    return compileFlow({
+      goal: { id: "g", capabilityId: "test.invoice", title: "t", description: "d", entryPath: "/create", risk: "reversible_write", parameters: {}, outputs: {}, outcomes: [], maxSteps: 6, timeoutMs: 5000 },
+      transcript: t,
+      profile,
+      compilerVersion: "test/0",
+      discoveredAt: "2026-08-15T10:00:00.000Z",
+      appVersionObserved: "23.0.3",
+      familyWeights: DOLIBARR_FAMILY_WEIGHTS,
+    }).capability;
+  };
+
+  const achievableOf = (target: { candidates: { confidence: number; stability: keyof typeof STABILITY_WEIGHT; family: keyof typeof DOLIBARR_FAMILY_WEIGHTS }[] }) =>
+    Math.max(
+      ...target.candidates.map(
+        (c) => c.confidence * STABILITY_WEIGHT[c.stability] * DOLIBARR_FAMILY_WEIGHTS[c.family],
+      ),
+    );
+
+  it("is exactly the documented 0.6 — REPORT §4 and evidence/ablation/ quote it", () => {
+    expect(MIN_CONFIDENCE_RATIO).toBe(0.6);
+    expect(MIN_CONFIDENCE_FLOOR).toBe(0.02);
+  });
+
+  it("a stable dom_id target's bar is 60% of what that target can reach", () => {
+    const cap = compileWith([{ family: "dom_id", value: "socid" }]);
+    const target = cap.steps[0]!.target!;
+    const achievable = achievableOf(target);
+    expect(target.minConfidence).toBeCloseTo(achievable * MIN_CONFIDENCE_RATIO, 3);
+    // Explicitly NOT zero, and explicitly not the full score: the two failure
+    // modes a one-sided bound cannot see.
+    expect(target.minConfidence).toBeGreaterThan(0);
+    expect(target.minConfidence).toBeLessThan(achievable);
+  });
+
+  it("a multi-signal target's bar is 60% of the BEST candidate, not of the worst", () => {
+    const cap = compileWith([
+      { family: "dom_id", value: "socid" },
+      { family: "structural_path", path: "tbody > tr:nth-of-type(3) > a" },
+    ]);
+    const target = cap.steps[0]!.target!;
+    expect(target.candidates.length).toBeGreaterThan(1);
+    expect(target.minConfidence).toBeCloseTo(achievableOf(target) * MIN_CONFIDENCE_RATIO, 3);
+  });
+
+  it("the weakest real target still gets the ratio, not the floor", () => {
+    // A positional-only structural_path is the weakest thing this adapter
+    // produces: 0.055 achievable, so the bar is 0.033 — ABOVE the 0.02 floor.
+    // Worth pinning as a fact rather than an assumption: I expected the floor to
+    // bind here and it does not, which means the floor is not reached by any
+    // signal this adapter emits. It is a guard against a future weight, not a
+    // live branch.
+    const cap = compileWith([{ family: "structural_path", path: "tbody > tr:nth-of-type(3) > a" }]);
+    const target = cap.steps[0]!.target!;
+    const achievable = achievableOf(target);
+    expect(achievable).toBeCloseTo(0.055, 3);
+    expect(target.minConfidence).toBeCloseTo(achievable * MIN_CONFIDENCE_RATIO, 3);
+    expect(target.minConfidence).toBeGreaterThan(MIN_CONFIDENCE_FLOOR);
+    // Still resolvable against its own recording — the original defect.
+    expect(target.minConfidence).toBeLessThanOrEqual(achievable);
+  });
+
+  it("every target in a compiled capability obeys the ratio", () => {
+    const cap = compileWith([{ family: "dom_id", value: "socid" }]);
+    for (const step of cap.steps) {
+      if (step.target === undefined) continue;
+      const achievable = achievableOf(step.target);
+      const expected = Math.max(
+        MIN_CONFIDENCE_FLOOR,
+        Number((achievable * MIN_CONFIDENCE_RATIO).toFixed(3)),
+      );
+      expect(step.target.minConfidence).toBeCloseTo(expected, 3);
+    }
   });
 });

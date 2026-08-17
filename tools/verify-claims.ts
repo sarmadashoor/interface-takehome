@@ -45,26 +45,57 @@ function wordCount(path: string): number {
   return readFileSync(path, "utf8").split(/\s+/).filter(Boolean).length;
 }
 
-function testCount(): number {
+/**
+ * Run a command and return stdout, whether or not it exited non-zero.
+ *
+ * `execFileSync` THROWS on a non-zero exit, and vitest exits non-zero whenever a
+ * test fails — so this script used to die with an unhandled exception that
+ * printed the entire vitest JSON report twice, about 150KB of it, in place of a
+ * message. The thrown object carries `stdout`, which is the very JSON the caller
+ * wanted; it was being discarded in favour of a stack trace.
+ *
+ * Masked inside `npm run check`, where the test step fails first. It bit anyone
+ * running `npm run verify-claims` on its own, which is the documented way to use
+ * it.
+ */
+function runCapturingOutput(cmd: string, args: string[]): { stdout: string; failed: boolean } {
+  try {
+    const stdout = execFileSync(cmd, args, {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return { stdout, failed: false };
+  } catch (e) {
+    const stdout = (e as { stdout?: string | Buffer }).stdout;
+    if (stdout === undefined) {
+      throw new Error(
+        `could not run \`${cmd} ${args.join(" ")}\`: ${String((e as Error).message).slice(0, 300)}`,
+      );
+    }
+    return { stdout: typeof stdout === "string" ? stdout : stdout.toString("utf8"), failed: true };
+  }
+}
+
+/** The count vitest itself reports, plus whether the run was green. */
+function testRun(): { total: number; failed: number } {
   // vitest's own JSON reporter, so this is the number `npm run test` prints
   // rather than a count of `it(` in the source — loops generate tests too.
-  const out = execFileSync("npx", ["vitest", "run", "--reporter=json"], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "ignore"],
-  });
-  const start = out.indexOf("{");
-  const parsed = JSON.parse(out.slice(start)) as { numTotalTests: number };
-  return parsed.numTotalTests;
+  const { stdout } = runCapturingOutput("npx", ["vitest", "run", "--reporter=json"]);
+  const start = stdout.indexOf("{");
+  if (start < 0) throw new Error("vitest produced no JSON report; run `npm run test` to see why");
+  const parsed = JSON.parse(stdout.slice(start)) as { numTotalTests: number; numFailedTests: number };
+  return { total: parsed.numTotalTests, failed: parsed.numFailedTests };
 }
 
 function cruiseCounts(): { modules: number; dependencies: number } {
   // The same invocation `npm run lint` uses, so the numbers are the ones a
-  // reader sees when they run it.
-  const out = execFileSync(
+  // reader sees when they run it. Non-zero exit means a dependency VIOLATION,
+  // and the report is still on stdout — the counts are what we are after and
+  // they are accurate either way, so a violation is `npm run lint`'s business.
+  const { stdout: out } = runCapturingOutput(
     "npx",
     ["depcruise", "src", "test", "tools", "--config", ".dependency-cruiser.cjs", "--output-type", "json"],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
   );
   const parsed = JSON.parse(out) as {
     summary: { totalCruised: number; totalDependenciesCruised: number };
@@ -84,7 +115,8 @@ function replayRunCount(): number {
 /* ------------------------------------------------------------------ */
 
 const cruise = cruiseCounts();
-const tests = testCount();
+const run = testRun();
+const tests = run.total;
 
 const checks: Check[] = [
   {
@@ -185,6 +217,17 @@ for (const c of checks) {
 
 console.log("verify-claims — numbers the documents state about this repository\n");
 console.log(lines.join("\n"));
+
+if (run.failed > 0) {
+  // The counts above are still accurate — vitest reports totals whether or not
+  // the run was green — so they are checked and reported as usual. But a red
+  // suite is the more important fact and must not be buried under a tick.
+  console.error(
+    `\n${run.failed} of ${run.total} tests are FAILING. The counts above are still the real ones,\n` +
+      `but fix the suite first: npm run test`,
+  );
+  process.exit(1);
+}
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} claim(s) do not match the repository:\n`);

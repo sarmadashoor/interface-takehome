@@ -238,7 +238,7 @@ Not requirements — standing facts a row can rely on without re-verifying.
 
 | | |
 |---|---|
-| `npm run check` | 0 dependency violations (67 modules / 240 deps), typecheck clean on both projects, **374 tests** |
+| `npm run check` | 0 dependency violations (67 modules / 240 deps), typecheck clean on both projects, **381 tests** |
 | Architecture guards | verified by deliberately breaking each and confirming exit code 1 — NOTES.md §5 |
 | Version control | tree clean, **no remote** |
 | Credentials | none in the tree; swept pre-commit — NOTES.md §16 |

@@ -239,6 +239,36 @@ function mintSignals(
   return { signals, dropped };
 }
 
+/**
+ * A target's bar, as a fraction of the best score it can actually achieve.
+ *
+ * 60% of the best candidate: a single degraded signal must not silently satisfy
+ * the target, but ordinary variation must not refuse.
+ *
+ * EXPORTED SO A TEST CAN PIN IT, and pinned in BOTH directions — mutation
+ * testing found that the only assertion on this number was
+ * `minConfidence <= achievable`, which lowering the ratio always satisfies. The
+ * bar could be set to zero across every artifact this compiler emits — the
+ * resolver accepting any match at any score, the refusal mechanism gone — and no
+ * test would have gone red. A one-sided bound pins the direction of the bug that
+ * motivated it and defends nothing else.
+ *
+ * It is not a free constant: REPORT §4 quotes "60% of the best effective score"
+ * as the reason artifacts are not adapter-portable, and `evidence/ablation/`
+ * quotes the bars derived from it (0.513, 0.57) as measurements. Changing it
+ * invalidates published figures, so the test says so.
+ */
+export const MIN_CONFIDENCE_RATIO = 0.6;
+
+/**
+ * The floor, for targets whose best achievable score is tiny.
+ *
+ * Low because effective scores are: a legitimate positional-only target tops out
+ * around 0.055 on this adapter, and a floor above that would make it refuse
+ * itself — the exact defect the block above describes.
+ */
+export const MIN_CONFIDENCE_FLOOR = 0.02;
+
 function mintTarget(entry: TranscriptEntry, weights: FamilyWeights): Target | undefined {
   if (entry.observedSignals === undefined || entry.observedSignals.length === 0) return undefined;
   const { signals } = mintSignals(entry.observedSignals, entry.observedText);
@@ -262,11 +292,7 @@ function mintTarget(entry: TranscriptEntry, weights: FamilyWeights): Target | un
   const effective = (sig: Signal): number =>
     sig.confidence * STABILITY_WEIGHT[sig.stability] * (weights[sig.family] ?? 1);
   const best = Math.max(...signals.map(effective));
-  // Still 60% of the best candidate: a single degraded signal must not silently
-  // satisfy the target, but ordinary variation must not refuse. The floor is
-  // low because effective scores are: a legitimate positional-only target tops
-  // out around 0.055 on this adapter.
-  const minConfidence = Math.max(0.02, Number((best * 0.6).toFixed(3)));
+  const minConfidence = Math.max(MIN_CONFIDENCE_FLOOR, Number((best * MIN_CONFIDENCE_RATIO).toFixed(3)));
   const hasTwoFamilies = new Set(signals.map((s) => s.family)).size >= 2;
 
   return {
