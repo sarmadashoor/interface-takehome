@@ -1,8 +1,9 @@
 # interface-takehome
 
 Capability discovery and deterministic replay for legacy web apps. An LLM drives
-a real browser once to discover a flow; the flow compiles to a reviewable,
-typed artifact; replay executes that artifact with **no model in the loop**.
+a real browser once to discover a flow; the flow compiles to a **typed,
+reviewable artifact an AI agent can call**; replay executes that artifact with
+**no model in the loop**.
 
 Built and run against a live **Dolibarr 23.0.3**.
 
@@ -15,28 +16,6 @@ Built and run against a live **Dolibarr 23.0.3**.
 4. Everything else is supporting evidence: `/evidence/` (what the runs produced),
    `/spikes/` (the measurements the design rests on), `NOTES.md` (the full working
    record, including every defect found and what it cost).
-
-**Built with AI assistance (Claude Code).** Every design decision here is mine —
-the schema, the refusal semantics, the ownership model, what to cut. `NOTES.md`
-and `spikes/` are the reasoning trail, including the decisions I got wrong and
-reversed.
-
-```bash
-npm install
-npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
-npm run check     # lint + typecheck + 307 tests — no browser, no network, no API key
-```
-
-`npm install` fetches the Playwright *package* but not the browser binaries, so
-without the second line every command below fails with `browserType.launch:
-Executable doesn't exist`. `--with-deps` also installs the system libraries
-Chromium needs; on Linux and in containers, plain `playwright install chromium`
-downloads the browser and then refuses to run without them.
-
-**npm 11 recommended.** The committed `package-lock.json` was written by npm 11;
-installing with npm 10 rewrites it (it strips the `libc` fields), which leaves
-`git status` dirty after your first command. Harmless, and not worth pinning a
-package manager over.
 
 ## Discovery pays once. Replay pays nothing.
 
@@ -90,6 +69,25 @@ environment rather than in source because the *tools* must not carry credentials
 only the dev password" is the sentence that precedes committing one that matters.
 
 `ANTHROPIC_API_KEY` is needed **only for step 4**. Steps 1-3 never read it.
+
+Then the Node side:
+
+```bash
+npm install
+npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
+npm run check     # lint + typecheck + 307 tests — no browser, no network, no API key
+```
+
+`npm install` fetches the Playwright *package* but not the browser binaries, so
+without the second line every command below fails with `browserType.launch:
+Executable doesn't exist`. `--with-deps` also installs the system libraries
+Chromium needs; on Linux and in containers, plain `playwright install chromium`
+downloads the browser and then refuses to run without them.
+
+**npm 11 recommended.** The committed `package-lock.json` was written by npm 11;
+installing with npm 10 rewrites it (it strips the `libc` fields), which leaves
+`git status` dirty after your first command. Harmless, and not worth pinning a
+package manager over.
 
 ---
 
@@ -312,7 +310,9 @@ never invents an outcome (§2); and **`retry` requires `idempotent: true`** (§2
 
 Discovering a write capability **is** a write. Every attempt that reached the
 commit control committed, including the ones that then failed, so the demo
-database has accumulated 20 real draft invoices. Nothing is validated, so nothing
+database had accumulated 20 real draft invoices when this evidence was captured —
+and **the count grows by one on every write replay**, step 1 above included, so
+expect more than 20 once you have run the demo. Nothing is validated, so nothing
 is posted to accounting — but it is a real property of the system, not an
 accident of testing, and it is why `REPORT.md` §7 argues for a declared
 compensating action before this goes anywhere near a production tenant.
@@ -326,3 +326,8 @@ token budget, a 120-element observation window, a JSON Schema that disagreed wit
 its own validator, and a `minConfidence` compared against the wrong scale so a
 target could refuse the element it was recorded from. §7 records the deliberate
 cuts with what would change each decision.
+
+**Built with AI assistance (Claude Code).** Every design decision here is mine —
+the schema, the refusal semantics, the ownership model, what to cut. `NOTES.md`
+and `spikes/` are the reasoning trail, including the decisions I got wrong and
+reversed.

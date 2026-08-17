@@ -240,8 +240,9 @@ language. `profileRef` would let a profile fix propagate — and change reviewed
 artifacts silently.
 
 **`compensate?: Step[]`** — the strongest gap. Discovering a write capability *is*
-a write: **20 real draft invoices** accumulated, because every attempt reaching the
-commit control committed, including runs that then failed. Production needs a
+a write: **20 real draft invoices** at capture time and rising by one per write
+replay, because every attempt reaching the commit control committed, including
+runs that then failed. Production needs a
 disposable tenant or a declared compensating action. Not added, because **a
 rollback path never executed is a claim, not a capability.**
 
