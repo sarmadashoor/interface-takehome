@@ -37,6 +37,10 @@ confirming `npm run lint` exits 1 — so "no LLM in the production execution pat
 is a property of the build graph, and replay's $0.00 is a consequence rather than
 an observation. Discovery: **$0.72 and $0.68** per capability.
 
+**The trade-off, measured.** Redaction treats rendered text as content unless
+proven schema: **on a list of thirty customers the planner sees one**. A real cost,
+accepted — it also cannot pick a record never given.
+
 Perception is a summarisation problem, not a dump — learned expensively. The
 adapter emitted every addressable element in DOM order and let the planner's
 120-element budget take the first N. Dolibarr's page header contains **exactly
@@ -63,6 +67,22 @@ useless for targeting (it self-invalidates the moment the field is filled) and
 live customer data. `value_derived` signals are dropped, with the reasoning in the
 compile report.
 
+**The contract.** `inputs`/`outputs` are keyed `Record<string, ParamSpec>`, not
+arrays: each gives `type`, `required` and a `sensitivity` (`public | internal |
+restricted`) driving redaction at **capture** time. `outcomes` declares the results a
+caller must handle apart from failure. Reviewable: `schema` names the released
+line, `version` an immutable revision, every
+`Signal.note` the compiler's reason for trusting that signal.
+
+**`checkpoint` is `Assertion[]`.** The invoice fixture asserts three — URL, the
+badge reading `Draft`, `count_equals` on line rows — because URL alone is
+satisfied by a *duplicated* submit, the failure it exists to catch. The compiler
+emits only `path_matches`, so shipped artifacts under-assert their schema.
+
+---
+
+## 3. Determinism & error handling
+
 `ReplayResult` has four arms — `success`, `outcome`, `escalated`, `failure` — and
 **`escalated` is separate from `failure` because they route to different people.**
 Resolver refusals split the same way: `no_candidates_matched` is *drift* and
@@ -70,12 +90,8 @@ fails, because a human taking over cannot fix a changed UI and re-recording can;
 `below_min_confidence`, `no_consensus` and `ambiguous_tie` are *ambiguity* and
 escalate, because a human settles them in seconds.
 
----
-
-## 3. Determinism & error handling
-
-Live replays cover all four result arms, including a write that created its **own**
-new invoice — 476 → 477 in the database, where discovery had recorded 475.
+Live replays cover all four arms, including a write that created its **own** new
+invoice — 476 → 477 in the database, where discovery had recorded 475.
 
 Defence in depth where it costs most: `idempotent` is decided per step by one of
 seven named rules recorded in the compile report, never inferred from action kind,
@@ -151,6 +167,11 @@ weights. So a different adapter does **not** change only the first term — stor
 thresholds encode it too, and an artifact recorded where ids exist is not portable
 to a surface without them. The fix is a bar relative to the target's own
 achievable maximum: a schema change, not made here. `evidence/ablation/`.
+
+**A desktop surface** exercises that seam: a UIA/AX adapter emits role and name,
+has no `dom_id`, and makes `coordinates` a real tier, not a confession of
+failure. Same vocabulary — only the declared weights differ, under the same
+`minConfidence` limit.
 
 `overlay/v1` patches are keyed on `signalId`, not family; the example swaps
 `search_nom` for a Dolibarr 21 tenant's combined `sall` field. Tenants patch
@@ -239,18 +260,11 @@ blockers a familiar machine cannot — a missing browser-install step, and a dem
 ordering that left stale handoff state so the documented handoff silently
 escalated. Both fixed.
 
-**Stretch goals.** Three of Section 8's six were attempted. *Multi-run stability:*
-`get_customer_summary` replayed 20 times back to back — 20/20, one event-sequence
-shape, zero variance in every resolution score, 1,964–2,023 ms
-(`evidence/stability/`). *Confidence & approval:* every capability compiles as
-`approval: "draft"`, and `riskAllowsUnattended()` in `src/domain/policy.ts` refuses
-unattended replay of a `reversible_write` capability until it is `approved` — `irreversible`
-is refused at any approval state (`evidence/policy-refusals.json`). *Canonicalization:*
-`urlPattern()` in `src/domain/compile/compileFlow.ts` rewrites concrete URLs into
-parameterized postconditions — by query-parameter name (`?socid=32` →
-`?socid=:value`) rather than the brief's path-segment example, because Dolibarr
-carries record ids in the query string. **Not attempted:** cross-tenant artifact
-reuse and the capability catalog.
+**Stretch goals**, three of six: multi-run stability (§3, `evidence/stability/`);
+approval — `riskAllowsUnattended()` gates unattended `reversible_write`
+(`evidence/policy-refusals.json`); canonicalization — `urlPattern()` parameterizes
+URLs by query name, not path segments. **Not attempted:** cross-tenant reuse and
+the catalog.
 
 **Not built:** the overlay applier, a desktop adapter, a real operator console.
 **Next:** a `minConfidence` relative to each target's achievable maximum (§4);
