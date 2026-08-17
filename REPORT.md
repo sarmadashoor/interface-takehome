@@ -91,49 +91,34 @@ fails, because a human taking over cannot fix a changed UI and re-recording can;
 escalate, because a human settles them in seconds.
 
 Live replays cover all four arms, including a write that created its **own** new
-invoice — 476 → 477 in the database, where discovery had recorded 475.
-
-Defence in depth where it costs most: `idempotent` is decided per step by one of
-seven named rules recorded in the compile report, never inferred from action kind,
-and the schema then **refuses** `retry` on a non-idempotent step — an integrity
-error, not a lint. Had prevention failed, the invoice fixture's `count_equals`
-postcondition would have caught the duplicate.
+invoice — 476 → 477, where discovery had recorded 475. `idempotent` is decided per
+step by one of seven named rules in the compile report, never inferred from action
+kind, and the schema then **refuses** `retry` on a non-idempotent step — an
+integrity error, not a lint.
 
 **The executor had 44 passing unit tests against a fake surface. Running it once
-against the real application found five defects none of them could see.**
+against the real application found five defects none of them could see.** The
+sharpest: `minConfidence` came from raw `Signal.confidence` while resolution
+scored `confidence × stability × familyWeight` — **0.055 against a stored bar of
+0.33**, so the target refused the element it was recorded from, and because
+`below_min_confidence` is ambiguity, **a compiler arithmetic error reached an
+operator as "the automation was unsure, please take over."** Then: `Math.max`
+ignored corroboration; replay never navigated to the entry point, so step 0 ran
+the right locator on the wrong page; text capped at 200 characters hid "No record
+found" at offset ~4200 — and fixing that exposed a 5xx watcher matching the
+rows-per-page selector, **a page-size dropdown read as a server error.**
 
-The sharpest: `minConfidence` came from raw `Signal.confidence` while resolution
-scored `confidence × stability × familyWeight` — for a positional-only target,
-**0.055 effective against a stored bar of 0.33**. The target could not resolve the
-element it was recorded from; it refused itself. And since `below_min_confidence`
-is classified as ambiguity, **a compiler arithmetic error reached an operator as
-"the automation was unsure, please take over."**
+Three reached the evidence as *model* failures, and from a transcript the two are
+indistinguishable — which is why `planner_truncated` is its own stop reason: the
+mechanism by which the harness confesses. The class was still live one layer up:
+perception filters **120 elements per page** as chrome, so a target in a filtered
+region produced `no_candidates_matched` — *the application changed*, on a page
+that had not. Truncated observations now get their own diagnostic.
 
-The rest: `Math.max` over matched signals meant corroboration counted for nothing,
-so a `<td>` matching two families tied with its parent `<tr>`; replay never
-navigated to the entry point, so step 0 ran the right locator on the wrong page;
-and element text was capped at 200 characters, so the `NOT_FOUND` watcher could
-never see "No record found" at offset ~4200. Fixing *that* exposed the fifth: the
-5xx watcher's `(50[0-9] |…)` matched the rows-per-page selector — **a page-size
-dropdown read as a server error.**
-
-Three earlier failures shared one shape: a harness defect surfacing in the
-evidence as a *model* failure. From a transcript the two are indistinguishable —
-which is why `planner_truncated` is its own stop reason: the mechanism by which
-the harness confesses. The same class was still live one layer up: perception
-filters **120 elements per page** as chrome before matching, so a target inside a
-filtered region produced `no_candidates_matched` — drift, reported as *the
-application changed*, on a page that had not. Truncated observations now get their
-own diagnostic naming what was dropped, distinct from drift in the event stream
-and the failure detail. Pinned by tests, not shown live: chrome exclusion runs at
-perception time, so no compiled target can sit in a chrome region unless the app
-later moves one there.
-
-**Determinism, measured.** `get_customer_summary` replayed **20×**: 20/20 pass,
-one event-sequence shape, identical outputs, **zero variance** in every resolution
-score, wall clock 1,964–2,023 ms. No flake seen, though 20 runs would miss a rare
-one — and a static page is exactly where a fragile positional locator also scores
-perfectly, which is what §7's `NO_STABLE_SIGNAL` is about.
+**Determinism, measured.** `get_customer_summary` replayed **20×**: 20/20, one
+event-sequence shape, identical outputs, **zero variance** in every resolution
+score, 1,964–2,023 ms. No flake seen — though a static page is exactly where a
+fragile positional locator also scores perfectly (§7).
 
 ---
 
@@ -242,38 +227,31 @@ scrubbed by **denylist**, since an allowlisted DOM answers nothing worth asking.
 ## 7. Cuts
 
 **Schema cuts.** Watchers stay global — scoping adds a dimension to every one,
-including the majority (session expiry, 5xx) that genuinely are. Patches reach
-step targets only; reaching into checkpoints and watchers needs a general path
-language. `profileRef` would let a profile fix propagate — and change reviewed
-artifacts silently.
+including the majority (session expiry, 5xx) that genuinely are. `profileRef`
+would let a profile fix propagate — and change reviewed artifacts silently.
 
 **`compensate?: Step[]`** — the strongest gap. Discovering a write capability *is*
-a write: **20 real draft invoices** at capture time and rising by one per write
-replay, because every attempt reaching the commit control committed, including
-runs that then failed. Production needs a
-disposable tenant or a declared compensating action. Not added, because **a
-rollback path never executed is a claim, not a capability.**
+a write: **20 real draft invoices** at capture time, rising by one per write
+replay, because every attempt reaching the commit control committed. Not added,
+because **a rollback path never executed is a claim, not a capability.**
 
-**Recompile-without-rerun.** Capture-time redaction drops `observedText`, which is
-exactly what the stability classifier compares against — so an artifact cannot be
-recompiled from its own evidence and a compiler fix needs a live re-run. A real
-cost of the safety posture, found rather than predicted.
+**Recompile-without-rerun.** Capture-time redaction drops `observedText`, exactly
+what the stability classifier compares against — so an artifact cannot be
+recompiled from its own evidence and a compiler fix needs a live re-run. A cost of
+the safety posture, found rather than predicted.
 
 **`NO_STABLE_SIGNAL` targets.** One extract resolves on a positional path alone:
-the planner could not find the invoice reference on the card, so it read the newest
-row of a sorted list. Correct reasoning, fragile result — and the artifact says so
-rather than shipping a confident locator.
+the planner could not find the invoice reference, so it read the newest row of a
+sorted list. Fragile, and the artifact says so rather than shipping a confident
+locator.
 
-**Cold-read audit.** Running the README verbatim in a clean container found two
-blockers a familiar machine cannot — a missing browser-install step, and a demo
-ordering that left stale handoff state so the documented handoff silently
-escalated. Both fixed.
+**Cold-read audit.** The README run verbatim in a clean container found two
+blockers a familiar machine cannot: a missing browser-install step, and a demo
+ordering that left stale handoff state.
 
-**Stretch goals**, three of six: multi-run stability (§3, `evidence/stability/`);
-approval — `riskAllowsUnattended()` gates unattended `reversible_write`
-(`evidence/policy-refusals.json`); canonicalization — `urlPattern()` parameterizes
-URLs by query name, not path segments. **Not attempted:** cross-tenant reuse and
-the catalog.
+**Stretch goals**, three of six: multi-run stability (§3); approval, via
+`riskAllowsUnattended()`; canonicalization, via `urlPattern()`. **Not attempted:**
+cross-tenant reuse and the catalog.
 
 **The schema declares more vocabulary than two capabilities exercise.**
 `Step.precondition` is used by 0 of 33 steps, `onFail: "escalate"` by 0 of 14;

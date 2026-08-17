@@ -53,6 +53,16 @@ added when replay first ran against the live application.
 | `blob-N.png` / `blob-N.html` | The richer signal on failure: full-page screenshot and DOM snapshot. **SENSITIVE.** Captured only on failure and escalation, because a screenshot cannot be redacted. The DOM keeps page content; known session secrets (anti-CSRF tokens) are scrubbed. |
 | `diagnostics.json` | What was captured, why, and the sensitivity warning, beside every capture. |
 
+**`a-success` was REGENERATED on 2026-08-17.** Its original capture predated the
+`resolver_resolved` event, added with the ablation work, so the oldest replay
+directory no longer matched the system that would produce it — a reviewer diffing
+a fresh run against it would find four missing events and no way to tell whether
+the code or the evidence had moved. Re-run with the same command, same inputs,
+same unattended mode: identical arm, identical outputs, identical allowlist, and
+resolution scores identical to the stability evidence (0.855, 0.855, 0.055,
+0.390). `result.json` also gained the `ablatedFamilies` and `handoff` blocks that
+every run has emitted since. Nothing else in the directory changed.
+
 The six runs shipped here are: `a-success` (success with outputs),
 `b-not-found` (a `NOT_FOUND` business outcome, deliberately not a failure),
 `c-invoice` (a write that created its own new invoice),

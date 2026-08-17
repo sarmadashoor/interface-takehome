@@ -40,9 +40,17 @@
       "waitFor"
     ]
   },
+  "ablatedFamilies": [],
   "status": "success",
   "outputsProduced": [
     "customerCode"
   ],
-  "diagnostics": []
+  "diagnostics": [],
+  "handoff": {
+    "interventionsRaised": 0,
+    "finalOwnership": "AUTOMATION",
+    "ownershipRefusalsWhileHumanHeldControl": 0,
+    "faultArmed": null,
+    "faultFired": false
+  }
 }

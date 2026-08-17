@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FsStore } from "../src/adapters/fs/FsStore";
+import { defaultHandoffDir } from "../tools/paths";
 import type { Store } from "../src/domain/ports";
 
 /**
@@ -83,5 +84,38 @@ describe("FsStore — the adapter that makes the Store port real", () => {
     expect(
       await store.loadOverlay("dolibarr.get_customer_summary", 1, "no-such-tenant"),
     ).toBeUndefined();
+  });
+});
+
+/**
+ * The handoff directory sat on the wrong side of the deliverable-vs-scratch
+ * line: `--out evidence` derived `evidence/handoff/`, the committed record of
+ * the one successful control transfer, and a later run overwrote it.
+ */
+describe("defaultHandoffDir — a run cannot land on the committed handoff record", () => {
+  it("keeps <out>/handoff for scratch, which is what human.ts watches", () => {
+    expect(defaultHandoffDir("runs", "replay-x")).toBe("runs/handoff");
+    expect(defaultHandoffDir("/tmp/scratch", "replay-x")).toBe("/tmp/scratch/handoff");
+  });
+
+  it("moves it beside the run when the output IS the deliverable", () => {
+    expect(defaultHandoffDir("evidence", "replay-a-success")).toBe(
+      "evidence/replay/replay-a-success/handoff",
+    );
+    expect(defaultHandoffDir("./evidence/", "replay-f-escalated")).toBe(
+      "evidence/replay/replay-f-escalated/handoff",
+    );
+  });
+
+  it("never derives the shipped evidence/handoff path for any run id", () => {
+    for (const id of ["replay-a-success", "replay-e-handoff", "replay-f-escalated"]) {
+      expect(defaultHandoffDir("evidence", id)).not.toBe("evidence/handoff");
+    }
+  });
+
+  it("a nested evidence output is still treated as deliverable", () => {
+    expect(defaultHandoffDir("evidence/ablation", "replay-base-summary")).toBe(
+      "evidence/ablation/replay/replay-base-summary/handoff",
+    );
   });
 });

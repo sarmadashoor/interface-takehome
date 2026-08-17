@@ -30,6 +30,7 @@ import { PlaywrightEvidence } from "../src/adapters/playwright/PlaywrightEvidenc
 import { FaultProxySurface, type ArmedFault } from "../src/adapters/playwright/FaultProxySurface";
 import { FileOperator } from "../src/adapters/operator/FileOperator";
 import { FsStore } from "../src/adapters/fs/FsStore";
+import { defaultHandoffDir } from "./paths";
 import { executeReplay } from "../src/domain/replay/executor";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { formatInputProblems, validateInputs } from "../src/domain/inputs";
@@ -171,16 +172,17 @@ function parseArgs(argv: string[]) {
     if (kind !== "session-expiry") throw new Error(`unknown fault "${kind}" (known: session-expiry)`);
     armed = { kind: "session-expiry", beforeAction: Number(at ?? 3) };
   }
+  const resolvedLabel = label ?? capabilityId;
   return {
     capabilityId,
     version,
     inputs,
     mode,
     allowlistPath,
-    label: label ?? capabilityId,
+    label: resolvedLabel,
     armed,
     outDir,
-    handoffDir: handoffDir ?? `${outDir}/handoff`,
+    handoffDir: handoffDir ?? defaultHandoffDir(outDir, `replay-${resolvedLabel}`),
     handbackTimeoutMs,
     ablate,
   };
