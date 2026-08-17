@@ -37,6 +37,12 @@ export const AMBIENT_KEY_ALLOWLIST = [
   "outcomeCode",
   "assertionKind",
   "verdict",
+  // Boolean. Marks the second evaluation of a checkpoint — the one taken after
+  // a human held the session and handed back — so a reviewer can tell a run
+  // that recovered through a person from one that never needed one. It was
+  // already being emitted and silently dropped here, which meant the
+  // distinction existed in the code and in no evidence file.
+  "afterHandback",
   "resolvedHandle",
   // Which families actually carried a step. A closed vocabulary of six family
   // NAMES — it cannot carry a payload, and it is the only way to answer "did

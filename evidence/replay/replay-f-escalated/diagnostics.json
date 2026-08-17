@@ -1,0 +1,10 @@
+{
+  "at": "2026-08-17T17:29:21.158Z",
+  "reason": "escalated at step 3: watcher \"session_expired\" (hard_failure, escalate)",
+  "url": "http://localhost:8080/societe/list.php",
+  "captured": [
+    "replay-f-escalated/blob-3.png",
+    "replay-f-escalated/blob-4.html"
+  ],
+  "warning": "SENSITIVE. The screenshot is unredacted (pixels cannot be filtered) and the DOM snapshot keeps page content; only known session secrets (anti-CSRF tokens) are scrubbed from it. Captured only on failure or escalation — see the adapter header."
+}

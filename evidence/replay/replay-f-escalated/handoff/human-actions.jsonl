@@ -1,0 +1,17 @@
+{"at":"2026-08-17T17:29:15.109Z","kind":"navigate","url":"nullblank"}
+{"at":"2026-08-17T17:29:15.127Z","kind":"navigate","url":"http://localhost:8080/"}
+{"at":"2026-08-17T17:29:15.189Z","kind":"input_began","url":"http://localhost:8080/","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-17T17:29:15.192Z","kind":"change","url":"http://localhost:8080/","fieldName":"username","descriptor":"input#username"}
+{"at":"2026-08-17T17:29:15.204Z","kind":"input_began","url":"http://localhost:8080/","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-17T17:29:15.225Z","kind":"change","url":"http://localhost:8080/","fieldName":"password","descriptor":"input#password"}
+{"at":"2026-08-17T17:29:15.226Z","kind":"click","url":"http://localhost:8080/","descriptor":"Login"}
+{"at":"2026-08-17T17:29:15.226Z","kind":"submit","url":"http://localhost:8080/","fieldName":"login","descriptor":"form#login"}
+{"at":"2026-08-17T17:29:15.272Z","kind":"navigate","url":"http://localhost:8080/index.php?mainmenu=[redacted-record-id]"}
+{"at":"2026-08-17T17:29:15.398Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-17T17:29:15.564Z","kind":"navigate","url":"http://localhost:8080/index.php?mainmenu=[redacted-record-id]"}
+{"at":"2026-08-17T17:29:15.739Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}
+{"at":"2026-08-17T17:29:15.897Z","kind":"input_began","url":"http://localhost:8080/societe/list.php","fieldName":"search_nom","descriptor":"table > tbody > tr:nth-of-type(1) > td:nth-of-type(2) > input"}
+{"at":"2026-08-17T17:29:16.008Z","kind":"change","url":"http://localhost:8080/societe/list.php","fieldName":"search_nom","descriptor":"table > tbody > tr:nth-of-type(1) > td:nth-of-type(2) > input"}
+{"at":"2026-08-17T17:29:16.008Z","kind":"click","url":"http://localhost:8080/societe/list.php","descriptor":"tr:nth-of-type(1) > td:nth-of-type(1) > div > button:nth-of-type(1) > span"}
+{"at":"2026-08-17T17:29:16.009Z","kind":"submit","url":"http://localhost:8080/societe/list.php","fieldName":"formfilter","descriptor":"form#searchFormList"}
+{"at":"2026-08-17T17:29:16.028Z","kind":"navigate","url":"http://localhost:8080/societe/list.php"}

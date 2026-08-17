@@ -702,6 +702,116 @@ describe("DECISION 2: the resolver's two failure modes land in DIFFERENT arms", 
     if (r.status === "escalated") expect(r.reason).toMatch(/checkpoint inconclusive/);
   });
 
+  /**
+   * REGRESSION. The arm above — nobody hands back — was the ONLY one covered,
+   * which is exactly why the bug below survived: the happy path of the whole
+   * checkpoint-escalation feature returned `failure`, carrying the stale
+   * pre-handback expected/observed, because the pass branch had no return of
+   * its own and fell through to the unconditional failure underneath it.
+   */
+  it("a checkpoint that PASSES after handback is a SUCCESS, not a stale failure", async () => {
+    const ownership = { state: "AUTOMATION" as OwnershipState };
+    // Same target, two pages. Positional coordinates score 0.9 x 0.2 = 0.18,
+    // under the 0.8 bar -> below_min_confidence -> ambiguity -> escalate.
+    const inconclusive = obs("/card", [el("x", [sv({ family: "coordinates", x: 3, y: 3 })])]);
+    // The stable id scores 0.95 and clears the bar: the human fixed the page.
+    const repaired = obs("/card", [el("badge", [sv({ family: "dom_id", value: "invoicestatus" })])]);
+    const surface = new FakeSurface([inconclusive]);
+
+    const evidence = new FakeEvidence();
+    const operator = new FakeOperator("takes-over", ownership);
+    // Model the human actually FIXING something while they hold the session,
+    // rather than counting the executor's internal perceive() calls.
+    const handback = operator.awaitHandback.bind(operator);
+    operator.awaitHandback = async (id: string) => {
+      surface.setScript([repaired]);
+      return handback(id);
+    };
+
+    const cap = capability({
+      steps: [step({ index: 0, action: { kind: "navigate", path: "/x" }, postcondition: [] })],
+      checkpoint: [
+        {
+          kind: "element_present",
+          target: {
+            description: "the invoice status badge",
+            candidates: [
+              sig({ family: "coordinates", x: 3, y: 3, confidence: 0.9, stability: "positional" }),
+              sig({ family: "dom_id", value: "invoicestatus", confidence: 0.95, stability: "stable" }),
+            ],
+            resolution: "highest_score",
+            minConfidence: 0.8,
+          },
+        },
+      ],
+    });
+
+    const r = await executeReplay(cap, { who: "x" }, {
+      surface,
+      evidence,
+      operator,
+      allowlist: {
+        hosts: ["fake.local"],
+        routePrefixes: ["/"],
+        actionKinds: ["navigate", "click", "fill", "select", "read", "waitFor"],
+      } as ActionAllowlist,
+      ownership: () => ownership.state,
+      now: fixedNow,
+      newId: seqId(),
+    }, { runId: "d5", mode: "unattended" });
+
+    expect(r.status).toBe("success");
+    // The intervention still happened and is still on the record — a success
+    // reached through a human is not a success that pretends it was unattended.
+    expect(operator.interventions).toHaveLength(1);
+    const finished = evidence.events.filter((e) => e.event.kind === "run_finished");
+    expect(finished).toHaveLength(1);
+    expect(finished[0]!.event.fields["verdict"]).toBe("success");
+    expect(finished[0]!.event.fields["afterHandback"]).toBe(true);
+  });
+
+  it("a checkpoint still FAILING after handback stays a failure, with fresh detail", async () => {
+    const ownership = { state: "AUTOMATION" as OwnershipState };
+    const inconclusive = obs("/card", [el("x", [sv({ family: "coordinates", x: 3, y: 3 })])]);
+    const surface = new FakeSurface([inconclusive]); // the human fixes nothing
+    const evidence = new FakeEvidence();
+    const operator = new FakeOperator("takes-over", ownership);
+
+    const cap = capability({
+      steps: [step({ index: 0, action: { kind: "navigate", path: "/x" }, postcondition: [] })],
+      checkpoint: [
+        {
+          kind: "element_present",
+          target: {
+            description: "the invoice status badge",
+            candidates: [
+              sig({ family: "coordinates", x: 3, y: 3, confidence: 0.9, stability: "positional" }),
+            ],
+            resolution: "highest_score",
+            minConfidence: 0.8,
+          },
+        },
+      ],
+    });
+
+    const r = await executeReplay(cap, { who: "x" }, {
+      surface,
+      evidence,
+      operator,
+      allowlist: {
+        hosts: ["fake.local"],
+        routePrefixes: ["/"],
+        actionKinds: ["navigate", "click", "fill", "select", "read", "waitFor"],
+      } as ActionAllowlist,
+      ownership: () => ownership.state,
+      now: fixedNow,
+      newId: seqId(),
+    }, { runId: "d6", mode: "unattended" });
+
+    expect(r.status).toBe("failure");
+    if (r.status === "failure") expect(r.expected).toMatch(/after handback|present:/);
+  });
+
   it("recovery.onExhausted: escalate gets a human instead of failing silently", async () => {
     const bad = obs("/card", [
       el("btn", [sv({ family: "dom_id", value: "btn" })]),

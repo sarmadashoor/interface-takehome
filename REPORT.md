@@ -215,6 +215,14 @@ being discovered is `draft` by definition, so unattended discovery of a write is
 structurally impossible. The **allowlist** (hosts, routes, action kinds) is closed
 by default and deliberately not artifact content.
 
+**The allowlist's reach is narrower than it looks.** Host and route are checked
+only for `navigate`; every other kind clears on action kind alone. So a `click`
+on a link that leaves the permitted host or route is not caught — and the demo's
+FAILURE arm is a refused *navigate*, the easy case. On an app that is mostly
+links this is the gap that matters. The fix is to re-check the resulting URL
+after any action that can navigate, and refuse on arrival rather than only on
+intent; it needs a post-action hook the chokepoint does not currently have.
+
 **Redaction has two boundaries with opposite defaults.** Capture-time is an
 allowlist over keys, protecting what we *keep*. Outbound cannot be — blinding the
 planner defeats the purpose — so there a rendered string is content unless proven
@@ -266,6 +274,14 @@ approval — `riskAllowsUnattended()` gates unattended `reversible_write`
 (`evidence/policy-refusals.json`); canonicalization — `urlPattern()` parameterizes
 URLs by query name, not path segments. **Not attempted:** cross-tenant reuse and
 the catalog.
+
+**The schema declares more vocabulary than two capabilities exercise.**
+`Step.precondition` is used by 0 of 33 steps, `onFail: "escalate"` by 0 of 14;
+`element_absent`, `count_at_least` and the `coordinates` family are implemented
+and tested and appear in no compiled artifact. `coerce()`'s numeric path is ~50
+lines that every shipped extract returns before reaching, because all four
+outputs are `coerce: "string"`. Written for flows this pair does not contain,
+and named here because the alternative is a reader finding it unaided.
 
 **Not built:** the overlay applier, a desktop adapter, a real operator console.
 **Next:** a `minConfidence` relative to each target's achievable maximum (§4);

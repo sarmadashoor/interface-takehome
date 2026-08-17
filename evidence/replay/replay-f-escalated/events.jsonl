@@ -1,0 +1,29 @@
+{"at":"2026-08-17T17:29:15.359Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":-1},"step":-1}
+{"at":"2026-08-17T17:29:15.446Z","kind":"step_started","fields":{"stepIndex":0,"actionKind":"navigate"},"step":0}
+{"at":"2026-08-17T17:29:15.527Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":0},"step":0}
+{"at":"2026-08-17T17:29:15.660Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":0},"step":0}
+{"at":"2026-08-17T17:29:15.661Z","kind":"step_started","fields":{"stepIndex":1,"actionKind":"navigate"},"step":1}
+{"at":"2026-08-17T17:29:15.705Z","kind":"action_dispatched","fields":{"actionKind":"navigate","stepIndex":1},"step":1}
+{"at":"2026-08-17T17:29:15.830Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":1},"step":1}
+{"at":"2026-08-17T17:29:15.830Z","kind":"step_started","fields":{"stepIndex":2,"actionKind":"fill"},"step":2}
+{"at":"2026-08-17T17:29:15.884Z","kind":"resolver_resolved","fields":{"stepIndex":2,"score":0.855,"matchedFamilies":"dom_name,structural_path,ax_role_name","resolvedHandle":"g5-83"},"step":2}
+{"at":"2026-08-17T17:29:15.884Z","kind":"action_dispatched","fields":{"actionKind":"fill","stepIndex":2},"step":2}
+{"at":"2026-08-17T17:29:15.950Z","kind":"postcondition_evaluated","fields":{"verdict":"pass","stepIndex":2},"step":2}
+{"at":"2026-08-17T17:29:15.950Z","kind":"step_started","fields":{"stepIndex":3,"actionKind":"click"},"step":3}
+{"at":"2026-08-17T17:29:16.002Z","kind":"resolver_resolved","fields":{"stepIndex":3,"score":0.855,"matchedFamilies":"dom_name,structural_path","resolvedHandle":"g7-80"},"step":3}
+{"at":"2026-08-17T17:29:16.002Z","kind":"action_dispatched","fields":{"actionKind":"click","stepIndex":3},"step":3}
+{"at":"2026-08-17T17:29:16.045Z","kind":"watcher_fired","fields":{"watcherName":"session_expired","stepIndex":3},"step":3}
+{"at":"2026-08-17T17:29:16.083Z","kind":"intervention_raised","fields":{"interventionId":"int-1","reason":"watcher \"session_expired\" (hard_failure, escalate)","blobCount":2},"step":3}
+{"at":"2026-08-17T17:29:16.083Z","kind":"control_ceded","fields":{"interventionId":"int-1","ownershipState":"HUMAN_ACTIVE"},"step":3}
+{"at":"2026-08-17T17:29:16.360Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:16.860Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:17.362Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:17.862Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:18.363Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:18.864Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:19.366Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:19.866Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:20.368Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:20.868Z","kind":"ownership_refused","fields":{"source":"ownership-probe","ownershipState":"HUMAN_ACTIVE","reason":"human holds the session (state HUMAN_ACTIVE)","actionKind":"click"}}
+{"at":"2026-08-17T17:29:21.111Z","kind":"run_finished","fields":{"verdict":"escalated","detail":"handback not received: no handback signal for intervention int-1 after 5000ms (ownership is HUMAN_IDLE; idleness is not consent to resume)"},"step":3}
+{"at":"2026-08-17T17:29:21.158Z","kind":"diagnostics_captured","fields":{"count":2,"paths":["replay-f-escalated/blob-3.png","replay-f-escalated/blob-4.html"]}}

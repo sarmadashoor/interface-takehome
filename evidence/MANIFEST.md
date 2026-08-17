@@ -53,10 +53,31 @@ added when replay first ran against the live application.
 | `blob-N.png` / `blob-N.html` | The richer signal on failure: full-page screenshot and DOM snapshot. **SENSITIVE.** Captured only on failure and escalation, because a screenshot cannot be redacted. The DOM keeps page content; known session secrets (anti-CSRF tokens) are scrubbed. |
 | `diagnostics.json` | What was captured, why, and the sensitivity warning, beside every capture. |
 
-The four runs shipped here are: `a-success` (success with outputs),
+The six runs shipped here are: `a-success` (success with outputs),
 `b-not-found` (a `NOT_FOUND` business outcome, deliberately not a failure),
-`c-invoice` (a write that created its own new invoice), and
-`d-allowlist-refusal` (a hard failure with blobs).
+`c-invoice` (a write that created its own new invoice),
+`d-allowlist-refusal` (a hard failure with blobs), `e-handoff` (success reached
+THROUGH a human — see §3c), and `f-escalated`.
+
+`f-escalated` is the fourth `ReplayResult` arm, and it was missing: the README
+documented the command and no directory held its output, so the one arm that
+routes to a person was the one arm a reviewer could not read. The session
+expires at step 3, the `session_expired` watcher fires, an intervention is
+raised with four blobs captured BEFORE control is ceded — and then nobody comes.
+Ownership goes `HUMAN_ACTIVE -> HUMAN_IDLE` and stops there, because idle is not
+done and there is no edge back to `AUTOMATION`; the run ends `escalated` with 10
+refused automation actions in that window. Its handoff record is kept under
+`replay-f-escalated/handoff/` rather than in `evidence/handoff/`, which belongs
+to the successful handback in §3c and would otherwise have been overwritten by a
+run that never got one.
+
+Read `replay-f-escalated/handoff/human-actions.jsonl` with its timestamps: all
+17 entries predate the intervention. They are the AUTOMATION's own login, not a
+human's — the capture stream attaches at the start of the run and cannot tell
+the two apart, which is the `isTrusted` finding from spike-handoff §5 showing up
+in the evidence rather than in a spike. The successful handback in §3c records
+the same 17 and then 60 more; the difference between a handoff and an
+abandonment is exactly those 60.
 
 ## 3c. Handoff evidence
 

@@ -44,7 +44,13 @@ export interface Capability {
 export interface AppIdentity {
   product: string;          // vendor product shared across tenants
   variant?: string;         // absent = base artifact
-  versionObserved: string;  // drift detection compares against this
+  /** The app version this artifact was RECORDED against — provenance, and the
+   *  first thing to check by hand when a replay starts failing. It is written
+   *  by the compiler and read by nothing: version-based drift detection is NOT
+   *  built. The comment here used to claim it was, which is worse than the gap
+   *  it described. Drift is currently detected only at resolve time, as
+   *  `no_candidates_matched`. */
+  versionObserved: string;
   entryPath: string;        // relative; base URL is config, never baked in
 }
 

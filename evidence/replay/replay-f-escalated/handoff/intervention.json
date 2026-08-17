@@ -1,0 +1,24 @@
+{
+  "interventionId": "int-1",
+  "runId": "replay-f-escalated",
+  "capabilityId": "dolibarr.get_customer_summary",
+  "goal": "Look up a customer (third party) by name and read back the identifying fields shown on its card. Read-only: nothing is created or modified.",
+  "step": 3,
+  "reason": "watcher \"session_expired\" (hard_failure, escalate)",
+  "currentUrl": "http://localhost:8080/societe/list.php",
+  "evidence": [
+    {
+      "runId": "replay-f-escalated",
+      "path": "replay-f-escalated/blob-1.png"
+    },
+    {
+      "runId": "replay-f-escalated",
+      "path": "replay-f-escalated/blob-2.html"
+    }
+  ],
+  "detail": {
+    "stepIndex": 3,
+    "reason": "watcher \"session_expired\" (hard_failure, escalate)"
+  },
+  "raisedAt": "2026-08-17T17:29:16.083Z"
+}

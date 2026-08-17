@@ -16,7 +16,7 @@ import { compileFlow, type CompileReport } from "../src/domain/compile/compileFl
 import { safeParseAppProfile, safeParseCapability } from "../src/domain/schema.zod";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
 import { buildEvidenceFields, declaredKeys, outboundPolicyFor, redactUrl } from "../src/domain/redaction";
-import type { ActionAllowlist } from "../src/domain/chokepoint";
+import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
 import { priceUsage, replayCost, ZERO_USAGE, type PlannerUsage } from "../src/domain/cost";
 import type { Planner } from "../src/domain/ports.discovery";
 import type { OwnershipState } from "../src/domain/ownership";
@@ -361,7 +361,36 @@ async function main() {
       } else {
         console.log("  policy probe: not refused (unexpected)");
       }
-      await page.goto(new URL(goal.entryPath, BASE).toString(), { waitUntil: "domcontentloaded" });
+      // RESET TO THE ENTRY POINT, THROUGH THE CHOKEPOINT.
+      //
+      // This was a raw `page.goto`, which made it the one navigation in the
+      // whole system that reached the live application without passing
+      // `checkDispatchAllowed` — in discovery, the path where a MODEL chooses
+      // what happens next. Replay routes its equivalent entry navigation
+      // through `dispatch` (executor.ts, goToEntryPoint) precisely so an entry
+      // point outside the permitted routes is refused; discovery had no such
+      // guard. Same function, same context the runner builds, so an entry path
+      // this deployment may not reach is refused here too rather than silently
+      // loaded. Login stays outside: it is session setup, not an agent action.
+      const entryAction = { kind: "navigate" as const, path: goal.entryPath };
+      const entryRefusal = checkDispatchAllowed({
+        ownership: ownership(),
+        risk: goal.risk,
+        approval: "draft",
+        mode,
+        allowlist,
+        action: entryAction,
+        origin: surface.profile.origin,
+      });
+      if (entryRefusal) {
+        throw new Error(
+          `entry navigation to "${goal.entryPath}" refused at the chokepoint: ${entryRefusal.reason}`,
+        );
+      }
+      const entryResult = await surface.act(entryAction);
+      if (!entryResult.ok) {
+        throw new Error(`entry navigation to "${goal.entryPath}" failed: ${entryResult.reason}`);
+      }
     }
 
     const transcript: Transcript = await runDiscovery(goal, {

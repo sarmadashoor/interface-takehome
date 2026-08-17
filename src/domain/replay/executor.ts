@@ -714,6 +714,17 @@ async function runReplay(
             evidence: evidenceRef,
           };
         }
+        // THE HUMAN FIXED IT AND THE CHECKPOINT NOW PASSES — that is a SUCCESS.
+        //
+        // Without this return, control fell through to the unconditional
+        // failure below and reported the recovered run as broken, carrying the
+        // STALE pre-handback expected/observed: a complaint about a condition
+        // the human had just resolved. It survived because the only test on
+        // this path asserts the escalated arm — the case where nobody hands
+        // back — so the one arm the whole checkpoint escalation exists to reach
+        // was never exercised.
+        await emit("run_finished", { verdict: "success", afterHandback: true });
+        return { status: "success", outputs, evidence: evidenceRef };
       }
       return {
         status: "failure",

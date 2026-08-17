@@ -29,9 +29,10 @@ import { PlaywrightSurface } from "../src/adapters/playwright/PlaywrightSurface"
 import { PlaywrightEvidence } from "../src/adapters/playwright/PlaywrightEvidence";
 import { FaultProxySurface, type ArmedFault } from "../src/adapters/playwright/FaultProxySurface";
 import { FileOperator } from "../src/adapters/operator/FileOperator";
+import { FsStore } from "../src/adapters/fs/FsStore";
 import { executeReplay } from "../src/domain/replay/executor";
-import { safeParseCapability } from "../src/domain/schema.zod";
 import { checkCapabilityIntegrity, errorsOnly } from "../src/domain/integrity";
+import { formatInputProblems, validateInputs } from "../src/domain/inputs";
 import { checkDispatchAllowed, type ActionAllowlist } from "../src/domain/chokepoint";
 import type { Capability, ReplayResult, SignalFamily } from "../src/domain/schema";
 import type { Surface } from "../src/domain/ports";
@@ -191,10 +192,20 @@ async function main() {
 
   const allowlist = JSON.parse(readFileSync(args.allowlistPath, "utf8")) as ActionAllowlist;
 
-  const path = `store/${args.capabilityId}.v${args.version}.json`;
-  const parsed = safeParseCapability(JSON.parse(readFileSync(path, "utf8")));
-  if (!parsed.ok) throw new Error(`artifact invalid: ${JSON.stringify(parsed.issues).slice(0, 400)}`);
-  const capability: Capability = parsed.value;
+  // Through the Store PORT, not readFileSync against a path built here. The
+  // port existed and nothing implemented it, which made the boundary in
+  // REPORT.md's diagram a drawing rather than a seam. FsStore parses and
+  // validates as part of loading, so what comes back is a Capability or an
+  // error — never a half-parsed object with the right TypeScript type.
+  const store = new FsStore("store");
+  const loaded = await store.loadCapability(args.capabilityId, args.version);
+  if (loaded === undefined) {
+    throw new Error(
+      `no artifact ${args.capabilityId} v${args.version} in store/ ` +
+        `(looked for ${store.capabilityPath(args.capabilityId, args.version)})`,
+    );
+  }
+  const capability: Capability = loaded;
 
   const integrityErrors = errorsOnly(checkCapabilityIntegrity(capability));
   if (integrityErrors.length > 0) {
@@ -215,6 +226,34 @@ async function main() {
   console.log(`  writing to: ${args.outDir}/  (shipped evidence in evidence/ is not touched)`);
   if (args.ablate.length > 0) console.log(`  ABLATED families (weight 0): ${args.ablate.join(", ")}`);
   console.log(`  inputs: ${Object.keys(args.inputs).join(", ") || "(none)"}`);
+
+  // ---- INPUTS, VALIDATED AGAINST THE CONTRACT, BEFORE THE BROWSER STARTS ----
+  //
+  // This runs here rather than inside the executor deliberately: the cheapest
+  // possible failure for a mistyped argument is one that costs no browser, no
+  // login and no write to a live ERP. Everything downstream then gets values
+  // that match the types the artifact declares.
+  //
+  // Unchecked, a single mistyped key (`customerref` for `customerRef`) left the
+  // declared input missing, the executor resolved it to the empty string, the
+  // search filtered nothing, and the run returned SUCCESS carrying a
+  // customerCode from whichever record happened to sort first. See inputs.ts.
+  const validated = validateInputs(capability.contract, args.inputs);
+  if (!validated.ok) {
+    console.error(`\nREFUSED before launching: inputs do not satisfy ${capability.id}'s contract\n`);
+    console.error(formatInputProblems(validated.problems));
+    console.error(
+      `\ndeclared inputs:\n` +
+        Object.entries(capability.contract.inputs)
+          .map(
+            ([k, sp]) =>
+              `  ${k}: ${sp.type}${sp.required ? " (required)" : " (optional)"} — ${sp.description}`,
+          )
+          .join("\n"),
+    );
+    process.exit(2);
+  }
+  const inputs = validated.values;
 
   // Remote debugging is exposed so a SECOND, independent client — the human —
   // can attach to the same live browser. spike-handoff verified this does not
@@ -297,7 +336,7 @@ async function main() {
     });
   }, 500);
 
-  const result: ReplayResult = await executeReplay(capability, args.inputs, {
+  const result: ReplayResult = await executeReplay(capability, inputs, {
     surface,
     evidence,
     operator,
@@ -331,7 +370,7 @@ async function main() {
         version: capability.version,
         label: args.label,
         mode: args.mode,
-        inputsSupplied: Object.keys(args.inputs),
+        inputsSupplied: Object.keys(inputs),
         artifactIntegrityErrors: integrityErrors.length,
         noModelAccess: {
           credentialRemovedFromProcess: integrity.credentialRemoved,

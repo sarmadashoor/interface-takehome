@@ -75,7 +75,7 @@ Then the Node side:
 ```bash
 npm install
 npx playwright install --with-deps chromium   # browsers are NOT installed by npm install
-npm run check     # lint + typecheck + 307 tests — no browser, no network, no API key
+npm run check     # lint + typecheck + 336 tests — no browser, no network, no API key
 ```
 
 `npm install` fetches the Playwright *package* but not the browser binaries, so
@@ -145,7 +145,9 @@ npx tsx tools/replay.ts dolibarr.get_customer_summary customerRef=aaa \
 
 The shipped trail is in `evidence/replay/replay-e-handoff/events.jsonl` and
 `evidence/handoff/`, including the automation actions **refused** while the human
-held the session.
+held the session. The ESCALATED run above is `evidence/replay/replay-f-escalated/`
+— the same fault with nobody to answer it, ending `HUMAN_IDLE` rather than
+resuming.
 
 ### 3. Scripted discovery — free, no API key
 
@@ -196,7 +198,7 @@ and, in §4, what is still open.
 | Directory | What it holds |
 |---|---|
 | `get_customer_summary/`, `create_draft_invoice/` | Discovery: transcript, raw planner proposals, per-step compiler reasoning, token cost, and what perception filtered away |
-| `replay/` | The five replay runs — success, `NOT_FOUND`, allowlist refusal, escalation, and the live handoff — each with `events.jsonl` and `result.json` |
+| `replay/` | The six replay runs — success, `NOT_FOUND`, a write, allowlist refusal, the live handoff, and an escalation nobody answered — each with `events.jsonl` and `result.json`. All four `ReplayResult` arms appear here |
 | `handoff/` | The control-transfer record: the intervention a human was asked to act on, the operator timeline, and what the human did (field names and descriptors, never values) |
 | `ablation/` | Both capabilities replayed with `dom_id` and `dom_name` **disabled**, against baselines — does the multi-signal resolver actually need its fallback tiers? Answer, and a correction to REPORT §4, in its `README.md` |
 | `stability/` | 20 consecutive replays of the read-only capability: pass rate, per-target resolution variance, wall-clock spread |
@@ -274,9 +276,14 @@ rather than a convention.
 assertions checked by `tsc`. Adding a field to one side and not the other fails
 `npm run typecheck`.
 
-**4. Nothing acts without passing one guard.** `checkDispatchAllowed` is called by
-both replay and discovery, so ownership, the host/route/action allowlist and risk
-policy cannot be bypassed by adding a caller.
+**4. Every action the agent takes passes one guard.** `checkDispatchAllowed` is
+called by both replay and discovery — including each one's navigation to the
+capability's entry point — so ownership, the host/route/action allowlist and risk
+policy cannot be bypassed by adding a caller. **Session setup is outside it**:
+logging in (`tools/replay.ts`, `tools/discover.ts`) drives the page directly,
+because it happens before any capability is in play and is not an action the
+agent chose. That is the honest boundary — the guard governs what the automation
+*decides to do*, not the act of having a session at all.
 
 All were verified by deliberately breaking them and confirming exit code 1; see
 NOTES.md §5.
