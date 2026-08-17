@@ -10,7 +10,7 @@ Built and run against a live **Dolibarr 23.0.3**.
 ## Reading order
 
 1. **This file** — what it is, how to run it, in that order.
-2. **`REPORT.md`** — the design argument. 2,408 words, seven headings.
+2. **`REPORT.md`** — the design argument. 2,781 words, seven headings.
 3. **`REQUIREMENTS.md`** — scope status, requirement by requirement, with the
    evidence path for each.
 4. Everything else is supporting evidence: `/evidence/` (what the runs produced),
