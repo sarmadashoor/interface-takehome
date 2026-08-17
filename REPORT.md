@@ -239,6 +239,19 @@ blockers a familiar machine cannot — a missing browser-install step, and a dem
 ordering that left stale handoff state so the documented handoff silently
 escalated. Both fixed.
 
+**Stretch goals.** Three of Section 8's six were attempted. *Multi-run stability:*
+`get_customer_summary` replayed 20 times back to back — 20/20, one event-sequence
+shape, zero variance in every resolution score, 1,964–2,023 ms
+(`evidence/stability/`). *Confidence & approval:* every capability compiles as
+`approval: "draft"`, and `riskAllowsUnattended()` in `src/domain/policy.ts` refuses
+unattended replay of a `reversible_write` capability until it is `approved` — `irreversible`
+is refused at any approval state (`evidence/policy-refusals.json`). *Canonicalization:*
+`urlPattern()` in `src/domain/compile/compileFlow.ts` rewrites concrete URLs into
+parameterized postconditions — by query-parameter name (`?socid=32` →
+`?socid=:value`) rather than the brief's path-segment example, because Dolibarr
+carries record ids in the query string. **Not attempted:** cross-tenant artifact
+reuse and the capability catalog.
+
 **Not built:** the overlay applier, a desktop adapter, a real operator console.
 **Next:** a `minConfidence` relative to each target's achievable maximum (§4);
 observation paging as a port operation; ownership state tagged onto each captured

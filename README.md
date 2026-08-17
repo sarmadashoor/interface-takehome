@@ -62,10 +62,19 @@ docker compose up -d
 until [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)" = 200 ]; do sleep 5; done
 ```
 
-Image tags are pinned (`dolibarr/dolibarr:23.0.3`, `mariadb:11.4.4`), both
-arm64-native. Every measurement in this repository is against 23.0.3
-specifically, so a floating tag would silently invalidate the evidence rather
-than the code.
+Image tags are pinned (`dolibarr/dolibarr:23.0.3`, `mariadb:11.4.4`) — by tag,
+not by digest, so Docker resolves the right architecture per host; both tags
+publish multi-arch manifests covering `linux/amd64` and `linux/arm64`
+(`docker manifest inspect`). Every measurement in this repository is against
+23.0.3 specifically, so a floating tag would silently invalidate the evidence
+rather than the code.
+
+**Platform support.** Verified on macOS arm64 (15.5) with colima, and on Linux
+x86 in a container sharing the host Docker daemon. *Not* verified on Docker
+Desktop for macOS, native Linux, Intel Macs, or Windows. Windows needs WSL: the
+wait-for-200 loop above and the shell snippets throughout are bash. On macOS
+`npx playwright install --with-deps chromium` is safe — the `--with-deps` half
+is a no-op there (exit 0, no output); it does real work only on Linux.
 
 ```bash
 export DOLIBARR_USER=admin
